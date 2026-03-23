@@ -1,4 +1,132 @@
-.idea
-.snakemake
-dev/temp
-turntaking.egg-info
+############################
+# Python
+############################
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+############################
+# Virtual environments
+############################
+
+.venv/
+venv/
+env/
+ENV/
+
+############################
+# Jupyter
+############################
+
+.ipynb_checkpoints/
+
+############################
+# IDEs
+############################
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+############################
+# OS
+############################
+
+.DS_Store
+Thumbs.db
+
+############################
+# Logs
+############################
+
+*.log
+logs/
+
+############################
+# Snakemake
+############################
+
+.snakemake/
+snakemake-lock/
+
+############################
+# Workflow outputs (customize!)
+############################
+
+results/
+derivatives/
+intermediate/
+tmp/
+cache/
+
+############################
+# EEG / MNE typical outputs
+############################
+
+*.fif
+*.h5
+*.hdf5
+*.xdf
+*.edf
+*.bdf
+*.set
+*.vhdr
+*.vmrk
+*.eeg
+
+############################
+# Feature matrices / models
+############################
+
+*.npy
+*.npz
+*.pkl
+*.joblib
+
+############################
+# Figures
+############################
+
+figures/
+*.png
+*.pdf
+*.svg
+
+############################
+# Audio
+############################
+
+*.wav
+*.flac
+*.mp3
+
+############################
+# Large tabular data
+############################
+
+*.parquet
+*.feather
+
+############################
+# Secrets
+############################
+
+.env
+.env.*
+*.key
+*.pem
+
+############################
+# Mac/Linux temp files
+############################
+
+*~
