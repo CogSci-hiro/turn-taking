@@ -23,6 +23,7 @@
 #   src/turntaking/cli/main.py
 #
 
+import os
 from pathlib import Path
 
 # Always resolve config relative to the Snakefile (robust to CWD / PyCharm)
