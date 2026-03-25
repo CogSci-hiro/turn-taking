@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-import yaml
+from turntaking.config.loader import load_raw_config
 
 from .reference_compare import (
     SimilarityThresholds,
@@ -43,12 +43,11 @@ def _load_snakemake_out_dir() -> Path:
         if not config_path.is_absolute():
             config_path = PROJECT_ROOT / config_path
     else:
-        config_path = PROJECT_ROOT / "workflow/config.yaml"
+        config_path = PROJECT_ROOT / "configs/config.yaml"
 
     assert config_path.exists(), f"Snakemake config not found: {config_path}"
 
-    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    assert isinstance(raw, dict), f"Expected mapping at Snakemake config root: {config_path}"
+    raw = load_raw_config(config_path)
 
     io = raw.get("io")
     if isinstance(io, dict) and io.get("out_dir"):

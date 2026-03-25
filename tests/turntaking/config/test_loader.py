@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from turntaking.config.loader import load_config
+from turntaking.config.loader import load_config, load_raw_config
 
 
 def _valid_config_dict() -> dict:
@@ -81,6 +81,13 @@ def _valid_config_dict() -> dict:
                 "out_base": "/out/behavior",
                 "n_bins": 100,
             },
+            "decoding": {
+                "out_base": "/out/decoding",
+                "p_threshold": 0.05,
+                "figure_profile": "jneuro_2col",
+                "ymax": 0.65,
+                "lim": 0.04,
+            },
             "erp_topo": {
                 "duration_cluster_hdf5": "/out/duration_cluster.h5",
                 "latency_cluster_hdf5": "/out/latency_cluster.h5",
@@ -98,6 +105,14 @@ def _valid_config_dict() -> dict:
                 "info_source_fif": "/out/info.fif",
                 "duration_cluster_hdf5": "/out/duration_cluster.h5",
                 "latency_cluster_hdf5": "/out/latency_cluster.h5",
+            },
+            "tfr_topomaps": {
+                "template_svg": "workflow/templates/TF-timeline.svg",
+                "parts_dir": "workflow/results/parts_tfr_topomaps",
+                "out_svg": "workflow/results/F_tfr_topomaps.svg",
+                "info_source_fif": "/out/info.fif",
+                "alpha_cluster_hdf5": "/out/alpha_cluster.h5",
+                "beta_cluster_hdf5": "/out/beta_cluster.h5",
             },
         },
     }
@@ -126,7 +141,7 @@ def test_load_config_rejects_non_mapping_yaml_root(tmp_path):
     cfg_path = tmp_path / "bad.yaml"
     cfg_path.write_text("- a\n- b\n", encoding="utf-8")
 
-    with pytest.raises(ValueError, match="Config must be a YAML mapping"):
+    with pytest.raises(ValueError, match="Config file must be a YAML mapping"):
         load_config(cfg_path)
 
 
@@ -150,3 +165,117 @@ def test_load_config_rejects_missing_required_key(tmp_path):
 
     with pytest.raises(KeyError, match="Missing required key 'sfreq'"):
         load_config(cfg_path)
+
+
+def test_load_raw_config_merges_modular_fragments(tmp_path):
+    """Allows config consumers to read a split config tree through the same entrypoint."""
+    (tmp_path / "config.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "io": {"epoch_pattern": "{subject}_task-{task}_run-{run}_epochs-epo.fif"},
+                "analysis": {"contrasts": ["duration", "latency"], "bands": ["alpha"]},
+                "execution": {
+                    "threads_light": 1,
+                    "threads_heavy": 4,
+                    "mem_mb_light": 512,
+                    "mem_mb_heavy": 4096,
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "paths.yaml").write_text(
+        yaml.safe_dump({"paths": {"out_dir": "/data/out", "bids_root": "/data/bids"}}, sort_keys=False),
+        encoding="utf-8",
+    )
+    (tmp_path / "dataset.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "dataset": {
+                    "subjects": {"mode": "from_epochs", "exclude": ["sub-001"], "include": []},
+                    "tasks": ["conversation"],
+                    "runs": [1, 2],
+                    "invalid_subject_run": [["sub-004", "1"]],
+                },
+                "constraints": {
+                    "min_latency": -1.0,
+                    "max_latency": 1.0,
+                    "min_response_duration": 0.01,
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "erp.yaml").write_text(
+        yaml.safe_dump(
+            {"analysis": {"erp": {"left_margin": 0.2, "right_margin": 0.5, "sfreq": 512, "n_permutations": 10}}},
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "tfr.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "analysis": {
+                    "tfr": {
+                        "left_margin": 0.2,
+                        "right_margin": 0.5,
+                        "method": "hilbert",
+                        "sfreq": 128,
+                        "n_permutations": 10,
+                    }
+                }
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "mixed.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "analysis": {
+                    "mixed": {
+                        "tw1": [-1.3, -0.8],
+                        "tw2": [-0.7, 0.0],
+                        "baseline": [-2.0, 0.0],
+                        "selection": {
+                            "min_latency": 0.05,
+                            "max_latency": 2.0,
+                            "min_self_duration": 0.10,
+                        },
+                    }
+                }
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    (tmp_path / "decoding.yaml").write_text(
+        yaml.safe_dump({"analysis": {"decoding": {"sfreq": 64, "n_splits": 10}}}, sort_keys=False),
+        encoding="utf-8",
+    )
+    (tmp_path / "viz.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "viz": {
+                    "erp_timecourse": {"xlim_ms": [-1500, 500], "ylim_uv": [-2.8, 1.9]},
+                    "behavior": {"n_bins": 100},
+                    "erp_topo": {"tmin_s": -2.0, "tmax_s": 0.0, "step_ms": 100},
+                    "decoding": {},
+                    "erp_topomaps": {"template_svg": "workflow/templates/ERP-timeline.svg"},
+                    "tfr_topomaps": {"template_svg": "workflow/templates/TF-timeline.svg"},
+                }
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+
+    raw = load_raw_config(tmp_path / "config.yaml")
+
+    assert raw["io"]["out_dir"] == "/data/out"
+    assert raw["io"]["epoch_dir"] == "/data/out/epochs"
+    assert raw["paths"]["beh_dir"] == "/data/out/beh"
+    assert raw["analysis"]["erp"]["sfreq"] == 512
