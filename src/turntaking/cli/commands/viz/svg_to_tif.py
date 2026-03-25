@@ -1,7 +1,12 @@
 import argparse
 from dataclasses import dataclass
 from pathlib import Path
+import platform
+import shutil
+import subprocess
+import tempfile
 from typing import Any
+import xml.etree.ElementTree as ET
 
 # =============================================================================
 #                     ########################################
@@ -11,6 +16,7 @@ from typing import Any
 
 _DEFAULT_DPI: float = 300.0
 _DEFAULT_COMPRESSION: str = "tiff_lzw"
+_MAX_QUICKLOOK_EDGE_PX: int = 8192
 
 
 @dataclass(frozen=True)
@@ -97,16 +103,86 @@ def _svg_to_png_bytes(in_svg: Path, dpi: float) -> bytes:
     -------------
         png_bytes = _svg_to_png_bytes(Path("figure.svg"), dpi=300.0)
     """
+    cairosvg_error: Exception | None = None
     try:
         import cairosvg
-    except ImportError as e:
-        raise ImportError(
-            "CairoSVG is required for SVG->PNG conversion. Install it with:\n"
-            "  pip install cairosvg"
-        ) from e
+        return cairosvg.svg2png(url=str(in_svg), dpi=float(dpi))
+    except Exception as e:
+        cairosvg_error = e
 
-    # CairoSVG accepts file paths via url=
-    return cairosvg.svg2png(url=str(in_svg), dpi=float(dpi))
+    if platform.system() == "Darwin" and shutil.which("qlmanage") is not None:
+        try:
+            return _svg_to_png_bytes_via_qlmanage(in_svg, dpi=dpi)
+        except Exception as ql_error:
+            raise RuntimeError(
+                "SVG->PNG conversion failed with both CairoSVG and macOS Quick Look.\n"
+                f"CairoSVG error: {cairosvg_error}\n"
+                f"Quick Look error: {ql_error}"
+            ) from ql_error
+
+    raise RuntimeError(
+        "SVG->PNG conversion failed.\n"
+        f"CairoSVG error: {cairosvg_error}\n"
+        "No supported fallback rasterizer was available."
+    ) from cairosvg_error
+
+
+def _parse_svg_length_px(value: str | None) -> float | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    for suffix, scale in (("px", 1.0), ("pt", 96.0 / 72.0), ("in", 96.0), ("cm", 96.0 / 2.54), ("mm", 96.0 / 25.4)):
+        if text.endswith(suffix):
+            try:
+                return float(text[:-len(suffix)].strip()) * scale
+            except ValueError:
+                return None
+    try:
+        return float(text)
+    except ValueError:
+        return None
+
+
+def _quicklook_thumbnail_size(in_svg: Path, dpi: float) -> int:
+    root = ET.parse(in_svg).getroot()
+    width_px = _parse_svg_length_px(root.get("width"))
+    height_px = _parse_svg_length_px(root.get("height"))
+
+    if width_px is None or height_px is None:
+        viewbox = root.get("viewBox")
+        if viewbox:
+            parts = viewbox.replace(",", " ").split()
+            if len(parts) == 4:
+                try:
+                    width_px = float(parts[2])
+                    height_px = float(parts[3])
+                except ValueError:
+                    width_px = None
+                    height_px = None
+
+    longest_edge_px = max(width_px or 0.0, height_px or 0.0)
+    if longest_edge_px <= 0:
+        longest_edge_px = 2000.0
+    target_px = max(1, int(round(longest_edge_px * float(dpi) / 96.0)))
+    return min(target_px, _MAX_QUICKLOOK_EDGE_PX)
+
+
+def _svg_to_png_bytes_via_qlmanage(in_svg: Path, dpi: float) -> bytes:
+    size_px = _quicklook_thumbnail_size(in_svg, dpi=dpi)
+    with tempfile.TemporaryDirectory(prefix="svg_to_tif_") as tmpdir:
+        subprocess.run(
+            ["qlmanage", "-t", "-s", str(size_px), "-o", tmpdir, str(in_svg)],
+            check=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        out_png = Path(tmpdir) / f"{in_svg.name}.png"
+        if not out_png.exists():
+            raise FileNotFoundError(f"Quick Look did not create expected PNG: {out_png}")
+        return out_png.read_bytes()
 
 
 def _write_tiff_from_png_bytes(

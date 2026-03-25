@@ -75,6 +75,14 @@ def metadata_events_path(subject: str, task: str, run: str) -> str:
     return str(metadata_root() / f"{subject}_task-{task}_run-{run}_events.npy")
 
 
+def behavior_metadata_tsv_path(subject: str, task: str, run: str) -> str:
+    return str(metadata_root() / f"{subject}_task-{task}_run-{run}_behavior_metadata.tsv")
+
+
+def behavior_metadata_events_path(subject: str, task: str, run: str) -> str:
+    return str(metadata_root() / f"{subject}_task-{task}_run-{run}_behavior_events.npy")
+
+
 def epochs_path(subject: str, task: str, run: str) -> str:
     return str(epochs_root() / f"{subject}_task-{task}_run-{run}_epochs-epo.fif")
 
@@ -325,6 +333,41 @@ rule metadata:
         time_lock=str(preprocessing_value("metadata", "time_lock", default="onset")),
         anchor=str(preprocessing_value("metadata", "anchor", default="self")),
         margin=float(preprocessing_value("metadata", "margin_s", default=1.0)),
+        ipu_pattern=lambda wildcards: metadata_ipu_pattern(),
+        event_id=int(preprocessing_value("metadata", "event_id", default=1)),
+        entrypoint=preprocessing_entrypoint()
+    threads: 1
+    resources:
+        mem_mb=1_000
+    shell:
+        r"""
+        set -euo pipefail
+        {params.entrypoint} preprocess --config "{params.config_path}" metadata \
+          --ipu "{input.ipu}" \
+          --raw "{input.raw}" \
+          --time-lock "{params.time_lock}" \
+          --anchor "{params.anchor}" \
+          --margin "{params.margin}" \
+          --ipu-pattern "{params.ipu_pattern}" \
+          --event-id "{params.event_id}" \
+          --out-tsv "{output.tsv}" \
+          --out-events "{output.events}"
+        """
+
+
+rule metadata_behavior:
+    input:
+        ipu=ipu_csv_path("{subject}", "{run}"),
+        raw=filtered_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("paths", "preproc")
+    output:
+        tsv=behavior_metadata_tsv_path("{subject}", "{task}", "{run}"),
+        events=behavior_metadata_events_path("{subject}", "{task}", "{run}")
+    params:
+        config_path=str(CONFIG_FILE),
+        time_lock=str(preprocessing_value("metadata", "time_lock", default="onset")),
+        anchor=str(preprocessing_value("metadata", "anchor", default="self")),
+        margin=4.0,
         ipu_pattern=lambda wildcards: metadata_ipu_pattern(),
         event_id=int(preprocessing_value("metadata", "event_id", default=1)),
         entrypoint=preprocessing_entrypoint()

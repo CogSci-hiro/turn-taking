@@ -73,4 +73,5 @@ rule all:
         + [MIXED_TABLE_OUT]
         + [LMM_TABLE_OUT]
         + FIG_MAIN
+        + TABLE_MAIN
         + FIG_SUPP

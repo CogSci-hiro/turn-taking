@@ -36,6 +36,7 @@ _COMMANDS = {
     "viz-topomaps": "turntaking.cli.commands.viz.topomaps",
     "viz-tfr-topomaps": "turntaking.cli.commands.viz.tfr_topomaps",
     "viz-decoding": "turntaking.cli.commands.viz.decoding",
+    "viz-lmm-table": "turntaking.cli.commands.viz.lmm_table",
     "beh-turn-table": "turntaking.cli.commands.turn_table",
     "viz-svg-to-tiff": "turntaking.cli.commands.viz.svg_to_tif",
 }
