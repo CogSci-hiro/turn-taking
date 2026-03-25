@@ -43,6 +43,14 @@ ENV/
 
 .DS_Store
 Thumbs.db
+/Library/
+
+############################
+# Root-level local hidden files
+############################
+
+/.*
+!/.gitignore
 
 ############################
 # Logs
