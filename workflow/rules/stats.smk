@@ -146,30 +146,57 @@ TFR_OUT = [
 ]
 
 
-rule test_tfr:
-    """
-    TFR cluster permutation test (per contrast × band).
-    Do not target this rule directly (it contains wildcards).
-    Target `test_tfr_all` instead.
-    """
-    input:
-        tfr_outputs=lambda wc: tfr_outputs_for_contrast_band(wc.contrast, wc.band),
-        cfg=lambda wildcards: config_inputs("tfr")
-    output:
-        hdf5=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_results.hdf5"),
-        summary=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_summary.csv")
-    threads: 1
-    resources:
-        mem_mb=heavy_mem_mb()
-    params:
-        runtime_env=shell_runtime_env(),
-        config_path=str(CONFIG_FILE)
-    shell:
-        r"""
-        set -euo pipefail
-        {params.runtime_env}
-        python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
+if USE_PY_CONDA_ENV:
+    rule test_tfr:
         """
+        TFR cluster permutation test (per contrast × band).
+        Do not target this rule directly (it contains wildcards).
+        Target `test_tfr_all` instead.
+        """
+        conda: CONDA_PY_ENV
+        input:
+            tfr_outputs=lambda wc: tfr_outputs_for_contrast_band(wc.contrast, wc.band),
+            cfg=lambda wildcards: config_inputs("tfr")
+        output:
+            hdf5=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_results.hdf5"),
+            summary=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_summary.csv")
+        threads: 1
+        resources:
+            mem_mb=heavy_mem_mb()
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
+            """
+else:
+    rule test_tfr:
+        """
+        TFR cluster permutation test (per contrast × band).
+        Do not target this rule directly (it contains wildcards).
+        Target `test_tfr_all` instead.
+        """
+        input:
+            tfr_outputs=lambda wc: tfr_outputs_for_contrast_band(wc.contrast, wc.band),
+            cfg=lambda wildcards: config_inputs("tfr")
+        output:
+            hdf5=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_results.hdf5"),
+            summary=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_summary.csv")
+        threads: 1
+        resources:
+            mem_mb=heavy_mem_mb()
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
+            """
 
 
 TFR_CLUSTER_OUT = [
