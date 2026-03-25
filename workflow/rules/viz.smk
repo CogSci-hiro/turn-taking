@@ -1,5 +1,7 @@
 # workflow/rules/viz.smk
 
+from pathlib import Path
+
 def heavy_threads() -> int:
     return int(config.get("execution", {}).get("threads_heavy", 10))
 
@@ -28,17 +30,21 @@ FIG_SUPP = [
 
 
 FIG_ROOT = config["io"]["out_dir"] + "/figures"
+ERP_TOPO_TEMPLATE = str(Path(config["viz"]["erp_topomaps"]["template_svg"]))
+TFR_TOPO_TEMPLATE = str(Path(config["viz"]["tfr_topomaps"]["template_svg"]))
 
 
 rule fig_erp_timecourse:
     input:
         erp=ERP_ANALYSIS_OUT,
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("viz")
     output:
         fig=FIG_ROOT + "/main/F_erp_timecourse.tif"
+    params:
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
-        python -m turntaking.cli.main viz-erp-timecourse --config "{input.config}"
+        python -m turntaking.cli.main viz-erp-timecourse --config "{params.config_path}"
         """
 
 
@@ -46,10 +52,12 @@ rule fig_erp_topos:
     input:
         erp=ERP_ANALYSIS_OUT,
         stats=ERP_CLUSTER_OUT,
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("viz")
     output:
         duration=FIG_ROOT + "/supp/F_erp_topo_duration.tif",
         latency=FIG_ROOT + "/supp/F_erp_topo_latency.tif",
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -57,15 +65,15 @@ rule fig_erp_topos:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main viz-erp-topo --config "{input.config}"
+        python -m turntaking.cli.main viz-erp-topo --config "{params.config_path}"
         """
 
 
 rule fig_behavior:
     input:
-        config=CONFIG_PATH,
         table=TURN_TABLE_OUT,
         erp_offsets=expand(ERP_ROOT + "/{contrast}/offsets.csv", contrast=CONTRASTS),
+        cfg=lambda wildcards: config_inputs("viz")
     output:
         main=FIG_ROOT + "/main/F_behavior.tif",
         s1=FIG_ROOT + "/supp/S1_response_duration_hist.tif",
@@ -74,19 +82,23 @@ rule fig_behavior:
         s3_short=FIG_ROOT + "/supp/S3_short_joint.tif",
         s3_fast=FIG_ROOT + "/supp/S3_fast_joint.tif",
         s3_slow=FIG_ROOT + "/supp/S3_slow_joint.tif",
+    params:
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
-        python -m turntaking.cli.main viz-behavior --config "{input.config}"
+        python -m turntaking.cli.main viz-behavior --config "{params.config_path}"
         """
 
 
 rule fig_decoding:
     input:
-        config=CONFIG_PATH,
         decoding=DECODING_ANALYSIS_OUT,
         stats=DECODING_CLUSTER_OUT,
+        cfg=lambda wildcards: config_inputs("viz")
     output:
         fig=FIG_ROOT + "/main/F_decoding.tif"
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -95,21 +107,22 @@ rule fig_decoding:
         r"""
         set -euo pipefail
         python -m turntaking.cli.main viz-decoding \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --out "{output.fig}"
         """
 
 
 rule fig_erp_topomap_svg:
     input:
-        template="workflow/templates/ERP-timeline.svg",
+        template=ERP_TOPO_TEMPLATE,
         erp=ERP_ANALYSIS_OUT,
         stats=ERP_CLUSTER_OUT,
-        config=CONFIG_PATH,
+        cfg=lambda wildcards: config_inputs("viz"),
     output:
         svg=FIG_ROOT + "/main/F_erp_topomap.svg",
     params:
-        parts_dir=FIG_ROOT + "/main/parts_erp_topomap"
+        parts_dir=FIG_ROOT + "/main/parts_erp_topomap",
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -118,7 +131,7 @@ rule fig_erp_topomap_svg:
         r"""
         set -euo pipefail
         python -m turntaking.cli.main viz-topomaps \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --template "{input.template}" \
           --parts-dir "{params.parts_dir}" \
           --out-svg "{output.svg}"
@@ -128,9 +141,11 @@ rule fig_erp_topomap_svg:
 rule fig_erp_topomap_tif:
     input:
         svg=FIG_ROOT + "/main/F_erp_topomap.svg",
-        config=CONFIG_PATH,
+        cfg=lambda wildcards: config_inputs("viz"),
     output:
         tif=FIG_ROOT + "/main/F_erp_topomap.tif",
+    params:
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
@@ -143,7 +158,7 @@ rule fig_erp_topomap_tif:
         fi
 
         python -m turntaking.cli.main viz-svg-to-tiff \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --in-svg "{input.svg}" \
           --out-tif "{output.tif}" \
           --dpi 300
@@ -152,14 +167,15 @@ rule fig_erp_topomap_tif:
 
 rule fig_tfr_topomap_svg:
     input:
-        template="workflow/templates/TF-timeline.svg",
+        template=TFR_TOPO_TEMPLATE,
         tfr=TFR_ANALYSIS_OUT,
         stats=TFR_CLUSTER_OUT,
-        config=CONFIG_PATH,
+        cfg=lambda wildcards: config_inputs("viz"),
     output:
         svg=FIG_ROOT + "/main/F_tfr_topomap.svg",
     params:
-        parts_dir=FIG_ROOT + "/main/parts_tfr_topomap"
+        parts_dir=FIG_ROOT + "/main/parts_tfr_topomap",
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -168,7 +184,7 @@ rule fig_tfr_topomap_svg:
         r"""
         set -euo pipefail
         python -m turntaking.cli.main viz-tfr-topomaps \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --template "{input.template}" \
           --parts-dir "{params.parts_dir}" \
           --out-svg "{output.svg}"
@@ -178,9 +194,11 @@ rule fig_tfr_topomap_svg:
 rule fig_tfr_topomap_tif:
     input:
         svg=FIG_ROOT + "/main/F_tfr_topomap.svg",
-        config=CONFIG_PATH,
+        cfg=lambda wildcards: config_inputs("viz"),
     output:
         tif=FIG_ROOT + "/main/F_tfr_topomap.tif",
+    params:
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
@@ -193,7 +211,7 @@ rule fig_tfr_topomap_tif:
         fi
 
         python -m turntaking.cli.main viz-svg-to-tiff \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --in-svg "{input.svg}" \
           --out-tif "{output.tif}" \
           --dpi 300
