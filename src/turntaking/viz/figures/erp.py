@@ -773,7 +773,7 @@ def plot_joint_condition_evokeds(
     fig_w = max(12.0, 1.35 * n_maps + 2.0)
     fig_h = 8.6
     fig = plt.figure(figsize=(fig_w, fig_h))
-    outer = GridSpec(2, 1, figure=fig, hspace=0.38)
+    outer = GridSpec(2, 1, figure=fig, hspace=0.44)
 
     def _row_axes(spec) -> tuple[plt.Axes, list[plt.Axes]]:
         inner = spec.subgridspec(
@@ -806,6 +806,10 @@ def plot_joint_condition_evokeds(
         ts_args={"axes": second_ts_ax, "time_unit": "ms", "spatial_colors": True},
         topomap_args={"axes": second_topo_axes, "time_unit": "ms"},
     )
+
+    _remove_joint_nave_annotation(fig)
+    _thicken_joint_timeseries(first_ts_ax)
+    _thicken_joint_timeseries(second_ts_ax)
 
     _row_label(first_ts_ax, panel_label=panel_labels[0], condition_label=first_label)
     _row_label(second_ts_ax, panel_label=panel_labels[1], condition_label=second_label)
@@ -852,6 +856,26 @@ def _row_label(ax: plt.Axes, *, panel_label: str, condition_label: str) -> None:
         fontsize=TITLE_FONT_SIZE,
         fontweight="bold",
     )
+
+
+def _thicken_joint_timeseries(ax: plt.Axes, min_linewidth: float = 1.5) -> None:
+    for line in ax.lines:
+        line.set_linewidth(max(line.get_linewidth(), min_linewidth))
+
+
+def _remove_joint_nave_annotation(fig: plt.Figure) -> None:
+    for text in list(fig.texts):
+        if _is_joint_nave_text(text.get_text()):
+            text.remove()
+    for ax in fig.axes:
+        for text in list(ax.texts):
+            if _is_joint_nave_text(text.get_text()):
+                text.remove()
+
+
+def _is_joint_nave_text(text: str) -> bool:
+    compact = "".join(text.split())
+    return compact.startswith(r"N$_{\mathrm{ave}}$=") or compact.startswith(r"N$_{\mathrm{ave}}$$\approx$")
 
 
 def _place_sequence_panel_label(fig: plt.Figure, ax: plt.Axes, text: str) -> None:
