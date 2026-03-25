@@ -24,8 +24,15 @@ from snakemake.exceptions import WorkflowError
 # =============================================================================
 # Basic config accessors
 # =============================================================================
+def configured_epoch_dir() -> Path:
+    value = config.get("io", {}).get("epoch_dir")
+    if value is None:
+        return out_dir() / "epochs"
+    return Path(str(value))
+
+
 def epoch_dir() -> Path:
-    p = Path(config["io"]["epoch_dir"])
+    p = configured_epoch_dir()
     if not p.exists():
         raise WorkflowError(f"io.epoch_dir does not exist: {p}")
     return p
@@ -39,6 +46,13 @@ def out_dir() -> Path:
     return Path(config["io"]["out_dir"])
 
 
+def beh_dir() -> Path:
+    value = config.get("paths", {}).get("beh_dir")
+    if value is None:
+        return out_dir() / "beh"
+    return Path(str(value))
+
+
 def entrypoint() -> Path:
     # Anchor project root to workflow directory (more reliable than project.workdir)
     project_root = Path(workflow.basedir).resolve().parent
@@ -50,6 +64,22 @@ def entrypoint() -> Path:
 
 def sentinel_path(analysis_name: str) -> Path:
     return out_dir() / analysis_name / "_DONE"
+
+
+def runtime_cache_root() -> Path:
+    return out_dir() / ".runtime"
+
+
+def shell_runtime_env() -> str:
+    root = runtime_cache_root()
+    mne_home = root / "mne"
+    mpl_config = root / "matplotlib"
+    return (
+        f'mkdir -p "{mne_home}" "{mpl_config}"\n'
+        f'export MNE_DONTWRITE_HOME=true\n'
+        f'export MNE_HOME="{mne_home}"\n'
+        f'export MPLCONFIGDIR="{mpl_config}"'
+    )
 
 
 # =============================================================================
