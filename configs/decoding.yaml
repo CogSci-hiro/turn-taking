@@ -1,0 +1,22 @@
+analysis:
+  decoding:
+    sfreq: 64
+    n_splits: 10
+    seed: 0
+    cache_features: false
+    n_permutations: 1000
+    threshold: null
+    tail: 1
+    chance_level: 0.5
+    n_jobs: 10
+    cache:
+      format: "hdf5"
+      compression: "gzip"
+      compression_level: 4
+      dtype: "float32"
+    diag:
+      left_margin: 0.2
+      right_margin: 0.5
+    tg:
+      left_margin: 0.2
+      right_margin: 0.5

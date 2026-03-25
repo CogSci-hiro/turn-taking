@@ -1,0 +1,36 @@
+dataset:
+  subjects:
+    mode: "from_epochs"
+    exclude:
+    - "sub-001"
+    - "sub-002"
+    - "sub-003"
+    - "sub-032"
+    include: []
+  tasks:
+  - "conversation"
+  runs:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  invalid_subject_run:
+  - - "sub-004"
+    - "1"
+  - - "sub-004"
+    - "2"
+  - - "sub-027"
+    - "8"
+  - - "sub-028"
+    - "8"
+  - - "sub-015"
+    - "3"
+
+constraints:
+  min_latency: -1.0
+  max_latency: 1.0
+  min_response_duration: 0.01
