@@ -125,45 +125,45 @@ else:
             """
 
 
-rule tfr:
-    input:
-        epochs=lambda wildcards: preprocessed_epoch_targets(),
-        cfg=lambda wildcards: config_inputs("dataset", "tfr")
-    output:
-        TFR_ANALYSIS_OUT
-    params:
-        config_path=str(CONFIG_FILE)
-    threads:
-        heavy_threads()
-    resources:
-        mem_mb=heavy_mem_mb()
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main tfr --config "{params.config_path}"
-        """
+    rule tfr:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "tfr")
+        output:
+            TFR_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE)
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main tfr --config "{params.config_path}"
+            """
 
 
-rule decoding:
-    input:
-        epochs=lambda wildcards: preprocessed_epoch_targets(),
-        cfg=lambda wildcards: config_inputs("dataset", "decoding")
-    output:
-        scores=DECODING_ROOT + "/{contrast}/scores.npy",
-        times=DECODING_ROOT + "/{contrast}/times.npy",
-    params:
-        config_path=str(CONFIG_FILE)
-    threads:
-        heavy_threads()
-    resources:
-        mem_mb=heavy_mem_mb()
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main decoding \
-          --config "{params.config_path}" \
-          --contrast "{wildcards.contrast}"
-        """
+    rule decoding:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "decoding")
+        output:
+            scores=DECODING_ROOT + "/{contrast}/scores.npy",
+            times=DECODING_ROOT + "/{contrast}/times.npy",
+        params:
+            config_path=str(CONFIG_FILE)
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main decoding \
+              --config "{params.config_path}" \
+              --contrast "{wildcards.contrast}"
+            """
 
 
 rule decoding_all:

@@ -224,29 +224,55 @@ rule test_tfr_all:
 def decoding_contrasts() -> list[str]:
     return list(config.get("analysis",{}).get("contrasts",[]))
 
-rule test_decoding:
-    input:
-        scores=str(out_dir() / "decoding" / "erp" / "{contrast}" / "scores.npy"),
-        times=str(out_dir() / "decoding" / "erp" / "{contrast}" / "times.npy"),
-        cfg=lambda wildcards: config_inputs("decoding"),
-    output:
-        hdf5=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_results.hdf5"),
-        summary=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_summary.csv"),
-    threads: 1
-    resources:
-        mem_mb=heavy_mem_mb()
-    params:
-        runtime_env=shell_runtime_env(),
-        config_path=str(CONFIG_FILE)
-    shell:
-        r"""
-        set -euo pipefail
-        {params.runtime_env}
-        python -m turntaking.cli.main decoding-cluster \
-          --config "{params.config_path}" \
-          --feature erp \
-          --contrast "{wildcards.contrast}"
-        """
+if USE_PY_CONDA_ENV:
+    rule test_decoding:
+        conda: CONDA_PY_ENV
+        input:
+            scores=str(out_dir() / "decoding" / "erp" / "{contrast}" / "scores.npy"),
+            times=str(out_dir() / "decoding" / "erp" / "{contrast}" / "times.npy"),
+            cfg=lambda wildcards: config_inputs("decoding"),
+        output:
+            hdf5=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_results.hdf5"),
+            summary=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_summary.csv"),
+        threads: 1
+        resources:
+            mem_mb=heavy_mem_mb()
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main decoding-cluster \
+              --config "{params.config_path}" \
+              --feature erp \
+              --contrast "{wildcards.contrast}"
+            """
+else:
+    rule test_decoding:
+        input:
+            scores=str(out_dir() / "decoding" / "erp" / "{contrast}" / "scores.npy"),
+            times=str(out_dir() / "decoding" / "erp" / "{contrast}" / "times.npy"),
+            cfg=lambda wildcards: config_inputs("decoding"),
+        output:
+            hdf5=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_results.hdf5"),
+            summary=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_summary.csv"),
+        threads: 1
+        resources:
+            mem_mb=heavy_mem_mb()
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main decoding-cluster \
+              --config "{params.config_path}" \
+              --feature erp \
+              --contrast "{wildcards.contrast}"
+            """
 
 
 DECODING_CLUSTER_OUT = [
@@ -259,22 +285,41 @@ rule test_decoding_all:
         DECODING_CLUSTER_OUT
 
 
-rule lmm_fit:
-    conda:
-        str(Path(workflow.basedir) / "envs" / "r-lmm.yaml")
-    input:
-        table=MIXED_TABLE_OUT
-    output:
-        models_dir=LMM_MODEL_STAMP,
-        tables_dir=LMM_TABLE_OUT,
-    shell:
-        r"""
-        set -euo pipefail
-        mkdir -p {MIXED_ROOT}/lmm/models
-        Rscript workflow/scripts/fit_lmm.R \
-          --in "{input.table}" \
-          --out "{MIXED_ROOT}/lmm" \
-          --zscore TRUE \
-          --run_as_factor FALSE
-        touch {MIXED_ROOT}/lmm/models/.done
-        """
+if USE_R_LMM_CONDA_ENV:
+    rule lmm_fit:
+        conda:
+            str(Path(workflow.basedir) / "envs" / "r-lmm.yaml")
+        input:
+            table=MIXED_TABLE_OUT
+        output:
+            models_dir=LMM_MODEL_STAMP,
+            tables_dir=LMM_TABLE_OUT,
+        shell:
+            r"""
+            set -euo pipefail
+            mkdir -p {MIXED_ROOT}/lmm/models
+            Rscript workflow/scripts/fit_lmm.R \
+              --in "{input.table}" \
+              --out "{MIXED_ROOT}/lmm" \
+              --zscore TRUE \
+              --run_as_factor FALSE
+            touch {MIXED_ROOT}/lmm/models/.done
+            """
+else:
+    rule lmm_fit:
+        input:
+            table=MIXED_TABLE_OUT
+        output:
+            models_dir=LMM_MODEL_STAMP,
+            tables_dir=LMM_TABLE_OUT,
+        shell:
+            r"""
+            set -euo pipefail
+            mkdir -p {MIXED_ROOT}/lmm/models
+            Rscript workflow/scripts/fit_lmm.R \
+              --in "{input.table}" \
+              --out "{MIXED_ROOT}/lmm" \
+              --zscore TRUE \
+              --run_as_factor FALSE
+            touch {MIXED_ROOT}/lmm/models/.done
+            """
