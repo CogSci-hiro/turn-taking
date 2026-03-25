@@ -1,8 +1,5 @@
 # rules/analysis.smk
 
-conda:
-    CONDA_PY_ENV
-
 def heavy_threads() -> int:
     return int(config.get("execution", {}).get("threads_heavy", 10))
 
