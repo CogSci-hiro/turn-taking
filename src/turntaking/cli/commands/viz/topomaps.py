@@ -161,6 +161,7 @@ def run(args: argparse.Namespace, cfg) -> None:
         export_ptext_svg,
         export_topomap_svg,
         read_template_slot_bboxes,
+        read_template_slot_scales,
         _svg_units_to_inches,
     )
 
@@ -206,8 +207,8 @@ def run(args: argparse.Namespace, cfg) -> None:
         if p is None:
             return "n.s."
         if p < 0.001:
-            return "p < 0.001"
-        return f"p = {p:.3f}"
+            return "p<.001"
+        return f"p={p:.3f}".replace("0.", ".")
 
     def _min_p_overall(p_values: np.ndarray, p_threshold: float) -> float | None:
         candidates = [float(p) for p in np.asarray(p_values).ravel() if float(p) <= float(p_threshold)]
@@ -262,6 +263,7 @@ def run(args: argparse.Namespace, cfg) -> None:
     ptext_fontsize_pt: float = float(getattr(topomaps_config, "ptext_fontsize_pt", 14.0))
     topomap_title_fontsize_pt: float = float(getattr(topomaps_config, "topomap_title_fontsize_pt", 20.0))
     topomap_marker_size_pt: float = float(getattr(topomaps_config, "topomap_marker_size_pt", 9.0))
+    topomap_scale: float = float(getattr(topomaps_config, "topomap_scale", 1.0))
     style_reference_size_in: float = float(getattr(topomaps_config, "style_reference_size_in", 4.0))
 
     t_values_duration = np.asarray(duration_result.t_values, dtype=float)  # (n_times, n_channels)
@@ -366,17 +368,14 @@ def run(args: argparse.Namespace, cfg) -> None:
     # Template-driven sizing
     # -------------------------------------------------------------------------
     slot_bboxes = read_template_slot_bboxes(template_svg_path)
-
-    def _slot_style_scale(slot_id: str) -> float:
-        fig_w_in, fig_h_in = _fig_size_from_slot(slot_bboxes, slot_id)
-        return max(min(fig_w_in, fig_h_in) / style_reference_size_in, 0.1)
+    slot_scales = read_template_slot_scales(template_svg_path)
 
     # -------------------------------------------------------------------------
     # Export TOPOMAP SVG parts (export-time sizing from template slot)
     # -------------------------------------------------------------------------
     for slot_id, topo_vector in topomap_by_slot.items():
         fig_size_in = _fig_size_from_slot(slot_bboxes, slot_id)
-        style_scale = _slot_style_scale(slot_id)
+        slot_scale = max(float(slot_scales.get(slot_id, 1.0)), 1e-6)
 
         export_topomap_svg(
             data=topo_vector,
@@ -388,8 +387,9 @@ def run(args: argparse.Namespace, cfg) -> None:
             show_sensors=False,
             title=title_by_slot.get(slot_id, None),
             fig_size_in=fig_size_in,
-            title_fontsize=max(1, int(round(topomap_title_fontsize_pt * style_scale))),
-            marker_size=topomap_marker_size_pt * style_scale,
+            title_fontsize=max(1, int(round(topomap_title_fontsize_pt / slot_scale))),
+            marker_size=topomap_marker_size_pt / slot_scale,
+            map_scale=topomap_scale,
         )
 
     # -------------------------------------------------------------------------
@@ -431,12 +431,13 @@ def run(args: argparse.Namespace, cfg) -> None:
 
     for slot_id, text in ptext_by_slot.items():
         fig_size_in = _fig_size_from_slot(slot_bboxes, slot_id)
+        slot_scale = max(float(slot_scales.get(slot_id, 1.0)), 1e-6)
 
         export_ptext_svg(
             text=text,
             out_svg=parts_directory / f"{slot_id}.svg",
             fig_size_in=fig_size_in,
-            fontsize_pt=ptext_fontsize_pt,
+            fontsize_pt=ptext_fontsize_pt / slot_scale,
             fontweight="normal",
         )
 
