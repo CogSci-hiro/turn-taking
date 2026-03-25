@@ -173,7 +173,7 @@ def plot_behavior(df: pd.DataFrame, n_bins: int = DEFAULT_N_BINS) -> plt.Figure:
     axes[0].set_ylabel("Count", fontsize=FONT_SIZE)
     axes[0].tick_params(axis="both", which="major", labelsize=FONT_SIZE)
     axes[0].text(
-        0.0,
+        -0.06,
         1.05,
         "(A)",
         transform=axes[0].transAxes,
@@ -211,7 +211,7 @@ def plot_behavior(df: pd.DataFrame, n_bins: int = DEFAULT_N_BINS) -> plt.Figure:
     axes[1].yaxis.tick_right()
     axes[1].tick_params(axis="both", which="major", labelsize=FONT_SIZE)
     axes[1].text(
-        0.0,
+        -0.06,
         1.05,
         "(B)",
         transform=axes[1].transAxes,

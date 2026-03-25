@@ -42,6 +42,7 @@ class VizErpTopomapsSection:
     ptext_fontsize_pt: float = 14.0
     topomap_title_fontsize_pt: float = 20.0
     topomap_marker_size_pt: float = 9.0
+    topomap_scale: float = 1.0
     style_reference_size_in: float = 4.0
 
 
@@ -78,6 +79,7 @@ class VizTfrTopomapsSection:
     ptext_fontsize_pt: float = 14.0
     topomap_title_fontsize_pt: float = 20.0
     topomap_marker_size_pt: float = 9.0
+    topomap_scale: float = 1.0
     style_reference_size_in: float = 4.0
 
 
@@ -544,6 +546,7 @@ class TurntakingConfig:
             ptext_fontsize_pt=float(erp_topomaps_d.get("ptext_fontsize_pt", 14.0)),
             topomap_title_fontsize_pt=float(erp_topomaps_d.get("topomap_title_fontsize_pt", 20.0)),
             topomap_marker_size_pt=float(erp_topomaps_d.get("topomap_marker_size_pt", 9.0)),
+            topomap_scale=float(erp_topomaps_d.get("topomap_scale", 1.0)),
             style_reference_size_in=float(erp_topomaps_d.get("style_reference_size_in", 4.0)),
         )
 
@@ -618,6 +621,7 @@ class TurntakingConfig:
             ptext_fontsize_pt=float(tfr_topomaps_d.get("ptext_fontsize_pt", 14.0)),
             topomap_title_fontsize_pt=float(tfr_topomaps_d.get("topomap_title_fontsize_pt", 20.0)),
             topomap_marker_size_pt=float(tfr_topomaps_d.get("topomap_marker_size_pt", 9.0)),
+            topomap_scale=float(tfr_topomaps_d.get("topomap_scale", 1.0)),
             style_reference_size_in=float(tfr_topomaps_d.get("style_reference_size_in", 4.0)),
         )
         viz = VizSection(

@@ -98,6 +98,7 @@ def plot_decoding(
         y_axis=True,
         ymax=ymax,
     )
+    axes[0, 0].tick_params(axis="x", which="both", labelbottom=False)
     _plot_generalization(
         tmin,
         tmax,
@@ -120,6 +121,7 @@ def plot_decoding(
         y_axis=False,
         ymax=ymax,
     )
+    axes[0, 1].tick_params(axis="x", which="both", labelbottom=False)
     im = _plot_generalization(
         tmin,
         tmax,
@@ -132,9 +134,9 @@ def plot_decoding(
     )
 
     # Colorbar
-    cbar = fig.add_axes([0.93, 0.1, 0.02, 0.8])  # noqa
-    fig.colorbar(im, cax=cbar)
-    cbar.set_label("AUC")
+    cbar_ax = fig.add_axes([0.93, 0.1, 0.02, 0.8])  # noqa
+    cbar = fig.colorbar(im, cax=cbar_ax)
+    cbar.ax.set_title("score", pad=6)
 
     fig.tight_layout()
     return fig
