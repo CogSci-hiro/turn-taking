@@ -157,7 +157,9 @@ def _keep_preprocessing_combo(subject: str, task: str, run: str) -> bool:
 
     eeg_edf = Path(bids_eeg_edf_path(subject, task, run))
     channels_tsv = Path(bids_channels_tsv_path(subject, task, run))
-    return eeg_edf.exists() and channels_tsv.exists()
+    ica_fif = Path(precomputed_ica_path(subject, task))
+    ipu_csv = Path(ipu_csv_path(subject, run))
+    return eeg_edf.exists() and channels_tsv.exists() and ica_fif.exists() and ipu_csv.exists()
 
 
 def preprocessed_epoch_targets() -> list[str]:
