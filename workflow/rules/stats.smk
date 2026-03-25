@@ -19,7 +19,8 @@ def heavy_mem_mb() -> int:
     return int(config.get("execution", {}).get("mem_mb_heavy", 10_000))
 
 
-T1_LMM = str(out_dir() / "tables" / "table_T1_lmm_results.csv")
+LMM_MODEL_STAMP = MIXED_ROOT + "/lmm/models/.done"
+LMM_TABLE_OUT = MIXED_ROOT + "/lmm/tables/models.csv"
 
 
 def erp_contrasts() -> list[str]:
