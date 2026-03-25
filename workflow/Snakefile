@@ -71,7 +71,7 @@ rule all:
     input:
         [TURN_TABLE_OUT]
         + [MIXED_TABLE_OUT]
-        + [LMM_TABLE_OUT]
+        + [LMM_LRT_OUT]
         + FIG_MAIN
         + TABLE_MAIN
         + FIG_SUPP

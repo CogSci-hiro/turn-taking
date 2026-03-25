@@ -2,6 +2,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Optional, Tuple
 
+from turntaking.stats.params import TfceThresholdParams
+
 
 def _require_mapping(d: Any, where: str) -> dict[str, Any]:
     if not isinstance(d, dict):
@@ -37,6 +39,10 @@ class VizErpTopomapsSection:
     p_threshold: float = 0.05
     n_duration_maps: int = 2
     n_latency_maps: int = 3
+    ptext_fontsize_pt: float = 14.0
+    topomap_title_fontsize_pt: float = 20.0
+    topomap_marker_size_pt: float = 9.0
+    style_reference_size_in: float = 4.0
 
 
 @dataclass(frozen=True)
@@ -69,6 +75,10 @@ class VizTfrTopomapsSection:
     p_threshold: float = 0.05
     n_duration_maps: int = 2
     n_latency_maps: int = 3
+    ptext_fontsize_pt: float = 14.0
+    topomap_title_fontsize_pt: float = 20.0
+    topomap_marker_size_pt: float = 9.0
+    style_reference_size_in: float = 4.0
 
 
 @dataclass(frozen=True)
@@ -188,7 +198,9 @@ class AnalysisErpSection:
     right_margin: float
     sfreq: int
     n_permutations: int
-    threshold: Any | None
+    threshold: Any | None = None
+    stats_method: Literal["cluster", "tfce"] = "cluster"
+    tfce: TfceThresholdParams = TfceThresholdParams()
 
 
 @dataclass(frozen=True)
@@ -198,7 +210,9 @@ class AnalysisTfrSection:
     method: str
     sfreq: int
     n_permutations: int
-    threshold: Any | None
+    threshold: Any | None = None
+    stats_method: Literal["cluster", "tfce"] = "cluster"
+    tfce: TfceThresholdParams = TfceThresholdParams()
 
 
 @dataclass(frozen=True)
@@ -223,9 +237,30 @@ class AnalysisDecodingSection:
 
     # used in stats stage (but harmless to exist now)
     n_permutations: int = 0
+    stats_method: Literal["cluster", "tfce"] = "cluster"
     threshold: Any | None = None
+    tfce: TfceThresholdParams = TfceThresholdParams()
     left_margin: float = 0.0
     right_margin: float = 0.0
+
+
+def _parse_tfce_params(d: dict[str, Any], where: str) -> TfceThresholdParams:
+    tfce_d = d.get("tfce", {}) or {}
+    if not isinstance(tfce_d, dict):
+        raise ValueError(f"Expected mapping at {where}.tfce, got {type(tfce_d).__name__}.")
+    return TfceThresholdParams(
+        start=float(tfce_d.get("start", 0.0)),
+        step=float(tfce_d.get("step", 0.2)),
+        h_power=float(tfce_d.get("h_power", 2.0)),
+        e_power=float(tfce_d.get("e_power", 0.5)),
+    )
+
+
+def _parse_stats_method(d: dict[str, Any], where: str) -> Literal["cluster", "tfce"]:
+    method = str(d.get("stats_method", "cluster"))
+    if method not in {"cluster", "tfce"}:
+        raise ValueError(f"{where}.stats_method must be 'cluster' or 'tfce'.")
+    return method  # type: ignore[return-value]
 
 
 @dataclass(frozen=True)
@@ -328,6 +363,8 @@ class TurntakingConfig:
             sfreq=int(_require_key(erp_d, "sfreq", "analysis.erp")),
             n_permutations=int(_require_key(erp_d, "n_permutations", "analysis.erp")),
             threshold=erp_d.get("threshold"),
+            stats_method=_parse_stats_method(erp_d, "analysis.erp"),
+            tfce=_parse_tfce_params(erp_d, "analysis.erp"),
         )
 
         tfr_d = _require_mapping(_require_key(analysis_d, "tfr", "analysis"), "analysis.tfr")
@@ -338,6 +375,8 @@ class TurntakingConfig:
             sfreq=int(_require_key(tfr_d, "sfreq", "analysis.tfr")),
             n_permutations=int(_require_key(tfr_d, "n_permutations", "analysis.tfr")),
             threshold=tfr_d.get("threshold"),
+            stats_method=_parse_stats_method(tfr_d, "analysis.tfr"),
+            tfce=_parse_tfce_params(tfr_d, "analysis.tfr"),
         )
 
         # ------------------------------ mixed ------------------------------
@@ -364,6 +403,8 @@ class TurntakingConfig:
             n_splits=int(_require_key(decoding_d, "n_splits", "analysis.decoding")),
             n_permutations=int(decoding_d.get("n_permutations", 0)),
             threshold=decoding_d.get("threshold", None),
+            stats_method=_parse_stats_method(decoding_d, "analysis.decoding"),
+            tfce=_parse_tfce_params(decoding_d, "analysis.decoding"),
             left_margin=float(decoding_d.get("left_margin", 0.0)),
             right_margin=float(decoding_d.get("right_margin", 0.0)),
         )
@@ -500,6 +541,10 @@ class TurntakingConfig:
             p_threshold=float(erp_topomaps_d.get("p_threshold", 0.05)),
             n_duration_maps=int(erp_topomaps_d.get("n_duration_maps", 2)),
             n_latency_maps=int(erp_topomaps_d.get("n_latency_maps", 3)),
+            ptext_fontsize_pt=float(erp_topomaps_d.get("ptext_fontsize_pt", 14.0)),
+            topomap_title_fontsize_pt=float(erp_topomaps_d.get("topomap_title_fontsize_pt", 20.0)),
+            topomap_marker_size_pt=float(erp_topomaps_d.get("topomap_marker_size_pt", 9.0)),
+            style_reference_size_in=float(erp_topomaps_d.get("style_reference_size_in", 4.0)),
         )
 
         erp_topo = VizErpTopoSection(
@@ -570,6 +615,10 @@ class TurntakingConfig:
             p_threshold=float(tfr_topomaps_d.get("p_threshold", 0.05)),
             n_duration_maps=int(tfr_topomaps_d.get("n_duration_maps", 2)),
             n_latency_maps=int(tfr_topomaps_d.get("n_latency_maps", 3)),
+            ptext_fontsize_pt=float(tfr_topomaps_d.get("ptext_fontsize_pt", 14.0)),
+            topomap_title_fontsize_pt=float(tfr_topomaps_d.get("topomap_title_fontsize_pt", 20.0)),
+            topomap_marker_size_pt=float(tfr_topomaps_d.get("topomap_marker_size_pt", 9.0)),
+            style_reference_size_in=float(tfr_topomaps_d.get("style_reference_size_in", 4.0)),
         )
         viz = VizSection(
             erp_timecourse=erp_timecourse,

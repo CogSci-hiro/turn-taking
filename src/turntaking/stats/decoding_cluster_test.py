@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Final, Iterable
+from typing import Final, Iterable, Literal
 
 import numpy as np
 import pandas as pd
 from mne.stats import spatio_temporal_cluster_1samp_test
+
+from turntaking.stats.cluster_test import resolve_mne_cluster_threshold
+from turntaking.stats.params import TfceThresholdParams
 
 
 # ##################################################################################################
@@ -40,6 +43,8 @@ class DecodingClusterTestParams:
     n_permutations: int
     tail: int
     n_jobs: int
+    method: Literal["cluster", "tfce"] = "cluster"
+    tfce: TfceThresholdParams = TfceThresholdParams()
     chance_level: float = _DEFAULT_CHANCE_LEVEL
 
 
@@ -102,11 +107,13 @@ def run_decoding_cluster_test(
             f"Got shape={scores_.shape}."
         )
 
+    threshold = resolve_mne_cluster_threshold(params.method, params.threshold, params.tfce)
+
     t_values, clusters, p_values, h0 = spatio_temporal_cluster_1samp_test(
         scores_ - params.chance_level,
         out_type="indices",
         tail=params.tail,
-        threshold=params.threshold,
+        threshold=threshold,
         n_permutations=params.n_permutations,
         n_jobs=params.n_jobs,
         verbose=False,

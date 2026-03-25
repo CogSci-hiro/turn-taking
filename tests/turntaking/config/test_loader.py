@@ -36,7 +36,9 @@ def _valid_config_dict() -> dict:
                 "right_margin": 0.5,
                 "sfreq": 512,
                 "n_permutations": 10,
+                "stats_method": "tfce",
                 "threshold": None,
+                "tfce": {"start": 0.0, "step": 0.25, "h_power": 2.0, "e_power": 0.5},
             },
             "tfr": {
                 "left_margin": 0.2,
@@ -44,6 +46,7 @@ def _valid_config_dict() -> dict:
                 "method": "hilbert",
                 "sfreq": 128,
                 "n_permutations": 10,
+                "stats_method": "cluster",
                 "threshold": None,
             },
             "mixed": {
@@ -56,7 +59,7 @@ def _valid_config_dict() -> dict:
                     "min_self_duration": 0.10,
                 },
             },
-            "decoding": {"sfreq": 64, "n_splits": 10},
+            "decoding": {"sfreq": 64, "n_splits": 10, "stats_method": "cluster"},
         },
         "execution": {
             "threads_light": 1,
@@ -132,6 +135,9 @@ def test_load_config_parses_types_and_nested_sections(tmp_path):
     assert cfg.dataset.runs == [1, 2]
     assert cfg.dataset.invalid_subject_run == [("sub-004", "1")]
     assert cfg.analysis.decoding.sfreq == 64
+    assert cfg.analysis.erp.stats_method == "tfce"
+    assert cfg.analysis.erp.tfce.step == 0.25
+    assert cfg.analysis.decoding.stats_method == "cluster"
     assert cfg.viz.erp_topomaps.n_latency_maps == 3
     assert cfg.io.epoch_dir == Path("/data/epochs")
 
@@ -164,6 +170,17 @@ def test_load_config_rejects_missing_required_key(tmp_path):
     _write_yaml(cfg_path, payload)
 
     with pytest.raises(KeyError, match="Missing required key 'sfreq'"):
+        load_config(cfg_path)
+
+
+def test_load_config_rejects_invalid_stats_method(tmp_path):
+    """Prevents unsupported stats mode names from silently falling through to cluster code."""
+    payload = _valid_config_dict()
+    payload["analysis"]["erp"]["stats_method"] = "bogus"
+    cfg_path = tmp_path / "bad_stats_method.yaml"
+    _write_yaml(cfg_path, payload)
+
+    with pytest.raises(ValueError, match="analysis\\.erp\\.stats_method"):
         load_config(cfg_path)
 
 

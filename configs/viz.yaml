@@ -20,8 +20,16 @@ viz:
     p_threshold: 0.05
     n_duration_maps: 2
     n_latency_maps: 3
+    ptext_fontsize_pt: 22.0
+    topomap_title_fontsize_pt: 28.0
+    topomap_marker_size_pt: 14.0
+    style_reference_size_in: 4.0
   tfr_topomaps:
     template_svg: "workflow/templates/TF-timeline.svg"
     p_threshold: 0.05
     n_duration_maps: 2
     n_latency_maps: 3
+    ptext_fontsize_pt: 22.0
+    topomap_title_fontsize_pt: 20.0
+    topomap_marker_size_pt: 9.0
+    style_reference_size_in: 4.0

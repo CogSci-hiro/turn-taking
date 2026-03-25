@@ -489,6 +489,7 @@ def export_ptext_svg(
     out_svg: Path,
     fig_size_in: tuple[float, float],
     fontsize_pt: float = 10.0,
+    min_fontsize_pt: float = 6.0,
     fontweight: str = "normal",
     ha: str = "center",
     va: str = "center",
@@ -517,6 +518,9 @@ def export_ptext_svg(
 
     fontsize_pt
         Font size in points.
+    min_fontsize_pt
+        Lower bound used if the requested font size does not fit inside the
+        fixed slot canvas.
     fontweight
         Matplotlib font weight (e.g., "normal", "bold").
     ha
@@ -546,7 +550,7 @@ def export_ptext_svg(
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(0.0, 1.0)
 
-    ax.text(
+    text_artist = ax.text(
         0.5,
         0.5,
         text,
@@ -554,7 +558,23 @@ def export_ptext_svg(
         va=va,
         fontsize=fontsize_pt,
         fontweight=fontweight,
+        clip_on=False,
     )
+
+    # Fit text inside the fixed slot canvas so larger configured font sizes
+    # do not get cropped when the label string is a bit longer.
+    max_width_px = fig.bbox.width * 0.94
+    max_height_px = fig.bbox.height * 0.82
+    current_fontsize = float(fontsize_pt)
+
+    while current_fontsize > float(min_fontsize_pt):
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        bbox = text_artist.get_window_extent(renderer=renderer)
+        if bbox.width <= max_width_px and bbox.height <= max_height_px:
+            break
+        current_fontsize = max(float(min_fontsize_pt), current_fontsize - 1.0)
+        text_artist.set_fontsize(current_fontsize)
 
     fig.subplots_adjust(left=0.0, right=1.0, bottom=0.0, top=1.0)
 
@@ -801,4 +821,3 @@ def _find_slot_anchor_bbox(
 
     x, y, w, h, _transform = rect
     return (x, y, w, h)
-

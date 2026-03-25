@@ -13,6 +13,7 @@ from turntaking.stats.decoding_cluster_test import (
     make_decoding_cluster_summary,
     run_decoding_cluster_test,
 )
+from turntaking.stats.params import TfceThresholdParams
 from turntaking.config.analysis_schema import TurntakingConfig
 from turntaking.analysis.io.decoding import (
     DecodingScorePaths,
@@ -88,7 +89,14 @@ def run(args: argparse.Namespace, cfg: TurntakingConfig) -> None:
     decoding_cfg = cfg.analysis.decoding
 
     params = DecodingClusterTestParams(
+        method=str(getattr(decoding_cfg, "stats_method", "cluster")),
         threshold=decoding_cfg.threshold,
+        tfce=TfceThresholdParams(
+            start=float(getattr(getattr(decoding_cfg, "tfce", None), "start", 0.0)),
+            step=float(getattr(getattr(decoding_cfg, "tfce", None), "step", 0.2)),
+            h_power=float(getattr(getattr(decoding_cfg, "tfce", None), "h_power", 2.0)),
+            e_power=float(getattr(getattr(decoding_cfg, "tfce", None), "e_power", 0.5)),
+        ),
         n_permutations=int(decoding_cfg.n_permutations),
         tail=int(getattr(decoding_cfg, "tail", 1)),
         n_jobs=int(getattr(decoding_cfg, "n_jobs", 1)),
@@ -112,4 +120,3 @@ def run(args: argparse.Namespace, cfg: TurntakingConfig) -> None:
     summary_df = make_decoding_cluster_summary(clusters=clusters, p_values=p_values, times_s=times_s)
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     summary_df.to_csv(out_csv, index=False)
-

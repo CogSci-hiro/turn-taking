@@ -31,6 +31,24 @@ get_lme4_messages <- function(mod) {
   paste(msg, collapse = " | ")
 }
 
+get_cmp_value <- function(cmp_row, candidates, row_index = 2L, required = TRUE) {
+  for (name in candidates) {
+    if (name %in% colnames(cmp_row)) {
+      return(cmp_row[[name]][row_index])
+    }
+  }
+  if (!required) return(NA_real_)
+  stop(
+    paste0(
+      "anova(base, full) is missing expected column(s): ",
+      paste(candidates, collapse = ", "),
+      ". Available columns: ",
+      paste(colnames(cmp_row), collapse = ", ")
+    ),
+    call. = FALSE
+  )
+}
+
 model_overview_row <- function(model_id, outcome, predictor, roi, window, family, kind, mod) {
   tibble(
     model_id = model_id,
@@ -328,12 +346,12 @@ for (i in seq_len(nrow(grid))) {
   all_fixed_effects[[length(all_fixed_effects) + 1]] <- fixed_effects_rows(model_id, "full", full_mod)
 
   # anova(base, full) returns a data frame with rows base/full; we want a single-row comparison summary
-  # Columns often include: Df, AIC, BIC, logLik, deviance, Chisq, Chi Df, Pr(>Chisq)
+  # Column names vary a bit across lme4 versions: some use `Chi Df`, newer ones reuse `Df`.
   cmp_row <- as.data.frame(cmp)
   # The LRT stats are on the second row in lme4::anova(model1, model2)
-  lrt_stat <- cmp_row$Chisq[2]
-  lrt_df <- cmp_row$`Chi Df`[2]
-  lrt_p <- cmp_row$`Pr(>Chisq)`[2]
+  lrt_stat <- get_cmp_value(cmp_row, c("Chisq"))
+  lrt_df <- get_cmp_value(cmp_row, c("Chi Df", "Df"))
+  lrt_p <- get_cmp_value(cmp_row, c("Pr(>Chisq)"))
   delta_aic <- cmp_row$AIC[2] - cmp_row$AIC[1]
   delta_bic <- cmp_row$BIC[2] - cmp_row$BIC[1]
   delta_loglik <- cmp_row$logLik[2] - cmp_row$logLik[1]

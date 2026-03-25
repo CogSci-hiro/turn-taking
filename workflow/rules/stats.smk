@@ -16,7 +16,8 @@ def heavy_mem_mb() -> int:
 
 
 LMM_MODEL_STAMP = MIXED_ROOT + "/lmm/models/.done"
-LMM_TABLE_OUT = MIXED_ROOT + "/lmm/tables/models.csv"
+LMM_MODELS_OUT = MIXED_ROOT + "/lmm/tables/models.csv"
+LMM_LRT_OUT = MIXED_ROOT + "/lmm/tables/lrt_comparisons.csv"
 
 
 def erp_contrasts() -> list[str]:
@@ -293,7 +294,8 @@ if USE_R_LMM_CONDA_ENV:
             table=MIXED_TABLE_OUT
         output:
             models_dir=LMM_MODEL_STAMP,
-            tables_dir=LMM_TABLE_OUT,
+            models_csv=LMM_MODELS_OUT,
+            lrt_csv=LMM_LRT_OUT,
         shell:
             r"""
             set -euo pipefail
@@ -311,7 +313,8 @@ else:
             table=MIXED_TABLE_OUT
         output:
             models_dir=LMM_MODEL_STAMP,
-            tables_dir=LMM_TABLE_OUT,
+            models_csv=LMM_MODELS_OUT,
+            lrt_csv=LMM_LRT_OUT,
         shell:
             r"""
             set -euo pipefail

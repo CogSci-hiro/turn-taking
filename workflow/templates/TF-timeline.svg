@@ -93,10 +93,10 @@
         <rect x="3179.6" y="812.486" width="208.196" height="1163.43" style="fill:rgb(0,1,0);"/>
     </g>
     <g id="slot_beta_cluster_ptext" transform="matrix(1,0,0,1,-1.0409,-16.9442)">
-        <rect x="2805.99" y="1726.98" width="315.161" height="124.703" style="fill:rgb(0,1,0);"/>
+        <rect x="2763.24" y="1715.22" width="400.653" height="148.217" style="fill:rgb(0,1,0);"/>
     </g>
     <g id="slot_alpha_cluster_ptext" transform="matrix(1,0,0,1,-1.0409,-878.812)">
-        <rect x="2805.99" y="1726.98" width="315.161" height="124.703" style="fill:rgb(0,1,0);"/>
+        <rect x="2763.24" y="1715.22" width="400.653" height="148.217" style="fill:rgb(0,1,0);"/>
     </g>
     <g id="slot_beta_tw2" transform="matrix(1,0,0,1,1572,1411.12)">
         <circle cx="840.572" cy="315.855" r="196.191" style="fill:rgb(0,1,0);"/>

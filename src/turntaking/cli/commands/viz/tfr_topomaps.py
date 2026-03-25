@@ -179,7 +179,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
     # Keep these aligned with your template layout.
     # You can later move them into config if you want full flexibility.
     alpha_label_times_ms: list[int] = [-1000, -700, -300]   # 3 alpha slots
-    beta_label_times_ms: list[int] = [-700, -100]          # 2 beta slots
+    beta_label_times_ms: list[int] = [-600, -300]          # 2 beta slots
 
     section = cfg.viz.tfr_topomaps
 
@@ -285,6 +285,10 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
     # Arrays
     # -------------------------------------------------------------------------
     p_value_threshold: float = float(getattr(section, "p_threshold", 0.05))
+    ptext_fontsize_pt: float = float(getattr(section, "ptext_fontsize_pt", 14.0))
+    topomap_title_fontsize_pt: float = float(getattr(section, "topomap_title_fontsize_pt", 20.0))
+    topomap_marker_size_pt: float = float(getattr(section, "topomap_marker_size_pt", 9.0))
+    style_reference_size_in: float = float(getattr(section, "style_reference_size_in", 4.0))
 
     t_values_alpha = np.asarray(alpha_result.t_values, dtype=float)  # (n_times, n_channels)
     t_values_beta = np.asarray(beta_result.t_values, dtype=float)
@@ -344,10 +348,15 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
     # -------------------------------------------------------------------------
     slot_bboxes = read_template_slot_bboxes(template_svg_path)
 
+    def _slot_style_scale(slot_id: str) -> float:
+        fig_w_in, fig_h_in = _fig_size_from_slot(slot_bboxes, slot_id)
+        return max(min(fig_w_in, fig_h_in) / style_reference_size_in, 0.1)
+
     # -------------------------------------------------------------------------
     # Export topomap parts
     # -------------------------------------------------------------------------
     for slot_id, topo_vector in topomap_by_slot.items():
+        style_scale = _slot_style_scale(slot_id)
         export_topomap_svg(
             data=topo_vector,
             info=info,
@@ -358,6 +367,8 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
             show_sensors=False,
             title=title_by_slot.get(slot_id, None),
             fig_size_in=_fig_size_from_slot(slot_bboxes, slot_id),
+            title_fontsize=max(1, int(round(topomap_title_fontsize_pt * style_scale))),
+            marker_size=topomap_marker_size_pt * style_scale,
         )
 
     # -------------------------------------------------------------------------
@@ -386,7 +397,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
             text=text,
             out_svg=parts_directory / f"{slot_id}.svg",
             fig_size_in=_fig_size_from_slot(slot_bboxes, slot_id),
-            fontsize_pt=10.0,
+            fontsize_pt=ptext_fontsize_pt,
             fontweight="normal",
         )
 

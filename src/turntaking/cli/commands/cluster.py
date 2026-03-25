@@ -11,6 +11,7 @@ import numpy as np
 
 from turntaking.analysis.io.cluster import write_cluster_outputs
 from turntaking.stats.cluster_test import ClusterTestParams, run_cluster_1samp_spatiotemporal
+from turntaking.stats.params import TfceThresholdParams
 from turntaking.stats.cropping import crop_time_margins_samples
 
 Kind = Literal["erp", "tfr"]
@@ -94,7 +95,14 @@ def _load_params(cfg: Any, args: Any) -> ClusterTestParams:
 
     params = ClusterTestParams(
         n_permutations=int(getattr(section, "n_permutations", 1024)),
+        method=str(getattr(section, "stats_method", "cluster")),
         threshold=getattr(section, "threshold", None),
+        tfce=TfceThresholdParams(
+            start=float(getattr(getattr(section, "tfce", None), "start", 0.0)),
+            step=float(getattr(getattr(section, "tfce", None), "step", 0.2)),
+            h_power=float(getattr(getattr(section, "tfce", None), "h_power", 2.0)),
+            e_power=float(getattr(getattr(section, "tfce", None), "e_power", 0.5)),
+        ),
         tail=int(getattr(section, "tail", 0)),
         alpha=float(getattr(section, "alpha", 0.05)),
         seed=int(getattr(section, "seed", 0)),
@@ -230,7 +238,8 @@ def run(args: Any, cfg: Any) -> None:
     print(
         f"[cluster] kind={kind} contrast={contrast}"
         f"{'' if band is None else f' band={band}'} "
-        f"n_permutations={params.n_permutations} threshold={params.threshold} tail={params.tail} "
+        f"method={params.method} n_permutations={params.n_permutations} "
+        f"threshold={params.threshold} tail={params.tail} "
         f"left_margin={left_margin} right_margin={right_margin} sfreq={sfreq}"
     )
 

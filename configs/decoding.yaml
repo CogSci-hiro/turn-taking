@@ -5,7 +5,13 @@ analysis:
     seed: 0
     cache_features: false
     n_permutations: 1000
+    stats_method: "cluster"
     threshold: null
+    tfce:
+      start: 0.0
+      step: 0.01
+      h_power: 2.0
+      e_power: 0.5
     tail: 1
     chance_level: 0.5
     n_jobs: 10

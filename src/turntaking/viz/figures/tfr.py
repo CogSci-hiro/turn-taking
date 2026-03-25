@@ -8,6 +8,7 @@ import matplotlib as mpl
 import mne
 import numpy as np
 from matplotlib import pyplot as plt
+from matplotlib.gridspec import GridSpec
 from mpl_toolkits.axes_grid1 import inset_locator
 
 from .._style import (
@@ -17,6 +18,7 @@ from .._style import (
     P_THRESHOLD,
     SMALLER_MARKER_SIZE,
     TITLE_FONT_SIZE,
+    save_figure,
 )
 from .._utils import _get_dummy_raw, _get_mask, _get_targets
 from ..components.electrodes import _plot_selection_electrode_time_course
@@ -246,8 +248,167 @@ def plot_tfr_electrode_time_course(long_list: List[mne.Evoked], short_list: List
 
     return fig
 
+
+def plot_tfr_topo_alpha_combined(
+    *,
+    duration_t: np.ndarray,
+    duration_p: np.ndarray,
+    duration_cluster: List[Tuple],
+    latency_t: np.ndarray,
+    latency_p: np.ndarray,
+    latency_cluster: List[Tuple],
+    info: mne.Info,
+    data_tmin: float,
+    tmin: float,
+    tmax: float,
+    step_ms: float,
+    p_threshold: float = 0.01,
+    max_cols: int = 10,
+    figure_profile: str = "jneuro_2col",
+    save_basepath: str | Path | None = None,
+) -> plt.Figure:
+    return _plot_tfr_topo_combined(
+        duration_t=duration_t,
+        duration_p=duration_p,
+        duration_cluster=duration_cluster,
+        latency_t=latency_t,
+        latency_p=latency_p,
+        latency_cluster=latency_cluster,
+        info=info,
+        data_tmin=data_tmin,
+        tmin=tmin,
+        tmax=tmax,
+        step_ms=step_ms,
+        p_threshold=p_threshold,
+        max_cols=max_cols,
+        top_label="duration",
+        bottom_label="latency",
+        figure_profile=figure_profile,
+        save_basepath=save_basepath,
+    )
+
+
+def plot_tfr_topo_beta_combined(
+    *,
+    duration_t: np.ndarray,
+    duration_p: np.ndarray,
+    duration_cluster: List[Tuple],
+    latency_t: np.ndarray,
+    latency_p: np.ndarray,
+    latency_cluster: List[Tuple],
+    info: mne.Info,
+    data_tmin: float,
+    tmin: float,
+    tmax: float,
+    step_ms: float,
+    p_threshold: float = 0.01,
+    max_cols: int = 10,
+    figure_profile: str = "jneuro_2col",
+    save_basepath: str | Path | None = None,
+) -> plt.Figure:
+    return _plot_tfr_topo_combined(
+        duration_t=duration_t,
+        duration_p=duration_p,
+        duration_cluster=duration_cluster,
+        latency_t=latency_t,
+        latency_p=latency_p,
+        latency_cluster=latency_cluster,
+        info=info,
+        data_tmin=data_tmin,
+        tmin=tmin,
+        tmax=tmax,
+        step_ms=step_ms,
+        p_threshold=p_threshold,
+        max_cols=max_cols,
+        top_label="duration",
+        bottom_label="latency",
+        figure_profile=figure_profile,
+        save_basepath=save_basepath,
+    )
+
+
+def _plot_tfr_topo_combined(
+    *,
+    duration_t: np.ndarray,
+    duration_p: np.ndarray,
+    duration_cluster: List[Tuple],
+    latency_t: np.ndarray,
+    latency_p: np.ndarray,
+    latency_cluster: List[Tuple],
+    info: mne.Info,
+    data_tmin: float,
+    tmin: float,
+    tmax: float,
+    step_ms: float,
+    p_threshold: float,
+    max_cols: int,
+    top_label: str,
+    bottom_label: str,
+    figure_profile: str,
+    save_basepath: str | Path | None,
+) -> plt.Figure:
+    from turntaking.viz.figures.erp import (
+        _add_topomap_colorbar,
+        _annotate_topomap_times,
+        _compact_colorbar_axis,
+        _make_step_times_s_and_labels_ms,
+        _place_sequence_panel_label,
+        _plot_topomap_series,
+    )
+
+    duration_mask = _get_mask(duration_t, duration_p, duration_cluster, p_threshold)
+    latency_mask = _get_mask(latency_t, latency_p, latency_cluster, p_threshold)
+    lim_val = float(max(np.max(np.abs(duration_t)), np.max(np.abs(latency_t))))
+
+    duration_evoked = mne.EvokedArray(duration_t.T * 1e-6, info, tmin=float(data_tmin))
+    latency_evoked = mne.EvokedArray(latency_t.T * 1e-6, info, tmin=float(data_tmin))
+    times_s, labels_ms = _make_step_times_s_and_labels_ms(duration_evoked, tmin_s=tmin, tmax_s=tmax, step_ms=step_ms)
+    latency_times_s, latency_labels_ms = _make_step_times_s_and_labels_ms(
+        latency_evoked, tmin_s=tmin, tmax_s=tmax, step_ms=step_ms
+    )
+    if latency_times_s.shape != times_s.shape or not np.allclose(latency_times_s, times_s):
+        raise ValueError("Duration and latency TFR topomap times do not align.")
+    if not np.array_equal(latency_labels_ms, labels_ms):
+        raise ValueError("Duration and latency TFR topomap labels do not align.")
+
+    n_maps = int(times_s.size)
+    n_cols = int(min(max_cols, n_maps))
+    n_rows = int(np.ceil(n_maps / n_cols))
+    fig_w = max(9.0, 1.35 * n_cols + 0.9)
+    fig_h = max(8.5, 2.4 * n_rows + 1.8)
+    fig = plt.figure(figsize=(fig_w, fig_h))
+    outer = GridSpec(2, 2, figure=fig, width_ratios=[1.0, 0.08], hspace=0.22, wspace=0.05)
+
+    def _plot_row(evoked: mne.Evoked, mask: np.ndarray | None, row: int, panel: str, label: str) -> None:
+        row_gs = outer[row, 0].subgridspec(n_rows, n_cols, wspace=0.05, hspace=0.12)
+        axes_flat = [fig.add_subplot(row_gs[r, c]) for r in range(n_rows) for c in range(n_cols)]
+        draw_axes = axes_flat[:n_maps]
+        for ax in axes_flat[n_maps:]:
+            ax.set_visible(False)
+        _plot_topomap_series(
+            evoked=evoked,
+            axes=draw_axes,
+            times_s=times_s,
+            mask=mask,
+            lim_val=lim_val,
+            time_unit="ms",
+            time_format="%0.0f ms",
+            mask_marker_size=SMALLER_MARKER_SIZE,
+            cmap="RdBu_r",
+        )
+        _annotate_topomap_times(draw_axes, labels_ms=labels_ms, time_fontsize=6)
+        _place_sequence_panel_label(fig, draw_axes[0], f"({panel}) {label}")
+
+    _plot_row(duration_evoked, duration_mask, 0, "A", top_label)
+    _plot_row(latency_evoked, latency_mask, 1, "B", bottom_label)
+    cbar_slot_ax = fig.add_subplot(outer[:, 1])
+    cbar_ax = _compact_colorbar_axis(fig, cbar_slot_ax)
+    _add_topomap_colorbar(fig, cbar_ax=cbar_ax, lim_val=lim_val, cmap="RdBu_r", cbar_label="t values")
+    if save_basepath is not None:
+        save_figure(fig, save_basepath=save_basepath, profile_name=figure_profile)
+    return fig
+
 ################################################################
 #                           DECODING                           #
 ################################################################
-
 

@@ -22,13 +22,12 @@ TABLE_MAIN = [
 ]
 
 FIG_SUPP = [
-    str(out_dir() / "figures" / "supp" / "figS1_response_duration_hist.png"),
-    str(out_dir() / "figures" / "supp" / "figS2_previous_speech_duration_hist.png"),
-    str(out_dir() / "figures" / "supp" / "figS3_long_joint.png"),
-    str(out_dir() / "figures" / "supp" / "figS3_short_joint.png"),
-    str(out_dir() / "figures" / "supp" / "figS3_fast_joint.png"),
-    str(out_dir() / "figures" / "supp" / "figS3_slow_joint.png"),
-    str(out_dir() / "figures" / "supp" / "figS4_erp_timecourse_with_hist.png"),
+    str(out_dir() / "figures" / "supp" / "S1_erp_topomaps.png"),
+    str(out_dir() / "figures" / "supp" / "S2_tfr_alpha_topomaps.png"),
+    str(out_dir() / "figures" / "supp" / "S3_tfr_beta_topomaps.png"),
+    str(out_dir() / "figures" / "supp" / "S4_duration_joint.png"),
+    str(out_dir() / "figures" / "supp" / "S5_latency_joint.png"),
+    str(out_dir() / "figures" / "supp" / "S6_latency_timecourse_histogram.png"),
 ]
 
 
@@ -43,36 +42,14 @@ rule fig_erp_timecourse:
         erp=ERP_ANALYSIS_OUT,
         cfg=lambda wildcards: config_inputs("viz")
     output:
-        main=FIG_MAIN[1],
-        s4=FIG_SUPP[6]
+        main=FIG_MAIN[1]
     params:
         config_path=str(CONFIG_FILE),
         build_tif=FIG_BUILD_ROOT + "/F_erp_timecourse.tif"
     shell:
         r"""
         python -m turntaking.cli.main viz-erp-timecourse --config "{params.config_path}"
-        python -c 'from pathlib import Path; from PIL import Image; main=Path(r"{output.main}"); s4=Path(r"{output.s4}"); tif=Path(r"{params.build_tif}"); main.parent.mkdir(parents=True, exist_ok=True); s4.parent.mkdir(parents=True, exist_ok=True); Image.open(tif).save(main); Image.open(tif).save(s4); tif.unlink(missing_ok=True); tif.with_suffix(".eps").unlink(missing_ok=True)'
-        """
-
-
-rule fig_erp_topos:
-    input:
-        erp=ERP_ANALYSIS_OUT,
-        stats=ERP_CLUSTER_OUT,
-        cfg=lambda wildcards: config_inputs("viz")
-    output:
-        duration=FIG_ROOT + "/supp/F_erp_topo_duration.tif",
-        latency=FIG_ROOT + "/supp/F_erp_topo_latency.tif",
-    params:
-        config_path=str(CONFIG_FILE)
-    threads:
-        heavy_threads()
-    resources:
-        mem_mb=heavy_mem_mb()
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main viz-erp-topo --config "{params.config_path}"
+        python -c 'from pathlib import Path; from PIL import Image; main=Path(r"{output.main}"); tif=Path(r"{params.build_tif}"); main.parent.mkdir(parents=True, exist_ok=True); Image.open(tif).save(main); tif.unlink(missing_ok=True); tif.with_suffix(".eps").unlink(missing_ok=True)'
         """
 
 
@@ -82,13 +59,7 @@ rule fig_behavior:
         erp_offsets=expand(ERP_ROOT + "/{contrast}/offsets.csv", contrast=CONTRASTS),
         cfg=lambda wildcards: config_inputs("viz")
     output:
-        main=FIG_MAIN[0],
-        s1=FIG_ROOT + "/supp/S1_response_duration_hist.tif",
-        s2=FIG_ROOT + "/supp/S2_previous_speech_duration_hist.tif",
-        s3_long=FIG_ROOT + "/supp/S3_long_joint.tif",
-        s3_short=FIG_ROOT + "/supp/S3_short_joint.tif",
-        s3_fast=FIG_ROOT + "/supp/S3_fast_joint.tif",
-        s3_slow=FIG_ROOT + "/supp/S3_slow_joint.tif",
+        main=FIG_MAIN[0]
     params:
         config_path=str(CONFIG_FILE),
         build_tif=FIG_BUILD_ROOT + "/F_behavior_histogram.tif"
@@ -96,6 +67,97 @@ rule fig_behavior:
         r"""
         python -m turntaking.cli.main viz-behavior --config "{params.config_path}"
         python -c 'from pathlib import Path; from PIL import Image; png=Path(r"{output.main}"); tif=Path(r"{params.build_tif}"); png.parent.mkdir(parents=True, exist_ok=True); Image.open(tif).save(png); tif.unlink(missing_ok=True); tif.with_suffix(".eps").unlink(missing_ok=True)'
+        """
+
+
+rule supp_s1_erp_topomaps:
+    input:
+        erp=ERP_ANALYSIS_OUT,
+        stats=ERP_CLUSTER_OUT,
+        cfg=lambda wildcards: config_inputs("viz")
+    output:
+        png=FIG_SUPP[0]
+    params:
+        config_path=str(CONFIG_FILE)
+    threads:
+        heavy_threads()
+    resources:
+        mem_mb=heavy_mem_mb()
+    shell:
+        r"""
+        set -euo pipefail
+        python -m turntaking.cli.main viz-erp-topos \
+          --config "{params.config_path}" \
+          --out "{output.png}"
+        """
+
+
+rule supp_s2_s3_tfr_topomaps:
+    input:
+        tfr=TFR_ANALYSIS_OUT,
+        stats=TFR_CLUSTER_OUT,
+        cfg=lambda wildcards: config_inputs("viz")
+    output:
+        alpha=FIG_SUPP[1],
+        beta=FIG_SUPP[2]
+    params:
+        config_path=str(CONFIG_FILE)
+    threads:
+        heavy_threads()
+    resources:
+        mem_mb=heavy_mem_mb()
+    shell:
+        r"""
+        set -euo pipefail
+        python -m turntaking.cli.main viz-tfr-topos \
+          --config "{params.config_path}" \
+          --out-alpha "{output.alpha}" \
+          --out-beta "{output.beta}"
+        """
+
+
+rule supp_s4_s5_erp_joint:
+    input:
+        erp=ERP_ANALYSIS_OUT,
+        cfg=lambda wildcards: config_inputs("viz")
+    output:
+        duration=FIG_SUPP[3],
+        latency=FIG_SUPP[4]
+    params:
+        config_path=str(CONFIG_FILE)
+    threads:
+        heavy_threads()
+    resources:
+        mem_mb=heavy_mem_mb()
+    shell:
+        r"""
+        set -euo pipefail
+        python -m turntaking.cli.main viz-erp-joint \
+          --config "{params.config_path}" \
+          --out-duration "{output.duration}" \
+          --out-latency "{output.latency}"
+        """
+
+
+rule supp_s6_latency_timecourse_histogram:
+    input:
+        erp=ERP_ANALYSIS_OUT,
+        mixed=MIXED_TABLE_OUT,
+        cfg=lambda wildcards: config_inputs("viz")
+    output:
+        png=FIG_SUPP[5]
+    params:
+        config_path=str(CONFIG_FILE)
+    threads:
+        heavy_threads()
+    resources:
+        mem_mb=heavy_mem_mb()
+    shell:
+        r"""
+        set -euo pipefail
+        python -m turntaking.cli.main viz-erp-latency-hist \
+          --config "{params.config_path}" \
+          --out "{output.png}"
         """
 
 
@@ -195,7 +257,7 @@ rule fig_tfr_topomap:
 
 rule final_table1_lmm_results:
     input:
-        csv=LMM_TABLE_OUT
+        csv=LMM_LRT_OUT
     output:
         png=TABLE_MAIN[0]
     params:
@@ -207,90 +269,6 @@ rule final_table1_lmm_results:
           --config "{params.config_path}" \
           --summary-csv "{input.csv}" \
           --out "{output.png}"
-        """
-
-
-rule final_figS1_response_duration_hist:
-    input:
-        tif=rules.fig_behavior.output.s1
-    output:
-        png=FIG_SUPP[0]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS2_previous_speech_duration_hist:
-    input:
-        tif=rules.fig_behavior.output.s2
-    output:
-        png=FIG_SUPP[1]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS3_long_joint:
-    input:
-        tif=rules.fig_behavior.output.s3_long
-    output:
-        png=FIG_SUPP[2]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS3_short_joint:
-    input:
-        tif=rules.fig_behavior.output.s3_short
-    output:
-        png=FIG_SUPP[3]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS3_fast_joint:
-    input:
-        tif=rules.fig_behavior.output.s3_fast
-    output:
-        png=FIG_SUPP[4]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS3_slow_joint:
-    input:
-        tif=rules.fig_behavior.output.s3_slow
-    output:
-        png=FIG_SUPP[5]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; from PIL import Image; Path(r"{output.png}").parent.mkdir(parents=True, exist_ok=True); Image.open(r"{input.tif}").save(r"{output.png}")'
-        """
-
-
-rule final_figS4_erp_timecourse_with_hist:
-    input:
-        png=rules.fig_erp_timecourse.output.s4
-    output:
-        png=FIG_SUPP[6]
-    shell:
-        r"""
-        set -euo pipefail
-        python -c 'from pathlib import Path; import shutil; src=Path(r"{input.png}"); dst=Path(r"{output.png}"); dst.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(src, dst)'
         """
 
 
@@ -308,12 +286,11 @@ rule figures_main:
 
 rule figures_supp:
     input:
-        rules.final_figS1_response_duration_hist.output.png,
-        rules.final_figS2_previous_speech_duration_hist.output.png,
-        rules.final_figS3_long_joint.output.png,
-        rules.final_figS3_short_joint.output.png,
-        rules.final_figS3_fast_joint.output.png,
-        rules.final_figS3_slow_joint.output.png,
-        rules.fig_erp_timecourse.output.s4,
+        rules.supp_s1_erp_topomaps.output.png,
+        rules.supp_s2_s3_tfr_topomaps.output.alpha,
+        rules.supp_s2_s3_tfr_topomaps.output.beta,
+        rules.supp_s4_s5_erp_joint.output.duration,
+        rules.supp_s4_s5_erp_joint.output.latency,
+        rules.supp_s6_latency_timecourse_histogram.output.png,
     output:
         touch(FIG_ROOT + "/supp/_DONE")

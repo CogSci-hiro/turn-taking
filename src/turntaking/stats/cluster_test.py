@@ -8,6 +8,8 @@ import numpy as np
 from mne.channels import find_ch_adjacency
 from mne.stats import spatio_temporal_cluster_1samp_test
 
+from turntaking.stats.params import StatsMethod, TfceThresholdParams
+
 
 ClusterKind = Literal["erp", "tfr"]
 
@@ -16,7 +18,9 @@ ClusterKind = Literal["erp", "tfr"]
 class ClusterTestParams:
     """Parameters controlling the cluster permutation test."""
     n_permutations: int = 1024
+    method: StatsMethod = "cluster"
     threshold: float | None = None
+    tfce: TfceThresholdParams = TfceThresholdParams()
     tail: int = 0  # 0: two-sided, 1: upper tail, -1: lower tail
     alpha: float = 0.05
     seed: int = 0
@@ -37,6 +41,23 @@ class ClusterTestResult:
 def _channel_adjacency(info: mne.Info, ch_type: str) -> np.ndarray:
     adj, _ = find_ch_adjacency(info, ch_type=ch_type)
     return adj
+
+
+def resolve_mne_cluster_threshold(
+    method: StatsMethod,
+    threshold: float | None,
+    tfce: TfceThresholdParams,
+) -> float | dict[str, float] | None:
+    if method == "cluster":
+        return threshold
+    if method == "tfce":
+        return {
+            "start": float(tfce.start),
+            "step": float(tfce.step),
+            "h_power": float(tfce.h_power),
+            "e_power": float(tfce.e_power),
+        }
+    raise ValueError(f"Unsupported stats method: {method!r}")
 
 
 def run_cluster_1samp_spatiotemporal(
@@ -87,11 +108,13 @@ def run_cluster_1samp_spatiotemporal(
 
     ch_adj = _channel_adjacency(info, params.ch_type)
 
+    threshold = resolve_mne_cluster_threshold(params.method, params.threshold, params.tfce)
+
     t_vals, clusters, p_vals, h0 = spatio_temporal_cluster_1samp_test(
         X,
         adjacency=ch_adj,
         n_permutations=int(params.n_permutations),
-        threshold=params.threshold,
+        threshold=threshold,
         tail=int(params.tail),
         n_jobs=int(params.n_jobs),
         seed=int(params.seed),
@@ -104,7 +127,14 @@ def run_cluster_1samp_spatiotemporal(
         "n_times": int(X.shape[1]),
         "n_channels": int(X.shape[2]),
         "n_permutations": int(params.n_permutations),
+        "method": str(params.method),
         "threshold": None if params.threshold is None else float(params.threshold),
+        "tfce": {
+            "start": float(params.tfce.start),
+            "step": float(params.tfce.step),
+            "h_power": float(params.tfce.h_power),
+            "e_power": float(params.tfce.e_power),
+        },
         "tail": int(params.tail),
         "alpha": float(params.alpha),
         "seed": int(params.seed),
