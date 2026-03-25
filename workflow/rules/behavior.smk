@@ -19,10 +19,11 @@ def behavior_metadata_targets() -> list[str]:
 
 rule beh_turn_table:
     input:
-        config=CONFIG_PATH,
         tsvs=lambda wildcards: behavior_metadata_targets()
     output:
         csv=TURN_TABLE_OUT
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         light_threads()
     resources:
@@ -30,5 +31,5 @@ rule beh_turn_table:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main beh-turn-table --config "{input.config}"
+        python -m turntaking.cli.main beh-turn-table --config "{params.config_path}"
         """
