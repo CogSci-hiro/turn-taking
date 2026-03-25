@@ -111,3 +111,4 @@ def apply_ica_fif_to_fif(
     ica = _load_ica(ica_path)
     _apply_ica(raw, ica)
     _save_ica_output(raw, output_fif_path)
+

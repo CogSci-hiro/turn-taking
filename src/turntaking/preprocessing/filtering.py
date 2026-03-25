@@ -105,3 +105,4 @@ def bandpass_filter_fif_to_fif(
     raw = _load_raw_for_filtering(input_fif_path, preload=preload, verbose=verbose)
     _apply_bandpass_filter(raw, l_freq_hz=l_freq_hz, h_freq_hz=h_freq_hz)
     _save_filtered_raw(raw, output_fif_path)
+

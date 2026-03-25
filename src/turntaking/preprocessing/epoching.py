@@ -24,8 +24,9 @@ import pandas as pd
 
 DEFAULT_PRELOAD_RAW: bool = False
 DEFAULT_REJECT_BY_ANNOTATION: bool = False
-REJECT_EPOCH: Dict[str, float] = {"eeg": 100e-6}  # Above 100 µV
+REJECT_EPOCH: Dict[str, float] = {"eeg": 100e-6}  # Above 100 uV
 EVENTS_ID: Dict[str, int] = {"onset": 1}
+
 
 # ==================================================================================================
 # Core logic

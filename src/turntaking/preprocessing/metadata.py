@@ -19,6 +19,7 @@ import mne
 import numpy as np
 import pandas as pd
 
+
 # ==================================================================================================
 # Constants
 # ==================================================================================================
@@ -481,3 +482,4 @@ def make_metadata(
         margin_s=margin_s,
     )
     return _finalize_combined_metadata(combined, time_lock=time_lock)
+

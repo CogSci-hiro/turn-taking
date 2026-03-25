@@ -179,7 +179,7 @@ def preprocessed_epoch_targets() -> list[str]:
         raise WorkflowError(
             "No preprocessing targets resolved from dataset config and BIDS inputs. "
             "Check paths.bids_root, dataset.subjects, dataset.tasks, dataset.runs, "
-            "and dataset.invalid_subject_run."
+            "dataset.invalid_subject_run, precomputed ICA files, and IPU annotations."
         )
 
     return targets
@@ -188,11 +188,12 @@ def preprocessed_epoch_targets() -> list[str]:
 rule downsample:
     input:
         eeg_edf=bids_eeg_edf_path("{subject}", "{task}", "{run}"),
-        channels_tsv=bids_channels_tsv_path("{subject}", "{task}", "{run}")
+        channels_tsv=bids_channels_tsv_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("paths", "preproc")
     output:
         out_fif=downsampled_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         target_sfreq=float(preprocessing_value("eeg", "target_sfreq_hz", default=512.0)),
         entrypoint=preprocessing_entrypoint()
     threads: 1
@@ -212,11 +213,12 @@ rule downsample:
 rule reref:
     input:
         raw_ds=downsampled_path("{subject}", "{task}", "{run}"),
-        channels=bids_channels_tsv_path("{subject}", "{task}", "{run}")
+        channels=bids_channels_tsv_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("preproc")
     output:
         raw_reref=reref_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         reference=str(preprocessing_value("reref", "reference", default="average")),
         montage_name=str(preprocessing_value("reref", "montage_name", default="biosemi64")),
         on_missing=str(preprocessing_value("reref", "on_missing", default="warn")),
@@ -240,11 +242,12 @@ rule reref:
 rule ica_apply:
     input:
         raw_reref=reref_path("{subject}", "{task}", "{run}"),
-        ica=precomputed_ica_path("{subject}", "{task}")
+        ica=precomputed_ica_path("{subject}", "{task}"),
+        cfg=lambda wildcards: config_inputs("paths")
     output:
         raw_ica=ica_applied_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -262,11 +265,12 @@ rule ica_apply:
 rule interpolate:
     input:
         raw_ica=ica_applied_path("{subject}", "{task}", "{run}"),
-        channels=bids_channels_tsv_path("{subject}", "{task}", "{run}")
+        channels=bids_channels_tsv_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("preproc")
     output:
         raw_interp=interpolated_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         method=str(preprocessing_value("interpolation", "method", default="spline")),
         entrypoint=preprocessing_entrypoint()
     threads: 1
@@ -285,11 +289,12 @@ rule interpolate:
 
 rule filter_raw:
     input:
-        raw_interp=interpolated_path("{subject}", "{task}", "{run}")
+        raw_interp=interpolated_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("preproc")
     output:
         raw_filt=filtered_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         l_freq=float(preprocessing_value("filter", "l_freq_hz", default=1.0)),
         h_freq=float(preprocessing_value("filter", "h_freq_hz", default=40.0)),
         entrypoint=preprocessing_entrypoint()
@@ -310,12 +315,13 @@ rule filter_raw:
 rule metadata:
     input:
         ipu=ipu_csv_path("{subject}", "{run}"),
-        raw=filtered_path("{subject}", "{task}", "{run}")
+        raw=filtered_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("paths", "preproc")
     output:
         tsv=metadata_tsv_path("{subject}", "{task}", "{run}"),
         events=metadata_events_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         time_lock=str(preprocessing_value("metadata", "time_lock", default="onset")),
         anchor=str(preprocessing_value("metadata", "anchor", default="self")),
         margin=float(preprocessing_value("metadata", "margin_s", default=1.0)),
@@ -345,11 +351,12 @@ rule epoch:
     input:
         raw=filtered_path("{subject}", "{task}", "{run}"),
         metadata=metadata_tsv_path("{subject}", "{task}", "{run}"),
-        events=metadata_events_path("{subject}", "{task}", "{run}")
+        events=metadata_events_path("{subject}", "{task}", "{run}"),
+        cfg=lambda wildcards: config_inputs("preproc")
     output:
         epochs=epochs_path("{subject}", "{task}", "{run}")
     params:
-        config_path=CONFIG_PATH,
+        config_path=str(CONFIG_FILE),
         tmin=float(preprocessing_value("epoching", "tmin_s", default=-2.2)),
         tmax=float(preprocessing_value("epoching", "tmax_s", default=0.5)),
         detrend=preprocessing_value("epoching", "detrend", default=1),

@@ -20,12 +20,10 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import mne
 import pandas as pd
-
-from hyper.config import ProjectConfig
 
 
 # ==================================================================================================
@@ -56,6 +54,7 @@ BIDS_TYPE_TO_MNE: Dict[str, str] = {
 CONVERSATION_DURATION_S: int = 4 * 60
 # Backward-compatibility alias; prefer CONVERSATION_DURATION_S in new code.
 CONVERSATION_DURATION: int = CONVERSATION_DURATION_S
+
 
 # ==================================================================================================
 # Types
@@ -139,7 +138,7 @@ def _read_channels_tsv(channels_tsv_path: Path) -> ChannelsInfo:
     return ChannelsInfo(bads=tuple(bads), channel_types=channel_types)
 
 
-def _get_montage_name(cfg: ProjectConfig) -> Optional[str]:
+def _get_montage_name(cfg: Any) -> Optional[str]:
     """
     Retrieve montage name from config if present.
 
@@ -159,7 +158,14 @@ def _get_montage_name(cfg: ProjectConfig) -> Optional[str]:
         if name is not None:
             print(name)
     """
-    eeg_cfg = cfg.raw.get("eeg", {})
+    raw_cfg = getattr(cfg, "raw", {})
+    if not isinstance(raw_cfg, dict):
+        return None
+
+    eeg_cfg = raw_cfg.get("eeg", {})
+    if not isinstance(eeg_cfg, dict):
+        return None
+
     montage = eeg_cfg.get("montage", None)
     if montage is None:
         return None
@@ -206,7 +212,7 @@ def _crop_to_conversation(raw: mne.io.BaseRaw) -> mne.io.BaseRaw:
     return raw.crop(conversation_start, conversation_start + CONVERSATION_DURATION_S)
 
 
-def _apply_montage_from_config(raw: mne.io.BaseRaw, config: ProjectConfig) -> None:
+def _apply_montage_from_config(raw: mne.io.BaseRaw, config: Any) -> None:
     """Set standard montage when configured."""
     montage_name = _get_montage_name(config)
     if montage_name is not None:
@@ -248,7 +254,7 @@ def downsample_edf_to_fif(
     input_edf_path: Path,
     channels_tsv_path: Path,
     output_fif_path: Path,
-    config: ProjectConfig,
+    config: Any,
     target_sfreq_hz: float,
     preload: bool = False,
 ) -> None:
@@ -301,3 +307,4 @@ def downsample_edf_to_fif(
     _apply_bad_channels(raw, channels_info)
     _resample_if_needed(raw, target_sfreq_hz=target_sfreq_hz)
     _save_downsampled_raw(raw, output_fif_path)
+

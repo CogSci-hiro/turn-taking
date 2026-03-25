@@ -12,6 +12,7 @@ from pathlib import Path
 import mne
 import pandas as pd
 
+
 # ==================================================================================================
 # Constants
 # ==================================================================================================
@@ -130,3 +131,4 @@ def interpolate_bads_fif_to_fif(
     _set_bads_from_channels(raw, channels_df)
     _interpolate_if_needed(raw, method=method)
     _save_interpolated_raw(raw, output_fif_path)
+
