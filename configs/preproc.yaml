@@ -1,0 +1,26 @@
+preprocessing:
+  eeg:
+    target_sfreq_hz: 512
+    montage: "biosemi64"
+  reref:
+    reference: "average"
+    montage_name: "biosemi64"
+    on_missing: "warn"
+  interpolation:
+    method: "spline"
+  filter:
+    l_freq_hz: 0.1
+    h_freq_hz: 30.0
+  metadata:
+    time_lock: "onset"
+    anchor: "self"
+    margin_s: 1.0
+    ipu_pattern: 'sub-(\d{3}).*run-(\d+)'
+    event_id: 1
+  epoching:
+    tmin_s: -2.2
+    tmax_s: 0.5
+    detrend: 1
+    baseline_start_s: -2.2
+    baseline_end_s: 0.5
+    reject_by_annotation: false

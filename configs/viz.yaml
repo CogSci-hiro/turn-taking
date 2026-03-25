@@ -1,0 +1,27 @@
+viz:
+  erp_timecourse:
+    xlim_ms: [-1500, 500]
+    ylim_uv: [-2.8, 1.9]
+  behavior:
+    n_bins: 100
+  erp_topo:
+    tmin_s: -2
+    tmax_s: 0
+    step_ms: 100
+    max_cols: 10
+    p_threshold: 0.01
+  decoding:
+    p_threshold: 0.05
+    figure_profile: "jneuro_2col"
+    ymax: 0.65
+    lim: 0.04
+  erp_topomaps:
+    template_svg: "workflow/templates/ERP-timeline.svg"
+    p_threshold: 0.05
+    n_duration_maps: 2
+    n_latency_maps: 3
+  tfr_topomaps:
+    template_svg: "workflow/templates/TF-timeline.svg"
+    p_threshold: 0.05
+    n_duration_maps: 2
+    n_latency_maps: 3

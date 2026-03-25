@@ -1,0 +1,6 @@
+paths:
+  workdir: "/Users/hiro/PycharmProjects/turn-taking-working"
+  bids_root: "/Users/hiro/Datasets/hyperscanning-bids"
+  annotation_root: "/Users/hiro/Projects/active/hyperscanning-working/data/annotations/ipu_v1"
+  precomputed_ica_dir: "/Users/hiro/Datasets/working/hyperscanning/precomputed_ica"
+  out_dir: "/Users/hiro/Datasets/working/turn-taking_working"

@@ -1,0 +1,8 @@
+analysis:
+  tfr:
+    left_margin: 0.2
+    right_margin: 0.5
+    method: "hilbert"
+    sfreq: 512
+    n_permutations: 1000
+    threshold: null
