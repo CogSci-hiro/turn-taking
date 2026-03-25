@@ -28,15 +28,15 @@ from pathlib import Path
 
 # Always resolve config relative to the Snakefile (robust to CWD / PyCharm)
 WORKFLOW_DIR = Path(workflow.basedir)
-CONFIG_PATH = str(WORKFLOW_DIR / "config.yaml")
+CONFIG_PATH = os.environ.get("TURNTAKING_SNAKEMAKE_CONFIG", str(WORKFLOW_DIR / "config.yaml"))
 configfile: CONFIG_PATH
 print(CONFIG_PATH)
 
 # In Snakefile (global): enforce common wildcard formats
 wildcard_constraints:
-    subject="sub-\d{3}",
+    subject=r"sub-\d{3}",
     task="[A-Za-z0-9_-]+",
-    run="\d+"
+    run=r"\d+"
 
 include: str(WORKFLOW_DIR / "rules" / "bootstrap.smk")
 include: str(WORKFLOW_DIR / "rules" / "common.smk")
@@ -46,11 +46,15 @@ include: str(WORKFLOW_DIR / "rules" / "stats.smk")
 include: str(WORKFLOW_DIR / "rules" / "behavior.smk")
 include: str(WORKFLOW_DIR / "rules" / "viz.smk")
 
-rule all:
+rule preprocess_all:
     input:
-        ERP_OUT
-        + TFR_OUT
-        + DECODING_OUT
-        + [T1_LMM]
+        lambda wildcards: preprocessed_epoch_targets()
+
+rule all:
+    default_target: True
+    input:
+        [TURN_TABLE_OUT]
+        #+ [MIXED_TABLE_OUT]
+        #+ [LMM_TABLE_OUT]
         + FIG_MAIN
         + FIG_SUPP
