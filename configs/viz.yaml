@@ -9,7 +9,7 @@ viz:
     tmax_s: 0
     step_ms: 100
     max_cols: 10
-    p_threshold: 0.01
+    p_threshold: 0.05
   decoding:
     p_threshold: 0.05
     figure_profile: "jneuro_2col"

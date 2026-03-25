@@ -1,4 +1,5 @@
 TURN_TABLE_OUT = str(out_dir() / "beh" / "turn_table.csv")
+BEHAVIOR_METADATA_GLOB = "*_behavior_metadata.tsv"
 
 
 def behavior_metadata_targets() -> list[str]:
@@ -8,7 +9,7 @@ def behavior_metadata_targets() -> list[str]:
         for task in preprocessing_tasks():
             for run in preprocessing_runs():
                 if _keep_preprocessing_combo(subject, task, run):
-                    targets.append(metadata_tsv_path(subject, task, run))
+                    targets.append(behavior_metadata_tsv_path(subject, task, run))
 
     if len(targets) == 0:
         raise WorkflowError(
@@ -31,5 +32,7 @@ rule beh_turn_table:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main beh-turn-table --config "{params.config_path}"
+        python -m turntaking.cli.main beh-turn-table \
+          --config "{params.config_path}" \
+          --glob-pattern "{BEHAVIOR_METADATA_GLOB}"
         """

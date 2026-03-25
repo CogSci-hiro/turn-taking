@@ -74,7 +74,7 @@ def run(args: argparse.Namespace, cfg) -> None:
         duration_offsets_csv=Path(section.duration_offsets_csv),
         latency_offsets_csv=Path(section.latency_offsets_csv),
         turn_table_csv=Path(section.turn_table_csv),
-        out_main=out_dir / "figures" / "main" / "F_behavior.tif",
+        out_main=out_dir / "figures" / "build" / "F_behavior_histogram.tif",
         out_s1=out_dir / "figures" / "supp" / "S1_response_duration_hist.tif",
         out_s2=out_dir / "figures" / "supp" / "S2_previous_speech_duration_hist.tif",
         out_s3_long=out_dir / "figures" / "supp" / "S3_long_joint.tif",

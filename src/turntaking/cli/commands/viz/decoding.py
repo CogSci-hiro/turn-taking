@@ -137,8 +137,11 @@ def run(args: argparse.Namespace, cfg) -> None:
         ymax=float(args.ymax),
     )
 
+    out_path = Path(args.out) if getattr(args, "out", None) is not None else Path(cfg.viz.decoding.out_base)
+    formats = ("png",) if out_path.suffix.lower() == ".png" else None
     save_figure(
         fig,
-        save_basepath=Path(cfg.viz.decoding.out_base),
+        save_basepath=out_path,
         profile_name=cfg.viz.decoding.figure_profile,
+        formats=formats,
     )

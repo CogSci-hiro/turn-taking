@@ -415,7 +415,7 @@ class TurntakingConfig:
             out_base=_path_from_key_or_default(
                 erp_tc_d,
                 "out_base",
-                out_dir / "figures" / "main" / "F_erp_timecourse.tif",
+                out_dir / "figures" / "build" / "F_erp_timecourse.tif",
             ),
             xlim_ms=tuple(float(x) for x in _require_key(erp_tc_d, "xlim_ms", "viz.erp_timecourse")),
             ylim_uv=tuple(float(x) for x in _require_key(erp_tc_d, "ylim_uv", "viz.erp_timecourse")),
@@ -441,7 +441,7 @@ class TurntakingConfig:
             out_base=_path_from_key_or_default(
                 behavior_d,
                 "out_base",
-                out_dir / "figures" / "F_behavior.tif",
+                out_dir / "figures" / "build" / "F_behavior_histogram.tif",
             ),
             n_bins=int(behavior_d.get("n_bins", 100)),
             figure_profile=str(behavior_d.get("figure_profile", "jneuro_2col")),
@@ -452,7 +452,7 @@ class TurntakingConfig:
             out_base=_path_from_key_or_default(
                 decoding_d,
                 "out_base",
-                out_dir / "figures" / "main" / "F_decoding.tif",
+                out_dir / "figures" / "build" / "F_decoding.tif",
             ),
             p_threshold=float(decoding_d.get("p_threshold", 0.05)),
             figure_profile=str(decoding_d.get("figure_profile", "jneuro_2col")),
@@ -475,12 +475,12 @@ class TurntakingConfig:
             out_svg=_path_from_key_or_default(
                 erp_topomaps_d,
                 "out_svg",
-                out_dir / "figures" / "main" / "F_erp_topomap.svg",
+                out_dir / "figures" / "build" / "F_erp_topomap.svg",
             ),
             parts_dir=_path_from_key_or_default(
                 erp_topomaps_d,
                 "parts_dir",
-                out_dir / "figures" / "main" / "parts_erp_topomap",
+                out_dir / "figures" / "build" / "parts_erp_topomap",
             ),
             info_source_fif=_path_from_key_or_default(
                 erp_topomaps_d,
@@ -545,12 +545,12 @@ class TurntakingConfig:
             out_svg=_path_from_key_or_default(
                 tfr_topomaps_d,
                 "out_svg",
-                out_dir / "figures" / "main" / "F_tfr_topomap.svg",
+                out_dir / "figures" / "build" / "F_tfr_topomap.svg",
             ),
             parts_dir=_path_from_key_or_default(
                 tfr_topomaps_d,
                 "parts_dir",
-                out_dir / "figures" / "main" / "parts_tfr_topomap",
+                out_dir / "figures" / "build" / "parts_tfr_topomap",
             ),
             info_source_fif=_path_from_key_or_default(
                 tfr_topomaps_d,
@@ -588,5 +588,3 @@ class TurntakingConfig:
             execution=execution,
             viz=viz,
         )
-
-
