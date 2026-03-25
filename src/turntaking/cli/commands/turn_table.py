@@ -15,13 +15,14 @@ class TurnTableCliConfig:
     beh_dir: Path
     out_dir: Path
     out_name: str
+    glob_pattern: str
 
 
 def _run_impl(cfg: TurnTableCliConfig) -> Path:
     from turntaking.beh.turn_table import TurnTablePaths, build_turn_table
 
     out_csv = cfg.out_dir / "beh" / cfg.out_name
-    paths = TurnTablePaths(beh_dir=cfg.beh_dir, out_csv=out_csv)
+    paths = TurnTablePaths(beh_dir=cfg.beh_dir, out_csv=out_csv, tsv_glob_pattern=cfg.glob_pattern)
     build_turn_table(paths)
     return out_csv
 
@@ -54,6 +55,7 @@ def run(args: argparse.Namespace, cfg) -> None:
         beh_dir=beh_dir,
         out_dir=out_dir,
         out_name=str(getattr(args, "out_name", "turn_table.csv")),
+        glob_pattern=str(getattr(args, "glob_pattern", "*_metadata.tsv")),
     )
 
     out_csv = _run_impl(cli_cfg)
@@ -70,4 +72,9 @@ def add_subparser(subparsers: argparse._SubParsersAction) -> None:
         "--out-name",
         default="turn_table.csv",
         help="Output filename under OUT_DIR/beh/ (default: turn_table.csv).",
+    )
+    parser.add_argument(
+        "--glob-pattern",
+        default="*_metadata.tsv",
+        help="Glob pattern for selecting metadata TSVs under BEH_DIR.",
     )

@@ -53,3 +53,37 @@ def test_build_turn_table_rejects_missing_required_columns(tmp_path):
 
     with pytest.raises(KeyError, match="Missing required columns"):
         build_turn_table(TurnTablePaths(beh_dir=beh_dir, out_csv=tmp_path / "out.csv"))
+
+
+def test_build_turn_table_can_target_behavior_metadata_pattern(tmp_path):
+    """Ensures the wider-window behavior metadata can coexist with EEG metadata without duplication."""
+    beh_dir = tmp_path / "beh"
+    beh_dir.mkdir()
+    pd.DataFrame(
+        {
+            "latency": [0.1],
+            "self_duration": [0.2],
+            "other_duration": [0.3],
+        }
+    ).to_csv(beh_dir / "sub-001_task-conversation_run-1_metadata.tsv", sep="\t", index=False)
+    pd.DataFrame(
+        {
+            "latency": [3.5, -3.5],
+            "self_duration": [0.25, 0.35],
+            "other_duration": [0.45, 0.55],
+        }
+    ).to_csv(beh_dir / "sub-001_task-conversation_run-1_behavior_metadata.tsv", sep="\t", index=False)
+
+    out_csv = tmp_path / "out" / "turn_table.csv"
+    table = build_turn_table(
+        TurnTablePaths(
+            beh_dir=beh_dir,
+            out_csv=out_csv,
+            tsv_glob_pattern="*_behavior_metadata.tsv",
+        )
+    )
+
+    assert len(table) == 2
+    assert set(table["source_file"].unique()) == {"sub-001_task-conversation_run-1_behavior_metadata.tsv"}
+    assert table["in_plot_window"].all()
+    assert not table["in_analysis_window"].any()
