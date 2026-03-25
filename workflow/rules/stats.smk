@@ -53,17 +53,18 @@ ERP_OUT = [p for c in erp_contrasts() for p in erp_outputs_for_contrast(c)]
 rule test_erp:
     input:
         erp_outputs=ERP_OUT,  # or just the specific per-contrast inputs
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("erp")
     output:
         hdf5=str(stats_erp_out_dir() / "{contrast}" / "cluster_results.hdf5"),
         summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
     params:
-        runtime_env=shell_runtime_env()
+        runtime_env=shell_runtime_env(),
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
         {params.runtime_env}
-        python -m turntaking.cli.main cluster --config "{input.config}" --kind erp --contrast "{wildcards.contrast}"
+        python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
         """
 
 
@@ -138,7 +139,7 @@ rule test_tfr:
     """
     input:
         tfr_outputs=lambda wc: tfr_outputs_for_contrast_band(wc.contrast, wc.band),
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("tfr")
     output:
         hdf5=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_results.hdf5"),
         summary=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_summary.csv")
@@ -146,12 +147,13 @@ rule test_tfr:
     resources:
         mem_mb=heavy_mem_mb()
     params:
-        runtime_env=shell_runtime_env()
+        runtime_env=shell_runtime_env(),
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
         {params.runtime_env}
-        python -m turntaking.cli.main cluster --config "{input.config}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
+        python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
         """
 
 
@@ -184,7 +186,7 @@ rule test_decoding:
     input:
         scores=str(out_dir() / "decoding" / "erp" / "{contrast}" / "scores.npy"),
         times=str(out_dir() / "decoding" / "erp" / "{contrast}" / "times.npy"),
-        config=CONFIG_PATH,
+        cfg=lambda wildcards: config_inputs("decoding"),
     output:
         hdf5=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_results.hdf5"),
         summary=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_summary.csv"),
@@ -192,13 +194,14 @@ rule test_decoding:
     resources:
         mem_mb=heavy_mem_mb()
     params:
-        runtime_env=shell_runtime_env()
+        runtime_env=shell_runtime_env(),
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
         {params.runtime_env}
         python -m turntaking.cli.main decoding-cluster \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --feature erp \
           --contrast "{wildcards.contrast}"
         """
