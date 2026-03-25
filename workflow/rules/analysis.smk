@@ -57,22 +57,26 @@ DECODING_ANALYSIS_OUT = [
 rule erp:
     input:
         epochs=lambda wildcards: preprocessed_epoch_targets(),
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("dataset", "erp")
     output:
         ERP_ANALYSIS_OUT
+    params:
+        config_path=str(CONFIG_FILE)
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main erp --config "{input.config}"
+        python -m turntaking.cli.main erp --config "{params.config_path}"
         """
 
 
 rule tfr:
     input:
         epochs=lambda wildcards: preprocessed_epoch_targets(),
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("dataset", "tfr")
     output:
         TFR_ANALYSIS_OUT
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -80,17 +84,19 @@ rule tfr:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main tfr --config "{input.config}"
+        python -m turntaking.cli.main tfr --config "{params.config_path}"
         """
 
 
 rule decoding:
     input:
         epochs=lambda wildcards: preprocessed_epoch_targets(),
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("dataset", "decoding")
     output:
         scores=DECODING_ROOT + "/{contrast}/scores.npy",
         times=DECODING_ROOT + "/{contrast}/times.npy",
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         heavy_threads()
     resources:
@@ -99,7 +105,7 @@ rule decoding:
         r"""
         set -euo pipefail
         python -m turntaking.cli.main decoding \
-          --config "{input.config}" \
+          --config "{params.config_path}" \
           --contrast "{wildcards.contrast}"
         """
 
@@ -112,9 +118,11 @@ rule decoding_all:
 rule mixed_effect:
     input:
         epochs=lambda wildcards: preprocessed_epoch_targets(),
-        config=CONFIG_PATH
+        cfg=lambda wildcards: config_inputs("mixed")
     output:
         table=MIXED_TABLE_OUT
+    params:
+        config_path=str(CONFIG_FILE)
     threads:
         light_threads()
     resources:
@@ -122,7 +130,7 @@ rule mixed_effect:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main mixed-effect --config "{input.config}" 
+        python -m turntaking.cli.main mixed-effect --config "{params.config_path}" 
 
         """
 
