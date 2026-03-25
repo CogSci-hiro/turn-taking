@@ -46,22 +46,41 @@ def erp_outputs_for_contrast(contrast: str) -> list[str]:
 ERP_OUT = [p for c in erp_contrasts() for p in erp_outputs_for_contrast(c)]
 
 
-rule test_erp:
-    input:
-        erp_outputs=ERP_OUT,  # or just the specific per-contrast inputs
-        cfg=lambda wildcards: config_inputs("erp")
-    output:
-        hdf5=str(stats_erp_out_dir() / "{contrast}" / "cluster_results.hdf5"),
-        summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
-    params:
-        runtime_env=shell_runtime_env(),
-        config_path=str(CONFIG_FILE)
-    shell:
-        r"""
-        set -euo pipefail
-        {params.runtime_env}
-        python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
-        """
+if USE_PY_CONDA_ENV:
+    rule test_erp:
+        conda: CONDA_PY_ENV
+        input:
+            erp_outputs=ERP_OUT,  # or just the specific per-contrast inputs
+            cfg=lambda wildcards: config_inputs("erp")
+        output:
+            hdf5=str(stats_erp_out_dir() / "{contrast}" / "cluster_results.hdf5"),
+            summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
+            """
+else:
+    rule test_erp:
+        input:
+            erp_outputs=ERP_OUT,  # or just the specific per-contrast inputs
+            cfg=lambda wildcards: config_inputs("erp")
+        output:
+            hdf5=str(stats_erp_out_dir() / "{contrast}" / "cluster_results.hdf5"),
+            summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
+        params:
+            runtime_env=shell_runtime_env(),
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            {params.runtime_env}
+            python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
+            """
 
 
 ERP_CLUSTER_OUT = [
