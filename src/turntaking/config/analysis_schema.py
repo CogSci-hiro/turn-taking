@@ -15,6 +15,13 @@ def _require_key(d: dict[str, Any], key: str, where: str) -> Any:
     return d[key]
 
 
+def _path_from_key_or_default(d: dict[str, Any], key: str, default: Path) -> Path:
+    value = d.get(key)
+    if value is None:
+        return default
+    return Path(value)
+
+
 @dataclass(frozen=True)
 class VizErpTopomapsSection:
     template_svg: Path
@@ -119,25 +126,30 @@ class VizErpTopoSection:
 
 @dataclass(frozen=True)
 class VizBehaviorSection:
-    duration_offsets_csv: str
-    latency_offsets_csv: str
-    turn_table_csv: str
-    out_base: str
+    duration_offsets_csv: Path
+    latency_offsets_csv: Path
+    turn_table_csv: Path
+    out_base: Path
     n_bins: int = 100
+    figure_profile: str = "jneuro_2col"
+
+
+@dataclass(frozen=True)
+class VizDecodingSection:
+    out_base: Path
+    p_threshold: float = 0.05
+    figure_profile: str = "jneuro_2col"
+    ymax: float = 0.65
+    lim: float = 0.04
 
 @dataclass(frozen=True)
 class VizSection:
     erp_timecourse: VizErpTimecourseSection
     erp_topo: VizErpTopoSection
     behavior: VizBehaviorSection
+    decoding: VizDecodingSection
     erp_topomaps: VizErpTopomapsSection
     tfr_topomaps: VizTfrTopomapsSection
-
-    @classmethod
-    def from_dict(cls, raw: dict) -> "VizSection":
-        return cls(
-            erp_timecourse=VizErpTimecourseSection.from_dict(raw["erp_timecourse"])
-        )
 
 
 
@@ -249,10 +261,11 @@ class TurntakingConfig:
 
         # -------------------------------- io ------------------------------
         io_d = _require_mapping(_require_key(d, "io", "root"), "io")
+        io_out_dir = Path(_require_key(io_d, "out_dir", "io"))
         io = IoSection(
-            epoch_dir=Path(_require_key(io_d, "epoch_dir", "io")),
+            epoch_dir=Path(io_d.get("epoch_dir", io_out_dir / "epochs")),
             epoch_pattern=str(_require_key(io_d, "epoch_pattern", "io")),
-            out_dir=Path(_require_key(io_d, "out_dir", "io")),
+            out_dir=io_out_dir,
         )
 
         # ----------------------------- dataset ----------------------------
@@ -375,25 +388,76 @@ class TurntakingConfig:
 
         # ------------------------------- viz -------------------------------
         viz_d = _require_mapping(_require_key(d, "viz", "root"), "viz")
+        out_dir = io.out_dir
         erp_tc_d = _require_mapping(_require_key(viz_d, "erp_timecourse", "viz"), "viz.erp_timecourse")
 
         erp_timecourse = VizErpTimecourseSection(
-            duration_long_fif=Path(_require_key(erp_tc_d, "duration_long_fif", "viz.erp_timecourse")),
-            duration_short_fif=Path(_require_key(erp_tc_d, "duration_short_fif", "viz.erp_timecourse")),
-            latency_fast_fif=Path(_require_key(erp_tc_d, "latency_fast_fif", "viz.erp_timecourse")),
-            latency_slow_fif=Path(_require_key(erp_tc_d, "latency_slow_fif", "viz.erp_timecourse")),
-            out_base=Path(_require_key(erp_tc_d, "out_base", "viz.erp_timecourse")),
-            xlim_ms=[float(x) for x in _require_key(erp_tc_d, "xlim_ms", "viz.erp_timecourse")],
-            ylim_uv=[float(x) for x in _require_key(erp_tc_d, "ylim_uv", "viz.erp_timecourse")],
+            duration_long_fif=_path_from_key_or_default(
+                erp_tc_d,
+                "duration_long_fif",
+                out_dir / "erp" / "duration" / "long_ave.fif",
+            ),
+            duration_short_fif=_path_from_key_or_default(
+                erp_tc_d,
+                "duration_short_fif",
+                out_dir / "erp" / "duration" / "short_ave.fif",
+            ),
+            latency_fast_fif=_path_from_key_or_default(
+                erp_tc_d,
+                "latency_fast_fif",
+                out_dir / "erp" / "latency" / "fast_ave.fif",
+            ),
+            latency_slow_fif=_path_from_key_or_default(
+                erp_tc_d,
+                "latency_slow_fif",
+                out_dir / "erp" / "latency" / "slow_ave.fif",
+            ),
+            out_base=_path_from_key_or_default(
+                erp_tc_d,
+                "out_base",
+                out_dir / "figures" / "main" / "F_erp_timecourse.tif",
+            ),
+            xlim_ms=tuple(float(x) for x in _require_key(erp_tc_d, "xlim_ms", "viz.erp_timecourse")),
+            ylim_uv=tuple(float(x) for x in _require_key(erp_tc_d, "ylim_uv", "viz.erp_timecourse")),
         )
 
         behavior_d = _require_mapping(_require_key(viz_d, "behavior", "viz"), "viz.behavior")
         behavior = VizBehaviorSection(
-            duration_offsets_csv=Path(_require_key(behavior_d, "duration_offsets_csv", "viz.behavior")),
-            latency_offsets_csv=Path(_require_key(behavior_d, "latency_offsets_csv", "viz.behavior")),
-            turn_table_csv=Path(_require_key(behavior_d, "turn_table_csv", "viz.behavior")),
-            out_base=Path(_require_key(behavior_d, "out_base", "viz.behavior")),
-            n_bins=int(_require_key(behavior_d, "n_bins", "viz.behavior")),
+            duration_offsets_csv=_path_from_key_or_default(
+                behavior_d,
+                "duration_offsets_csv",
+                out_dir / "erp" / "duration" / "offsets.csv",
+            ),
+            latency_offsets_csv=_path_from_key_or_default(
+                behavior_d,
+                "latency_offsets_csv",
+                out_dir / "erp" / "latency" / "offsets.csv",
+            ),
+            turn_table_csv=_path_from_key_or_default(
+                behavior_d,
+                "turn_table_csv",
+                out_dir / "beh" / "turn_table.csv",
+            ),
+            out_base=_path_from_key_or_default(
+                behavior_d,
+                "out_base",
+                out_dir / "figures" / "F_behavior.tif",
+            ),
+            n_bins=int(behavior_d.get("n_bins", 100)),
+            figure_profile=str(behavior_d.get("figure_profile", "jneuro_2col")),
+        )
+
+        decoding_d = _require_mapping(_require_key(viz_d, "decoding", "viz"), "viz.decoding")
+        decoding_viz = VizDecodingSection(
+            out_base=_path_from_key_or_default(
+                decoding_d,
+                "out_base",
+                out_dir / "figures" / "main" / "F_decoding.tif",
+            ),
+            p_threshold=float(decoding_d.get("p_threshold", 0.05)),
+            figure_profile=str(decoding_d.get("figure_profile", "jneuro_2col")),
+            ymax=float(decoding_d.get("ymax", 0.65)),
+            lim=float(decoding_d.get("lim", 0.04)),
         )
 
         erp_topo_d = _require_mapping(
@@ -408,22 +472,62 @@ class TurntakingConfig:
 
         erp_topomaps = VizErpTopomapsSection(
             template_svg=Path(_require_key(erp_topomaps_d, "template_svg", "viz.erp_topomaps")),
-            out_svg=Path(erp_topomaps_d["out_svg"]) if "out_svg" in erp_topomaps_d else None,
-            parts_dir=Path(erp_topomaps_d["parts_dir"]) if "parts_dir" in erp_topomaps_d else None,
-            info_source_fif=Path(_require_key(erp_topomaps_d, "info_source_fif", "viz.erp_topomaps")),
-            duration_cluster_hdf5=Path(_require_key(erp_topomaps_d, "duration_cluster_hdf5", "viz.erp_topomaps")),
-            latency_cluster_hdf5=Path(_require_key(erp_topomaps_d, "latency_cluster_hdf5", "viz.erp_topomaps")),
+            out_svg=_path_from_key_or_default(
+                erp_topomaps_d,
+                "out_svg",
+                out_dir / "figures" / "main" / "F_erp_topomap.svg",
+            ),
+            parts_dir=_path_from_key_or_default(
+                erp_topomaps_d,
+                "parts_dir",
+                out_dir / "figures" / "main" / "parts_erp_topomap",
+            ),
+            info_source_fif=_path_from_key_or_default(
+                erp_topomaps_d,
+                "info_source_fif",
+                out_dir / "erp" / "duration" / "difference_ave.fif",
+            ),
+            duration_cluster_hdf5=_path_from_key_or_default(
+                erp_topomaps_d,
+                "duration_cluster_hdf5",
+                out_dir / "stats" / "erp" / "duration" / "cluster_results.hdf5",
+            ),
+            latency_cluster_hdf5=_path_from_key_or_default(
+                erp_topomaps_d,
+                "latency_cluster_hdf5",
+                out_dir / "stats" / "erp" / "latency" / "cluster_results.hdf5",
+            ),
             p_threshold=float(erp_topomaps_d.get("p_threshold", 0.05)),
             n_duration_maps=int(erp_topomaps_d.get("n_duration_maps", 2)),
             n_latency_maps=int(erp_topomaps_d.get("n_latency_maps", 3)),
         )
 
         erp_topo = VizErpTopoSection(
-            duration_cluster_hdf5=Path(_require_key(erp_topo_d, "duration_cluster_hdf5", "viz.erp_topo")),
-            latency_cluster_hdf5=Path(_require_key(erp_topo_d, "latency_cluster_hdf5", "viz.erp_topo")),
-            info_source_fif=Path(_require_key(erp_topo_d, "info_source_fif", "viz.erp_topo")),
-            out_duration=Path(_require_key(erp_topo_d, "out_duration", "viz.erp_topo")),
-            out_latency=Path(_require_key(erp_topo_d, "out_latency", "viz.erp_topo")),
+            duration_cluster_hdf5=_path_from_key_or_default(
+                erp_topo_d,
+                "duration_cluster_hdf5",
+                out_dir / "stats" / "erp" / "duration" / "cluster_results.hdf5",
+            ),
+            latency_cluster_hdf5=_path_from_key_or_default(
+                erp_topo_d,
+                "latency_cluster_hdf5",
+                out_dir / "stats" / "erp" / "latency" / "cluster_results.hdf5",
+            ),
+            info_source_fif=_path_from_key_or_default(
+                erp_topo_d,
+                "info_source_fif",
+                out_dir / "erp" / "duration" / "difference_ave.fif",
+            ),
+            out_duration=_path_from_key_or_default(
+                erp_topo_d,
+                "out_duration",
+                out_dir / "figures" / "supp" / "F_erp_topo_duration.tif",
+            ),
+            out_latency=_path_from_key_or_default(
+                erp_topo_d,
+                "out_latency",
+                out_dir / "figures" / "supp" / "F_erp_topo_latency.tif",
+            ),
             tmin_s=float(_require_key(erp_topo_d, "tmin_s", "viz.erp_topo")),
             tmax_s=float(_require_key(erp_topo_d, "tmax_s", "viz.erp_topo")),
             step_ms=float(_require_key(erp_topo_d, "step_ms", "viz.erp_topo")),
@@ -438,11 +542,31 @@ class TurntakingConfig:
 
         tfr_topomaps = VizTfrTopomapsSection(
             template_svg=Path(_require_key(tfr_topomaps_d, "template_svg", "viz.tfr_topomaps")),
-            out_svg=Path(tfr_topomaps_d["out_svg"]) if "out_svg" in tfr_topomaps_d else None,
-            parts_dir=Path(tfr_topomaps_d["parts_dir"]) if "parts_dir" in tfr_topomaps_d else None,
-            info_source_fif=Path(_require_key(tfr_topomaps_d, "info_source_fif", "viz.tfr_topomaps")),
-            alpha_cluster_hdf5=Path(_require_key(tfr_topomaps_d, "alpha_cluster_hdf5", "viz.tfr_topomaps")),
-            beta_cluster_hdf5=Path(_require_key(tfr_topomaps_d, "beta_cluster_hdf5", "viz.tfr_topomaps")),
+            out_svg=_path_from_key_or_default(
+                tfr_topomaps_d,
+                "out_svg",
+                out_dir / "figures" / "main" / "F_tfr_topomap.svg",
+            ),
+            parts_dir=_path_from_key_or_default(
+                tfr_topomaps_d,
+                "parts_dir",
+                out_dir / "figures" / "main" / "parts_tfr_topomap",
+            ),
+            info_source_fif=_path_from_key_or_default(
+                tfr_topomaps_d,
+                "info_source_fif",
+                out_dir / "tfr" / "duration" / "alpha" / "difference_ave.fif",
+            ),
+            alpha_cluster_hdf5=_path_from_key_or_default(
+                tfr_topomaps_d,
+                "alpha_cluster_hdf5",
+                out_dir / "stats" / "tfr" / "duration" / "alpha" / "cluster_results.hdf5",
+            ),
+            beta_cluster_hdf5=_path_from_key_or_default(
+                tfr_topomaps_d,
+                "beta_cluster_hdf5",
+                out_dir / "stats" / "tfr" / "duration" / "beta" / "cluster_results.hdf5",
+            ),
             p_threshold=float(tfr_topomaps_d.get("p_threshold", 0.05)),
             n_duration_maps=int(tfr_topomaps_d.get("n_duration_maps", 2)),
             n_latency_maps=int(tfr_topomaps_d.get("n_latency_maps", 3)),
@@ -451,6 +575,7 @@ class TurntakingConfig:
             erp_timecourse=erp_timecourse,
             erp_topo=erp_topo,
             behavior=behavior,
+            decoding=decoding_viz,
             erp_topomaps=erp_topomaps,
             tfr_topomaps=tfr_topomaps,
         )
@@ -463,8 +588,5 @@ class TurntakingConfig:
             execution=execution,
             viz=viz,
         )
-
-
-
 
 
