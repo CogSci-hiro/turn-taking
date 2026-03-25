@@ -50,26 +50,20 @@ def erp_outputs_for_contrast(contrast: str) -> list[str]:
 ERP_OUT = [p for c in erp_contrasts() for p in erp_outputs_for_contrast(c)]
 
 
-DECODING_OUT = [
-    str(out_dir() / "decoding" / "manifest.json"),
-    str(out_dir() / "decoding" / "scores.csv"),
-    str(out_dir() / "decoding" / "confusion_matrix.csv"),
-]
-
-
 rule test_erp:
     input:
         erp_outputs=ERP_OUT,  # or just the specific per-contrast inputs
-        config=str(Path(workflow.basedir) / "config.yaml")
+        config=CONFIG_PATH
     output:
         hdf5=str(stats_erp_out_dir() / "{contrast}" / "cluster_results.hdf5"),
         summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
     params:
-        entrypoint=str(entrypoint())
+        runtime_env=shell_runtime_env()
     shell:
         r"""
         set -euo pipefail
-        python "{params.entrypoint}" cluster --config "{input.config}" --kind erp --contrast "{wildcards.contrast}"
+        {params.runtime_env}
+        python -m turntaking.cli.main cluster --config "{input.config}" --kind erp --contrast "{wildcards.contrast}"
         """
 
 
@@ -144,7 +138,7 @@ rule test_tfr:
     """
     input:
         tfr_outputs=lambda wc: tfr_outputs_for_contrast_band(wc.contrast, wc.band),
-        config=str(Path(workflow.basedir) / "config.yaml")
+        config=CONFIG_PATH
     output:
         hdf5=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_results.hdf5"),
         summary=str(stats_tfr_out_dir() / "{contrast}" / "{band}" / "cluster_summary.csv")
@@ -152,11 +146,12 @@ rule test_tfr:
     resources:
         mem_mb=heavy_mem_mb()
     params:
-        entrypoint=str(entrypoint())
+        runtime_env=shell_runtime_env()
     shell:
         r"""
         set -euo pipefail
-        python "{params.entrypoint}" cluster --config "{input.config}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
+        {params.runtime_env}
+        python -m turntaking.cli.main cluster --config "{input.config}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
         """
 
 
@@ -189,7 +184,7 @@ rule test_decoding:
     input:
         scores=str(out_dir() / "decoding" / "erp" / "{contrast}" / "scores.npy"),
         times=str(out_dir() / "decoding" / "erp" / "{contrast}" / "times.npy"),
-        config=str(Path(workflow.basedir) / "config.yaml"),
+        config=CONFIG_PATH,
     output:
         hdf5=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_results.hdf5"),
         summary=str(stats_decoding_out_dir() / "erp" / "{contrast}" / "cluster_summary.csv"),
@@ -197,11 +192,12 @@ rule test_decoding:
     resources:
         mem_mb=heavy_mem_mb()
     params:
-        entrypoint=str(entrypoint())
+        runtime_env=shell_runtime_env()
     shell:
         r"""
         set -euo pipefail
-        python "{params.entrypoint}" decoding-cluster \
+        {params.runtime_env}
+        python -m turntaking.cli.main decoding-cluster \
           --config "{input.config}" \
           --feature erp \
           --contrast "{wildcards.contrast}"
@@ -219,13 +215,16 @@ rule test_decoding_all:
 
 
 rule lmm_fit:
+    conda:
+        str(Path(workflow.basedir) / "envs" / "r-lmm.yaml")
     input:
-        table=MIXED_ROOT + "/table.csv"
+        table=MIXED_TABLE_OUT
     output:
-        models_dir=MIXED_ROOT + "/lmm/models/.done",
-        tables_dir=MIXED_ROOT + "/lmm/tables/models.csv",
+        models_dir=LMM_MODEL_STAMP,
+        tables_dir=LMM_TABLE_OUT,
     shell:
         r"""
+        set -euo pipefail
         mkdir -p {MIXED_ROOT}/lmm/models
         Rscript workflow/scripts/fit_lmm.R \
           --in "{input.table}" \
