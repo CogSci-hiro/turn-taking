@@ -24,6 +24,17 @@ from snakemake.exceptions import WorkflowError
 # =============================================================================
 # Basic config accessors
 # =============================================================================
+def config_fragment(name: str) -> str:
+    path = CONFIG_DEP_MAP.get(name)
+    if path is None:
+        raise WorkflowError(f"Missing expected config fragment: {name}")
+    return path
+
+
+def config_inputs(*names: str) -> list[str]:
+    return [config_fragment(name) for name in names]
+
+
 def configured_epoch_dir() -> Path:
     value = config.get("io", {}).get("epoch_dir")
     if value is None:
