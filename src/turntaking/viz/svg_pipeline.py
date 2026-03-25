@@ -1,7 +1,6 @@
-from __future__ import annotations
-
 from dataclasses import dataclass
 from pathlib import Path
+import math
 import re
 from typing import Iterable, Mapping, Sequence
 
@@ -278,6 +277,7 @@ def export_topomap_svg(
     dpi: int = _DEFAULT_DPI,
     title_fontsize: int = 20,
     marker_size: float = 9.0,
+    map_scale: float = 1.0,
 ) -> None:
     """
     Export a single topomap as a stable-size SVG for template placement.
@@ -303,9 +303,8 @@ def export_topomap_svg(
     out_svg.parent.mkdir(parents=True, exist_ok=True)
 
     fig = plt.figure(figsize=fig_size_in, dpi=dpi)
-    # Fixed axes box (left, bottom, width, height) in figure fraction
-    # Tweaking these is the main “centering” control.
-    ax = fig.add_axes([0.08, 0.06, 0.84, 0.84])  # big and centered
+    # Fixed axes box (left, bottom, width, height) in figure fraction.
+    ax = fig.add_axes([0.08, 0.06, 0.84, 0.84])
 
     mask_params = None
     if mask is not None and np.any(mask):
@@ -338,9 +337,11 @@ def export_topomap_svg(
         # Title in figure coords (stable; not affected by bbox/tight)
         fig.text(0.5, 0.98, title, ha="center", va="top", fontsize=title_fontsize)
 
-    # IMPORTANT: stable canvas, no tight bbox
     fig.savefig(out_svg, format="svg", transparent=True)
     plt.close(fig)
+
+    if float(map_scale) > 1.0:
+        _crop_svg_viewbox_inplace(out_svg, scale=float(map_scale))
 
 
 def export_colorbar_svg(
@@ -627,6 +628,45 @@ def read_template_slot_bboxes(template_svg: Path) -> dict[str, tuple[float, floa
     return slot_bboxes
 
 
+def _parse_svg_matrix_scale(transform: str | None) -> float:
+    if not transform:
+        return 1.0
+    m = re.match(r"\s*matrix\(([^)]+)\)\s*", transform)
+    if m is None:
+        return 1.0
+    parts = [p.strip() for p in m.group(1).split(",")]
+    if len(parts) != 6:
+        return 1.0
+    try:
+        a, b, c, d, _e, _f = (float(x) for x in parts)
+    except ValueError:
+        return 1.0
+    scale_x = math.hypot(a, b)
+    scale_y = math.hypot(c, d)
+    scale = (scale_x + scale_y) / 2.0
+    return scale if scale > 0 else 1.0
+
+
+def read_template_slot_scales(template_svg: Path) -> dict[str, float]:
+    """
+    Read approximate scale factors from each slot group's transform.
+
+    Returns a mapping ``slot_id -> scale`` where 1.0 means "no group scaling".
+    """
+    root = _load_svg_root(template_svg)
+    slot_scales: dict[str, float] = {}
+
+    for el in root.xpath('//*[@id]'):
+        el_id = el.get("id")
+        if not el_id or not el_id.startswith("slot_"):
+            continue
+        if etree.QName(el).localname != "g":
+            continue
+        slot_scales[el_id] = _parse_svg_matrix_scale(el.get("transform"))
+
+    return slot_scales
+
+
 
 def _strip_outer_svg(snippet_root: etree._Element) -> list[etree._Element]:
     children: list[etree._Element] = []
@@ -764,6 +804,45 @@ def _parse_viewbox(vb: str | None) -> tuple[float, float, float, float] | None:
     if w <= 0 or h <= 0:
         return None
     return x0, y0, w, h
+
+
+def _crop_svg_viewbox_inplace(svg_path: Path, *, scale: float) -> None:
+    """
+    Enlarge visible SVG content by shrinking the root viewBox around center.
+
+    This preserves the snippet's outer width/height while making its content
+    render larger when embedded into a template slot.
+    """
+    if scale <= 1.0:
+        return
+
+    root = _load_svg_root(svg_path)
+    viewbox = _parse_viewbox(root.get("viewBox"))
+
+    if viewbox is None:
+        size = _get_svg_size(root)
+        if size is None:
+            return
+        viewbox = (0.0, 0.0, float(size[0]), float(size[1]))
+
+    x0, y0, w, h = viewbox
+    cx = x0 + (w / 2.0)
+    cy = y0 + (h / 2.0)
+    new_w = w / float(scale)
+    new_h = h / float(scale)
+    new_x0 = cx - (new_w / 2.0)
+    new_y0 = cy - (new_h / 2.0)
+    root.set("viewBox", f"{new_x0} {new_y0} {new_w} {new_h}")
+
+    svg_path.write_text(
+        etree.tostring(
+            root,
+            pretty_print=True,
+            xml_declaration=True,
+            encoding="UTF-8",
+        ).decode("utf-8"),
+        encoding="utf-8",
+    )
 
 
 def _find_slot_circle_bbox(slot_g: etree._Element) -> tuple[float, float, float, float] | None:
