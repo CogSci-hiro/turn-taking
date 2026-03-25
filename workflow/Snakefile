@@ -24,13 +24,25 @@
 #
 
 import os
+import sys
 from pathlib import Path
 
-# Always resolve config relative to the Snakefile (robust to CWD / PyCharm)
 WORKFLOW_DIR = Path(workflow.basedir)
-CONFIG_PATH = os.environ.get("TURNTAKING_SNAKEMAKE_CONFIG", str(WORKFLOW_DIR / "config.yaml"))
-configfile: CONFIG_PATH
-print(CONFIG_PATH)
+REPO_ROOT = WORKFLOW_DIR.parent
+SRC_DIR = REPO_ROOT / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+from turntaking.config.loader import config_dependencies, load_raw_config
+
+# Always resolve config relative to the repo root (robust to CWD / IDE launches)
+CONFIG_PATH = os.environ.get("TURNTAKING_SNAKEMAKE_CONFIG", str(REPO_ROOT / "configs" / "config.yaml"))
+CONFIG_FILE = Path(CONFIG_PATH).resolve()
+CONFIG_DEPS = config_dependencies(CONFIG_FILE)
+CONFIG_DEP_MAP = {path.stem: str(path) for path in CONFIG_DEPS}
+config = load_raw_config(CONFIG_FILE)
+
+print(CONFIG_FILE)
 
 # In Snakefile (global): enforce common wildcard formats
 wildcard_constraints:
@@ -54,7 +66,7 @@ rule all:
     default_target: True
     input:
         [TURN_TABLE_OUT]
-        #+ [MIXED_TABLE_OUT]
-        #+ [LMM_TABLE_OUT]
+        + [MIXED_TABLE_OUT]
+        + [LMM_TABLE_OUT]
         + FIG_MAIN
         + FIG_SUPP
