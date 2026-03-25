@@ -2,10 +2,6 @@
 
 from pathlib import Path
 
-conda:
-    CONDA_PY_ENV
-
-
 def stats_erp_out_dir() -> Path:
     return out_dir() / "stats" / "erp"
 

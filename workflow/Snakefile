@@ -30,6 +30,10 @@ from pathlib import Path
 WORKFLOW_DIR = Path(workflow.basedir)
 REPO_ROOT = WORKFLOW_DIR.parent
 SRC_DIR = REPO_ROOT / "src"
+CONDA_PY_ENV_PATH = WORKFLOW_DIR / "envs" / "python.yaml"
+CONDA_R_LMM_ENV_PATH = WORKFLOW_DIR / "envs" / "r-lmm.yaml"
+USE_PY_CONDA_ENV = CONDA_PY_ENV_PATH.exists()
+USE_R_LMM_CONDA_ENV = CONDA_R_LMM_ENV_PATH.exists()
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 

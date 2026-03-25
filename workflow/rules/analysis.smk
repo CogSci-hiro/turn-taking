@@ -51,19 +51,78 @@ DECODING_ANALYSIS_OUT = [
 ]
 
 
-rule erp:
-    input:
-        epochs=lambda wildcards: preprocessed_epoch_targets(),
-        cfg=lambda wildcards: config_inputs("dataset", "erp")
-    output:
-        ERP_ANALYSIS_OUT
-    params:
-        config_path=str(CONFIG_FILE)
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main erp --config "{params.config_path}"
-        """
+if USE_PY_CONDA_ENV:
+    rule erp:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "erp")
+        output:
+            ERP_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main erp --config "{params.config_path}"
+            """
+
+
+    rule tfr:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "tfr")
+        output:
+            TFR_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE)
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main tfr --config "{params.config_path}"
+            """
+
+
+    rule decoding:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "decoding")
+        output:
+            scores=DECODING_ROOT + "/{contrast}/scores.npy",
+            times=DECODING_ROOT + "/{contrast}/times.npy",
+        params:
+            config_path=str(CONFIG_FILE)
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main decoding \
+              --config "{params.config_path}" \
+              --contrast "{wildcards.contrast}"
+            """
+else:
+    rule erp:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "erp")
+        output:
+            ERP_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE)
+        shell:
+            r"""
+            set -euo pipefail
+            python -m turntaking.cli.main erp --config "{params.config_path}"
+            """
 
 
 rule tfr:
