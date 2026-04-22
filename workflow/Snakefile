@@ -72,6 +72,7 @@ rule all:
         [TURN_TABLE_OUT]
         + [MIXED_TABLE_OUT]
         + [LMM_LRT_OUT]
+        + [LMM_MORE_OUT]
         + FIG_MAIN
         + TABLE_MAIN
         + FIG_SUPP

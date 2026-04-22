@@ -18,6 +18,7 @@ def heavy_mem_mb() -> int:
 LMM_MODEL_STAMP = MIXED_ROOT + "/lmm/models/.done"
 LMM_MODELS_OUT = MIXED_ROOT + "/lmm/tables/models.csv"
 LMM_LRT_OUT = MIXED_ROOT + "/lmm/tables/lrt_comparisons.csv"
+LMM_MORE_OUT = MIXED_ROOT + "/lmm_more/results.csv"
 
 
 def erp_contrasts() -> list[str]:
@@ -325,4 +326,38 @@ else:
               --zscore TRUE \
               --run_as_factor FALSE
             touch {MIXED_ROOT}/lmm/models/.done
+            """
+
+
+if USE_R_LMM_CONDA_ENV:
+    rule lmm_more_fit:
+        conda:
+            str(Path(workflow.basedir) / "envs" / "r-lmm.yaml")
+        input:
+            table=MIXED_TABLE_OUT
+        output:
+            csv=LMM_MORE_OUT,
+        shell:
+            r"""
+            set -euo pipefail
+            Rscript workflow/scripts/fit_more_lmm.R \
+              --in "{input.table}" \
+              --out "{output.csv}" \
+              --zscore TRUE \
+              --run_as_factor FALSE
+            """
+else:
+    rule lmm_more_fit:
+        input:
+            table=MIXED_TABLE_OUT
+        output:
+            csv=LMM_MORE_OUT,
+        shell:
+            r"""
+            set -euo pipefail
+            Rscript workflow/scripts/fit_more_lmm.R \
+              --in "{input.table}" \
+              --out "{output.csv}" \
+              --zscore TRUE \
+              --run_as_factor FALSE
             """
