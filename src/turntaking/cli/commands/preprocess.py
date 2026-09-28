@@ -271,14 +271,12 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
         if detrend is None:
             detrend = _mapping_get(raw_cfg, "preprocessing", "epoching", "detrend", default=None)
 
+        baseline_start_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_start_s", default=None)
+        baseline_end_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_end_s", default=None)
         baseline_enabled = args.baseline
         if baseline_enabled is None:
-            baseline_start_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_start_s", default=None)
-            baseline_end_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_end_s", default=None)
-            baseline_enabled = baseline_start_cfg is not None and baseline_end_cfg is not None
-        else:
-            baseline_start_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_start_s", default=None)
-            baseline_end_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline_end_s", default=None)
+            baseline_enabled_cfg = _mapping_get(raw_cfg, "preprocessing", "epoching", "baseline", default=None)
+            baseline_enabled = bool(baseline_enabled_cfg) if baseline_enabled_cfg is not None else False
 
         baseline = None
         if baseline_enabled:

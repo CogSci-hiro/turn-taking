@@ -59,7 +59,13 @@ def _valid_config_dict() -> dict:
                     "min_self_duration": 0.10,
                 },
             },
-            "decoding": {"sfreq": 64, "n_splits": 10, "stats_method": "cluster"},
+            "decoding": {
+                "sfreq": 64,
+                "n_splits": 10,
+                "stats_method": "cluster",
+                "cluster_tmin_s": -2.0,
+                "cluster_tmax_s": 0.0,
+            },
         },
         "execution": {
             "threads_light": 1,
@@ -138,6 +144,8 @@ def test_load_config_parses_types_and_nested_sections(tmp_path):
     assert cfg.analysis.erp.stats_method == "tfce"
     assert cfg.analysis.erp.tfce.step == 0.25
     assert cfg.analysis.decoding.stats_method == "cluster"
+    assert cfg.analysis.decoding.cluster_tmin_s == -2.0
+    assert cfg.analysis.decoding.cluster_tmax_s == 0.0
     assert cfg.viz.erp_topomaps.n_latency_maps == 3
     assert cfg.io.epoch_dir == Path("/data/epochs")
 

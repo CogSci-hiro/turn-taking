@@ -226,6 +226,7 @@ def build_evoked_dataset(
     selection_params: SelectionParams,
     band: str | None = None,
     sfreq: float | None = None,
+    baseline: tuple[float, float] | None = None,
 ) -> EvokedDatasetResult:
     """
     Construct subject-level ERP or induced-TFR dataset.
@@ -296,7 +297,7 @@ def build_evoked_dataset(
     reference_times: np.ndarray | None = None
 
     for subject in subjects:
-        epochs_list = [load_epochs(p) for p in paths_by_subject[subject]]
+        epochs_list = [load_epochs(p, baseline=baseline) for p in paths_by_subject[subject]]
         epochs = epochs_list[0] if len(epochs_list) == 1 else mne.concatenate_epochs(epochs_list)
 
         # Optional resample (useful for induced envelopes, and matches your config pattern)
@@ -306,8 +307,6 @@ def build_evoked_dataset(
         epochs_sel = select_epochs(epochs, selection_params)
         cond1, cond2, split_labels = split_epochs_median(epochs_sel, contrast=contrast)
         labels = split_labels
-
-        mne.epochs.equalize_epoch_counts([cond1, cond2])
 
         if kind == "erp":
             ev1 = cond1.average()

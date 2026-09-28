@@ -5,7 +5,7 @@
 # > Trial-level metadata were constructed by aligning “self” and “partner” IPU annotation
 # > tables within a fixed temporal window (±margin) around each anchor event. For each anchor IPU
 # > (onset- or offset-locked), the nearest temporally adjacent partner IPU was selected, partner
-# > features (duration, syllable count, rate) were appended, and a latency metric
+# > features (duration and syllable count) were appended, and a latency metric
 # > (anchor time minus partner time) was computed. The resulting metadata table was saved as TSV,
 # > and event timestamps were converted to an MNE-compatible events array by mapping seconds to
 # > sample indices using the recording’s sampling rate and `first_samp`, then saved as a NumPy
@@ -35,7 +35,7 @@ DEFAULT_IPU_PATTERN: str = DEFAULT_IPU_FILENAME_PATTERN
 TimeLock = Literal["onset", "offset"]
 Anchor = Literal["self", "other"]
 
-COLUMN_LIST: tuple[str, ...] = ("duration", "n_syllables", "rate")
+COLUMN_LIST: tuple[str, ...] = ("duration", "n_syllables")
 
 DEFAULT_TIME_LOCK: TimeLock = "onset"
 DEFAULT_ANCHOR: Anchor = "self"
@@ -125,7 +125,7 @@ def _combine_annotations(
 
 
 def _finalize_combined_metadata(combined: pd.DataFrame, *, time_lock: TimeLock) -> pd.DataFrame:
-    """Rename/drop timing columns and compute absolute rate difference."""
+    """Rename/drop timing columns for the final metadata table."""
     if time_lock == "onset":
         combined = combined.rename(columns={"start": "timestamp"})
         combined = combined.drop(columns=[c for c in ("tier", "end", "annotation") if c in combined.columns])
@@ -133,8 +133,6 @@ def _finalize_combined_metadata(combined: pd.DataFrame, *, time_lock: TimeLock) 
         combined = combined.rename(columns={"end": "timestamp"})
         combined = combined.drop(columns=[c for c in ("tier", "start", "annotation") if c in combined.columns])
 
-    # Vectorized absolute difference between speaking rates.
-    combined["abs_diff"] = (combined["self_rate"] - combined["other_rate"]).abs()
     return combined
 
 
@@ -438,9 +436,9 @@ def make_metadata(
 
         DataFrame format example
         ------------------------
-        | start | end | annotation | duration | n_phonemes | n_syllables | rate |
-        |------:|----:|------------|---------:|-----------:|------------:|-----:|
-        |  1.20 | 2.10| hello      | 0.90     | 10         | 3           | 3.33 |
+        | start | end | annotation | duration | n_phonemes | n_syllables |
+        |------:|----:|------------|---------:|-----------:|------------:|
+        |  1.20 | 2.10| hello      | 0.90     | 10         | 3           |
     other_ipu
         IPU annotation table for the "other" speaker (same expected columns).
     time_lock
@@ -459,9 +457,9 @@ def make_metadata(
 
         DataFrame format example
         ------------------------
-        | timestamp | self_duration | self_n_syllables | other_rate | latency |
-        |----------:|--------------:|-----------------:|-----------:|--------:|
-        |     1.20  | 0.90          | 3                | 4.20       | 0.15    |
+        | timestamp | self_duration | self_n_syllables | other_duration | latency |
+        |----------:|--------------:|-----------------:|---------------:|--------:|
+        |     1.20  | 0.90          | 3                | 1.05           | 0.15    |
 
     Usage example
     -------------
@@ -482,4 +480,3 @@ def make_metadata(
         margin_s=margin_s,
     )
     return _finalize_combined_metadata(combined, time_lock=time_lock)
-

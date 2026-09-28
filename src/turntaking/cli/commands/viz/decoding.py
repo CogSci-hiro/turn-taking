@@ -15,6 +15,7 @@ from turntaking.analysis.io.decoding import (
     get_decoding_out_dir,
     load_decoding_scores,
 )
+from turntaking.stats.cropping import crop_square_scores_to_time_window
 from turntaking.viz.figures.decoding import plot_decoding
 from turntaking.viz._style import save_figure
 
@@ -92,12 +93,20 @@ def _load_scores_for_contrast(
     *,
     out_dir: Path,
     contrast: ContrastName,
+    crop_tmin_s: float,
+    crop_tmax_s: float,
 ) -> tuple[np.ndarray, np.ndarray, float, float]:
     """
     Load scores + times for a given contrast and compute (tmin, tmax).
     """
     decoding_dir = get_decoding_out_dir(out_dir, contrast)
     scores, times_s = load_decoding_scores(DecodingScorePaths.from_dir(decoding_dir))
+    scores, times_s, _start_idx, _end_idx = crop_square_scores_to_time_window(
+        scores,
+        times_s=times_s,
+        tmin_s=crop_tmin_s,
+        tmax_s=crop_tmax_s,
+    )
 
     tmin = float(times_s.min())
     tmax = float(times_s.max())
@@ -109,24 +118,32 @@ def run(args: argparse.Namespace, cfg) -> None:
     CLI entrypoint. `cfg` is a TurntakingConfig object, passed by turntaking.cli.main.
     """
     out_dir: Path = cfg.io.out_dir
+    crop_tmin_s = float(cfg.analysis.decoding.cluster_tmin_s)
+    crop_tmax_s = float(cfg.analysis.decoding.cluster_tmax_s)
 
     # Load both contrasts
-    duration_scores, duration_times_s, tmin_d, tmax_d = _load_scores_for_contrast(out_dir=out_dir, contrast="duration")
-    latency_scores, latency_times_s, tmin_l, tmax_l = _load_scores_for_contrast(out_dir=out_dir, contrast="latency")
+    duration_scores, duration_times_s, tmin_d, tmax_d = _load_scores_for_contrast(
+        out_dir=out_dir,
+        contrast="duration",
+        crop_tmin_s=crop_tmin_s,
+        crop_tmax_s=crop_tmax_s,
+    )
+    latency_scores, latency_times_s, tmin_l, tmax_l = _load_scores_for_contrast(
+        out_dir=out_dir,
+        contrast="latency",
+        crop_tmin_s=crop_tmin_s,
+        crop_tmax_s=crop_tmax_s,
+    )
 
     # Sanity: must share the same time axis for the shared plot window
     if duration_times_s.shape != latency_times_s.shape or not np.allclose(duration_times_s, latency_times_s):
         raise ValueError("Duration and latency decoding times do not match; cannot plot in one figure.")
 
-    tmin = min(tmin_d, tmin_l)
-    tmax = max(tmax_d, tmax_l)
-
     duration_stats = _load_decoding_cluster_results_for_contrast(out_dir=out_dir, contrast="duration")
     latency_stats = _load_decoding_cluster_results_for_contrast(out_dir=out_dir, contrast="latency")
 
     fig = plot_decoding(
-        tmin=tmin,
-        tmax=tmax,
+        times_s=duration_times_s,
         duration_scores=duration_scores,
         latency_scores=latency_scores,
         duration_clusters=duration_stats.clusters,

@@ -60,10 +60,12 @@ if USE_PY_CONDA_ENV:
         output:
             ERP_ANALYSIS_OUT
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main erp --config "{params.config_path}"
             """
 
@@ -76,7 +78,8 @@ if USE_PY_CONDA_ENV:
         output:
             TFR_ANALYSIS_OUT
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         threads:
             heavy_threads()
         resources:
@@ -84,6 +87,7 @@ if USE_PY_CONDA_ENV:
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main tfr --config "{params.config_path}"
             """
 
@@ -97,7 +101,8 @@ if USE_PY_CONDA_ENV:
             scores=DECODING_ROOT + "/{contrast}/scores.npy",
             times=DECODING_ROOT + "/{contrast}/times.npy",
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         threads:
             heavy_threads()
         resources:
@@ -105,6 +110,7 @@ if USE_PY_CONDA_ENV:
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main decoding \
               --config "{params.config_path}" \
               --contrast "{wildcards.contrast}"
@@ -117,10 +123,12 @@ else:
         output:
             ERP_ANALYSIS_OUT
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main erp --config "{params.config_path}"
             """
 
@@ -132,7 +140,8 @@ else:
         output:
             TFR_ANALYSIS_OUT
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         threads:
             heavy_threads()
         resources:
@@ -140,6 +149,7 @@ else:
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main tfr --config "{params.config_path}"
             """
 
@@ -152,7 +162,8 @@ else:
             scores=DECODING_ROOT + "/{contrast}/scores.npy",
             times=DECODING_ROOT + "/{contrast}/times.npy",
         params:
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         threads:
             heavy_threads()
         resources:
@@ -160,6 +171,7 @@ else:
         shell:
             r"""
             set -euo pipefail
+            {params.pythonpath_env}
             python -m turntaking.cli.main decoding \
               --config "{params.config_path}" \
               --contrast "{wildcards.contrast}"
@@ -178,7 +190,8 @@ rule mixed_effect:
     output:
         table=MIXED_TABLE_OUT
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         light_threads()
     resources:
@@ -186,6 +199,7 @@ rule mixed_effect:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main mixed-effect --config "{params.config_path}" 
 
         """

@@ -18,6 +18,7 @@ def heavy_mem_mb() -> int:
 LMM_MODEL_STAMP = MIXED_ROOT + "/lmm/models/.done"
 LMM_MODELS_OUT = MIXED_ROOT + "/lmm/tables/models.csv"
 LMM_LRT_OUT = MIXED_ROOT + "/lmm/tables/lrt_comparisons.csv"
+LMM_LRT_FDR_OUT = MIXED_ROOT + "/lmm/tables/lrt_comparisons_fdr.csv"
 LMM_MORE_OUT = MIXED_ROOT + "/lmm_more/results.csv"
 
 
@@ -59,11 +60,13 @@ if USE_PY_CONDA_ENV:
             summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
             """
 else:
@@ -76,11 +79,13 @@ else:
             summary=str(stats_erp_out_dir() / "{contrast}" / "cluster_summary.csv")
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main cluster --config "{params.config_path}" --kind erp --contrast "{wildcards.contrast}"
             """
 
@@ -167,11 +172,13 @@ if USE_PY_CONDA_ENV:
             mem_mb=heavy_mem_mb()
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
             """
 else:
@@ -192,11 +199,13 @@ else:
             mem_mb=heavy_mem_mb()
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main cluster --config "{params.config_path}" --kind tfr --contrast "{wildcards.contrast}" --band "{wildcards.band}"
             """
 
@@ -241,11 +250,13 @@ if USE_PY_CONDA_ENV:
             mem_mb=heavy_mem_mb()
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main decoding-cluster \
               --config "{params.config_path}" \
               --feature erp \
@@ -265,11 +276,13 @@ else:
             mem_mb=heavy_mem_mb()
         params:
             runtime_env=shell_runtime_env(),
-            config_path=str(CONFIG_FILE)
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
         shell:
             r"""
             set -euo pipefail
             {params.runtime_env}
+            {params.pythonpath_env}
             python -m turntaking.cli.main decoding-cluster \
               --config "{params.config_path}" \
               --feature erp \
@@ -297,6 +310,7 @@ if USE_R_LMM_CONDA_ENV:
             models_dir=LMM_MODEL_STAMP,
             models_csv=LMM_MODELS_OUT,
             lrt_csv=LMM_LRT_OUT,
+            lrt_fdr_csv=LMM_LRT_FDR_OUT,
         shell:
             r"""
             set -euo pipefail
@@ -316,6 +330,7 @@ else:
             models_dir=LMM_MODEL_STAMP,
             models_csv=LMM_MODELS_OUT,
             lrt_csv=LMM_LRT_OUT,
+            lrt_fdr_csv=LMM_LRT_FDR_OUT,
         shell:
             r"""
             set -euo pipefail

@@ -16,7 +16,7 @@ def preprocessing_paths_cfg() -> dict:
 
 
 def preprocessing_entrypoint() -> str:
-    return "python -m turntaking.cli.main"
+    return cli_entrypoint()
 
 
 def _required_path(key: str) -> Path:
@@ -125,7 +125,7 @@ def _dataset_subjects_cfg() -> dict:
 
 
 def _dataset_subject_subset_key() -> str:
-    return "inc" "lude"
+    return "include"
 
 
 def preprocessing_subjects() -> list[str]:
@@ -203,6 +203,7 @@ rule downsample:
     params:
         config_path=str(CONFIG_FILE),
         target_sfreq=float(preprocessing_value("eeg", "target_sfreq_hz", default=512.0)),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -210,6 +211,7 @@ rule downsample:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" downsample \
           --in-edf "{input.eeg_edf}" \
           --channels "{input.channels_tsv}" \
@@ -230,6 +232,7 @@ rule reref:
         reference=str(preprocessing_value("reref", "reference", default="average")),
         montage_name=str(preprocessing_value("reref", "montage_name", default="biosemi64")),
         on_missing=str(preprocessing_value("reref", "on_missing", default="warn")),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -237,6 +240,7 @@ rule reref:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" reref \
           --in-fif "{input.raw_ds}" \
           --channels "{input.channels}" \
@@ -256,6 +260,7 @@ rule ica_apply:
         raw_ica=ica_applied_path("{subject}", "{task}", "{run}")
     params:
         config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -263,6 +268,7 @@ rule ica_apply:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" ica-apply \
           --in-fif "{input.raw_reref}" \
           --ica "{input.ica}" \
@@ -280,6 +286,7 @@ rule interpolate:
     params:
         config_path=str(CONFIG_FILE),
         method=str(preprocessing_value("interpolation", "method", default="spline")),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -287,6 +294,7 @@ rule interpolate:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" interpolate \
           --in-fif "{input.raw_ica}" \
           --channels "{input.channels}" \
@@ -305,6 +313,7 @@ rule filter_raw:
         config_path=str(CONFIG_FILE),
         l_freq=float(preprocessing_value("filter", "l_freq_hz", default=1.0)),
         h_freq=float(preprocessing_value("filter", "h_freq_hz", default=40.0)),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -312,6 +321,7 @@ rule filter_raw:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" filter \
           --in-fif "{input.raw_interp}" \
           --l-freq "{params.l_freq}" \
@@ -335,6 +345,7 @@ rule metadata:
         margin=float(preprocessing_value("metadata", "margin_s", default=1.0)),
         ipu_pattern=lambda wildcards: metadata_ipu_pattern(),
         event_id=int(preprocessing_value("metadata", "event_id", default=1)),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -342,6 +353,7 @@ rule metadata:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" metadata \
           --ipu "{input.ipu}" \
           --raw "{input.raw}" \
@@ -370,6 +382,7 @@ rule metadata_behavior:
         margin=4.0,
         ipu_pattern=lambda wildcards: metadata_ipu_pattern(),
         event_id=int(preprocessing_value("metadata", "event_id", default=1)),
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -377,6 +390,7 @@ rule metadata_behavior:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" metadata \
           --ipu "{input.ipu}" \
           --raw "{input.raw}" \
@@ -405,8 +419,10 @@ rule epoch:
         detrend=preprocessing_value("epoching", "detrend", default=1),
         baseline_start=preprocessing_value("epoching", "baseline_start_s", default=-2.0),
         baseline_end=preprocessing_value("epoching", "baseline_end_s", default=0.0),
+        baseline_flag="--no-baseline",
         reject_by_annotation=bool(preprocessing_value("epoching", "reject_by_annotation", default=False)),
         reject_flag="--reject-by-annotation" if bool(preprocessing_value("epoching", "reject_by_annotation", default=False)) else "--no-reject-by-annotation",
+        pythonpath_env=pythonpath_shell_env(),
         entrypoint=preprocessing_entrypoint()
     threads: 1
     resources:
@@ -414,6 +430,7 @@ rule epoch:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         {params.entrypoint} preprocess --config "{params.config_path}" epoch \
           --raw "{input.raw}" \
           --events "{input.events}" \
@@ -421,7 +438,7 @@ rule epoch:
           --tmin "{params.tmin}" \
           --tmax "{params.tmax}" \
           --detrend "{params.detrend}" \
-          --baseline \
+          {params.baseline_flag} \
           --baseline-start "{params.baseline_start}" \
           --baseline-end "{params.baseline_end}" \
           {params.reject_flag} \

@@ -60,8 +60,7 @@ def _as_generalization_clusters(
 
 
 def plot_decoding(
-    tmin: float,
-    tmax: float,
+    times_s: np.ndarray,
     duration_scores: np.ndarray,
     latency_scores: np.ndarray,
     duration_clusters: Sequence[ClusterLike],
@@ -81,7 +80,7 @@ def plot_decoding(
         2,
         2,
         figsize=(WIDTH, WIDTH * 0.7),
-        gridspec_kw={"height_ratios": [1, 4], "wspace": 0.1, "hspace": 0.1},
+        gridspec_kw={"height_ratios": [1, 4], "wspace": 0.14, "hspace": 0.1},
     )
 
     duration_clusters_ = _as_generalization_clusters(duration_clusters)
@@ -89,8 +88,7 @@ def plot_decoding(
 
     # Duration comparison
     _plot_diagonal(
-        tmin,
-        tmax,
+        times_s,
         duration_scores,
         axes[0, 0],
         title="Duration decoding",
@@ -100,8 +98,7 @@ def plot_decoding(
     )
     axes[0, 0].tick_params(axis="x", which="both", labelbottom=False)
     _plot_generalization(
-        tmin,
-        tmax,
+        times_s,
         duration_scores,
         duration_clusters_,
         duration_p,
@@ -112,8 +109,7 @@ def plot_decoding(
 
     # Latency comparison
     _plot_diagonal(
-        tmin,
-        tmax,
+        times_s,
         latency_scores,
         axes[0, 1],
         title="Latency decoding",
@@ -123,8 +119,7 @@ def plot_decoding(
     )
     axes[0, 1].tick_params(axis="x", which="both", labelbottom=False)
     im = _plot_generalization(
-        tmin,
-        tmax,
+        times_s,
         latency_scores,
         latency_clusters_,
         latency_p,

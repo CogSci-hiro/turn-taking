@@ -21,6 +21,8 @@ preprocessing:
     tmin_s: -2.2
     tmax_s: 0.5
     detrend: 1
+    baseline_erp: true
+    baseline_decoding: true
     baseline_start_s: -2.2
     baseline_end_s: 0.5
     reject_by_annotation: false

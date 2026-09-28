@@ -135,9 +135,9 @@ def make_epochs_fif_to_fif(
 
     DataFrame format example
     ------------------------
-    | timestamp | self_rate | other_rate | latency |
-    |----------:|----------:|-----------:|--------:|
-    |     1.20  | 3.33      | 4.20       | 0.15    |
+    | timestamp | self_duration | other_duration | latency |
+    |----------:|--------------:|---------------:|--------:|
+    |     1.20  | 0.90          | 1.05           | 0.15    |
 
     Usage example
     -------------

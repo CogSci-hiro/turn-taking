@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from turntaking.analysis.datasets.evoked_dataset import build_evoked_dataset
+from turntaking.analysis.io.epochs import resolve_epoch_baseline_from_raw_config
 from turntaking.analysis.io.erp import write_erp_outputs
 from turntaking.analysis.selection import SelectionParams
+from turntaking.config.loader import load_raw_config
 
 
 _SUBJECT_RE = re.compile(r"(sub-\d{3})")
@@ -85,64 +87,10 @@ def add_subparser(subparsers: Any) -> None:
     parser.add_argument("--min-response-duration", type=float, default=None)
 
 
-def _cfg_get(cfg: Any, *keys: str) -> Any:
-    """Support cfg as dict-like or attribute-like."""
-    cur = cfg
-    for k in keys:
-        if isinstance(cur, dict):
-            cur = cur[k]
-        else:
-            cur = getattr(cur, k)
-    return cur
-
-
-def _expand_epoch_paths_from_config(cfg: Any) -> list[Path]:
-    epoch_dir = Path(_cfg_get(cfg, "io", "epoch_dir"))
-    pattern = str(_cfg_get(cfg, "io", "epoch_pattern"))
-
-    tasks = list(_cfg_get(cfg, "dataset", "tasks"))
-    runs = [str(r) for r in _cfg_get(cfg, "dataset", "runs")]
-
-    subjects_cfg = _cfg_get(cfg, "dataset", "subjects")
-    mode = subjects_cfg.get("mode") if isinstance(subjects_cfg, dict) else getattr(subjects_cfg, "mode")
-    exclude = set(subjects_cfg.get("exclude", [])) if isinstance(subjects_cfg, dict) else set(getattr(subjects_cfg, "exclude", []))
-    include = list(subjects_cfg.get("include", [])) if isinstance(subjects_cfg, dict) else list(getattr(subjects_cfg, "include", []))
-
-    if mode == "from_epochs":
-        subjects = _discover_subjects_from_epochs(epoch_dir)
-    elif mode == "explicit":
-        subjects = include
-    else:
-        raise ValueError(f"Unsupported dataset.subjects.mode: {mode!r}")
-
-    subjects = [s for s in subjects if s not in exclude]
-
-    invalid_pairs = set()
-    for pair in _cfg_get(cfg, "dataset", "invalid_subject_run"):
-        # pair is like ["sub-004", "1"]
-        invalid_pairs.add((str(pair[0]), str(pair[1])))
-
-    paths: list[Path] = []
-    for subject in subjects:
-        for task in tasks:
-            for run in runs:
-                if (subject, run) in invalid_pairs:
-                    continue
-                fname = pattern.format(subject=subject, task=task, run=run)
-                p = epoch_dir / fname
-                if p.is_file():
-                    paths.append(p)
-
-    paths = sorted(paths)
-    if len(paths) == 0:
-        raise RuntimeError(
-            "No epoch files found after config expansion. "
-            f"epoch_dir={epoch_dir}, pattern={pattern}"
-        )
-    return paths
-
-
 def run(args: argparse.Namespace, cfg: Any) -> None:
+    raw_cfg = load_raw_config(Path(args.config))
+    baseline = resolve_epoch_baseline_from_raw_config(raw_cfg, flag_key="baseline_erp")
+
     # 1) Epoch files: CLI override or config expansion
     if args.epochs_glob:
         epoch_paths = [Path(p) for p in sorted(glob.glob(args.epochs_glob)) if Path(p).is_file()]
@@ -185,6 +133,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
             kind="erp",
             contrast=str(contrast),
             selection_params=selection_params,
+            baseline=baseline,
         )
 
         write_erp_outputs(

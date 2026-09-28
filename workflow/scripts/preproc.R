@@ -8,8 +8,7 @@ preprocess_lmm_input <- function(in_path, zscore = TRUE, run_as_factor = FALSE) 
 
   required_cols <- c(
     "subject", "run",
-    "self_duration", "other_duration", "latency", "abs_diff",
-    "baseline_mean_anterior", "baseline_mean_posterior",
+    "self_duration", "other_duration", "latency",
     "tw1_mean_anterior", "tw1_mean_posterior", "tw2_mean_anterior", "tw2_mean_posterior",
     "tw1_alpha_anterior", "tw1_alpha_posterior", "tw2_alpha_anterior", "tw2_alpha_posterior",
     "tw1_beta_anterior", "tw1_beta_posterior", "tw2_beta_anterior", "tw2_beta_posterior"

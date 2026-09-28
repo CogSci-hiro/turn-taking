@@ -4,6 +4,7 @@ from typing import Sequence
 import pandas as pd
 import mne
 
+from turntaking.analysis.io.epochs import load_epochs
 from .constants import (
     DROP_COLUMN_EXACT,
     DROP_COLUMN_PREFIXES,
@@ -21,6 +22,7 @@ def make_mixed_effect_table(
     params: MixedEffectTableParams,
     anterior_picks: Sequence[str],
     posterior_picks: Sequence[str],
+    baseline: tuple[float, float] | None = None,
 ) -> pd.DataFrame:
     """
     Build the trial-level CSV table consumed by R mixed-effects models.
@@ -72,7 +74,7 @@ def make_mixed_effect_table(
         subject_id = f"sub-{match.group(1)}"
         run = int(match.group(2))
 
-        epochs = mne.read_epochs(epoch_file, preload=False)
+        epochs = load_epochs(epoch_file, preload=False, baseline=baseline)
         epochs = select_epochs(epochs, params.selection)
 
         if epochs.metadata is None:
@@ -121,6 +123,7 @@ def write_mixed_effect_table(
     params: MixedEffectTableParams,
     anterior_picks: Sequence[str],
     posterior_picks: Sequence[str],
+    baseline: tuple[float, float] | None = None,
 ) -> None:
     """
     Convenience wrapper that writes the mixed-effect table to CSV.
@@ -141,6 +144,7 @@ def write_mixed_effect_table(
         params=params,
         anterior_picks=anterior_picks,
         posterior_picks=posterior_picks,
+        baseline=baseline,
     )
     df.to_csv(out_csv, index=False)
 

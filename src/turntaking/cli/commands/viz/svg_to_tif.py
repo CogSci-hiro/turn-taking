@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 _DEFAULT_DPI: float = 300.0
 _DEFAULT_COMPRESSION: str = "tiff_lzw"
 _MAX_QUICKLOOK_EDGE_PX: int = 8192
+_DEFAULT_TRIM_THRESHOLD: int = 250
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,9 @@ class SvgToTiffVizConfig:
     dpi: float = _DEFAULT_DPI
     compression: str = _DEFAULT_COMPRESSION
     keep_intermediate_png: bool = False
+    trim_border: bool = False
+    trim_pad_px: int = 0
+    trim_threshold: int = _DEFAULT_TRIM_THRESHOLD
 
 
 def _require_exists(path: Path, context: str) -> None:
@@ -189,6 +193,9 @@ def _write_tiff_from_png_bytes(
     png_bytes: bytes,
     out_tif: Path,
     compression: str,
+    trim_border: bool = False,
+    trim_pad_px: int = 0,
+    trim_threshold: int = _DEFAULT_TRIM_THRESHOLD,
 ) -> None:
     """
     Save PNG bytes to a TIFF file using Pillow.
@@ -219,7 +226,51 @@ def _write_tiff_from_png_bytes(
     with Image.open(BytesIO(png_bytes)) as im:
         # Ensure a consistent mode for saving
         im_converted = im.convert("RGBA") if im.mode not in {"RGB", "RGBA"} else im
+        if trim_border:
+            im_converted = _trim_image_border(
+                im_converted,
+                pad_px=int(trim_pad_px),
+                threshold=int(trim_threshold),
+            )
         im_converted.save(out_tif, format="TIFF", compression=compression)
+
+
+def _trim_image_border(im, *, pad_px: int = 0, threshold: int = _DEFAULT_TRIM_THRESHOLD):
+    """
+    Trim mostly-empty outer borders from an RGBA image.
+
+    Pixels are considered "content" when they are not nearly white or not nearly
+    transparent. This works well for SVG-derived figures that often include a
+    white/transparent margin from the template canvas.
+    """
+    try:
+        import numpy as np
+    except ImportError as e:
+        raise ImportError(
+            "NumPy is required for trim-border image export."
+        ) from e
+
+    rgba = im.convert("RGBA")
+    arr = np.asarray(rgba)
+    if arr.ndim != 3 or arr.shape[2] != 4:
+        return rgba
+
+    rgb = arr[..., :3]
+    alpha = arr[..., 3]
+
+    non_white = np.any(rgb < int(threshold), axis=2)
+    visible = alpha > 0
+    content_mask = non_white & visible
+
+    if not np.any(content_mask):
+        return rgba
+
+    ys, xs = np.where(content_mask)
+    x0 = max(0, int(xs.min()) - int(pad_px))
+    y0 = max(0, int(ys.min()) - int(pad_px))
+    x1 = min(rgba.width, int(xs.max()) + 1 + int(pad_px))
+    y1 = min(rgba.height, int(ys.max()) + 1 + int(pad_px))
+    return rgba.crop((x0, y0, x1, y1))
 
 
 def _run_impl(cfg: SvgToTiffVizConfig) -> None:
@@ -247,6 +298,9 @@ def _run_impl(cfg: SvgToTiffVizConfig) -> None:
         png_bytes=png_bytes,
         out_tif=cfg.out_tif,
         compression=cfg.compression,
+        trim_border=bool(cfg.trim_border),
+        trim_pad_px=int(cfg.trim_pad_px),
+        trim_threshold=int(cfg.trim_threshold),
     )
 
     if cfg.keep_intermediate_png:
@@ -280,6 +334,9 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
         dpi=float(args.dpi),
         compression=str(args.compression),
         keep_intermediate_png=bool(args.keep_png),
+        trim_border=bool(args.trim_border),
+        trim_pad_px=int(args.trim_pad_px),
+        trim_threshold=int(args.trim_threshold),
     )
 
     _run_impl(viz_cfg)
@@ -315,5 +372,22 @@ def add_subparser(subparsers: argparse._SubParsersAction) -> None:
         "--keep-png",
         action="store_true",
         help="Also write an intermediate PNG next to the TIFF (same stem).",
+    )
+    p.add_argument(
+        "--trim-border",
+        action="store_true",
+        help="Trim mostly white/transparent outer margins before saving TIFF.",
+    )
+    p.add_argument(
+        "--trim-pad-px",
+        type=int,
+        default=0,
+        help="Padding in pixels to retain around trimmed content (default: 0).",
+    )
+    p.add_argument(
+        "--trim-threshold",
+        type=int,
+        default=_DEFAULT_TRIM_THRESHOLD,
+        help=f"White-threshold for trim detection, 0-255 (default: {_DEFAULT_TRIM_THRESHOLD}).",
     )
     p.set_defaults(func=run)

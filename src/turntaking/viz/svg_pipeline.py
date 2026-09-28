@@ -3,11 +3,9 @@ from pathlib import Path
 import math
 import re
 from typing import Iterable, Mapping, Sequence
+import xml.etree.ElementTree as ET
 
 import numpy as np
-
-# Optional dependency: only needed for SVG compose.
-from lxml import etree
 
 import matplotlib.pyplot as plt
 import mne
@@ -42,6 +40,18 @@ _SVG_NS: str = "http://www.w3.org/2000/svg"
 _LENGTH_RE = re.compile(r"^\s*([0-9]*\.?[0-9]+)\s*([a-z%]*)\s*$", re.IGNORECASE)
 
 
+SvgElement = ET.Element
+
+
+def _localname(el: SvgElement) -> str:
+    tag = el.tag
+    if not isinstance(tag, str):
+        return ""
+    if "}" in tag:
+        return tag.rsplit("}", 1)[1]
+    return tag
+
+
 def _parse_svg_length(value: str | None) -> float | None:
     if value is None:
         return None
@@ -51,12 +61,12 @@ def _parse_svg_length(value: str | None) -> float | None:
     return float(m.group(1))
 
 
-def _find_first_image_bbox(slot_g: etree._Element) -> tuple[float, float, float, float, str | None] | None:
+def _find_first_image_bbox(slot_g: SvgElement) -> tuple[float, float, float, float, str | None] | None:
     """
     Return (x, y, width, height, transform) from the first <image> inside slot_g.
     """
     for el in slot_g.iter():
-        if etree.QName(el).localname != "image":
+        if _localname(el) != "image":
             continue
 
         x = _parse_svg_length(el.get("x")) or 0.0
@@ -71,7 +81,7 @@ def _find_first_image_bbox(slot_g: etree._Element) -> tuple[float, float, float,
     return None
 
 
-def _ensure_viewbox(snippet_root: etree._Element) -> str | None:
+def _ensure_viewbox(snippet_root: SvgElement) -> str | None:
     vb = snippet_root.get("viewBox")
     if vb:
         return vb
@@ -82,7 +92,7 @@ def _ensure_viewbox(snippet_root: etree._Element) -> str | None:
     return f"0 0 {w} {h}"
 
 
-def _rewrite_ids_inplace(root: etree._Element, *, prefix: str) -> None:
+def _rewrite_ids_inplace(root: SvgElement, *, prefix: str) -> None:
     """
     Prefix all SVG ids in `root` and update url(#...) / href references.
 
@@ -134,7 +144,7 @@ def _rewrite_ids_inplace(root: etree._Element, *, prefix: str) -> None:
             el.set(xhref_key, _rewrite_value(el.attrib[xhref_key]))
 
 
-def _snippet_children_with_defs(snippet_root: etree._Element, *, slot_id: str) -> list[etree._Element]:
+def _snippet_children_with_defs(snippet_root: SvgElement, *, slot_id: str) -> list[SvgElement]:
     """
     Return snippet children INCLUDING <defs>, after rewriting ids uniquely.
 
@@ -143,9 +153,9 @@ def _snippet_children_with_defs(snippet_root: etree._Element, *, slot_id: str) -
     """
     _rewrite_ids_inplace(snippet_root, prefix=slot_id)
 
-    children: list[etree._Element] = []
+    children: list[SvgElement] = []
     for child in snippet_root:
-        tag = etree.QName(child).localname
+        tag = _localname(child)
         if tag in {"metadata", "title", "desc"}:
             continue
         children.append(child)
@@ -468,16 +478,15 @@ def export_text_svg(
 _SVG_NS: str = "http://www.w3.org/2000/svg"
 
 
-def _load_svg_root(svg_path: Path) -> etree._Element:
-    parser = etree.XMLParser(remove_comments=False, recover=True)
-    return etree.parse(str(svg_path), parser=parser).getroot()
+def _load_svg_root(svg_path: Path) -> SvgElement:
+    return ET.parse(svg_path).getroot()
 
 
-def _find_by_id(root: etree._Element, element_id: str) -> etree._Element:
-    el = root.xpath(f'//*[@id="{element_id}"]')
-    if not el:
-        raise KeyError(f"Could not find element with id={element_id!r} in template SVG.")
-    return el[0]
+def _find_by_id(root: SvgElement, element_id: str) -> SvgElement:
+    for el in root.iter():
+        if el.get("id") == element_id:
+            return el
+    raise KeyError(f"Could not find element with id={element_id!r} in template SVG.")
 
 # =============================================================================
 #                     ########################################
@@ -613,11 +622,11 @@ def read_template_slot_bboxes(template_svg: Path) -> dict[str, tuple[float, floa
     slot_bboxes: dict[str, tuple[float, float, float, float]] = {}
 
     # Find all <g id="slot_*">
-    for el in root.xpath('//*[@id]'):
+    for el in root.iter():
         el_id = el.get("id")
         if not el_id or not el_id.startswith("slot_"):
             continue
-        if etree.QName(el).localname != "g":
+        if _localname(el) != "g":
             continue
 
         bbox = _find_slot_anchor_bbox(el)
@@ -656,11 +665,11 @@ def read_template_slot_scales(template_svg: Path) -> dict[str, float]:
     root = _load_svg_root(template_svg)
     slot_scales: dict[str, float] = {}
 
-    for el in root.xpath('//*[@id]'):
+    for el in root.iter():
         el_id = el.get("id")
         if not el_id or not el_id.startswith("slot_"):
             continue
-        if etree.QName(el).localname != "g":
+        if _localname(el) != "g":
             continue
         slot_scales[el_id] = _parse_svg_matrix_scale(el.get("transform"))
 
@@ -668,10 +677,10 @@ def read_template_slot_scales(template_svg: Path) -> dict[str, float]:
 
 
 
-def _strip_outer_svg(snippet_root: etree._Element) -> list[etree._Element]:
-    children: list[etree._Element] = []
+def _strip_outer_svg(snippet_root: SvgElement) -> list[SvgElement]:
+    children: list[SvgElement] = []
     for child in snippet_root:
-        tag = etree.QName(child).localname
+        tag = _localname(child)
         if tag in {"metadata", "title", "desc"}:
             continue
         children.append(child)
@@ -731,7 +740,7 @@ def compose_svg_from_template(
         snippet_root = _load_svg_root(snippet_path)
         snippet_children = _snippet_children_with_defs(snippet_root, slot_id=slot_id)
 
-        embedded_svg = etree.Element(f"{{{_SVG_NS}}}svg")
+        embedded_svg = ET.Element(f"{{{_SVG_NS}}}svg")
 
         view_box = _ensure_viewbox(snippet_root)
         if view_box is not None:
@@ -750,23 +759,22 @@ def compose_svg_from_template(
         slot_g.append(embedded_svg)
 
     out_svg.write_text(
-        etree.tostring(
+        ET.tostring(
             template_root,
-            pretty_print=True,
-            xml_declaration=True,
             encoding="UTF-8",
+            xml_declaration=True,
         ).decode("utf-8"),
         encoding="utf-8",
     )
 
 
-def _find_slot_rect(slot_g: etree._Element) -> tuple[float, float, float, float, str | None] | None:
+def _find_slot_rect(slot_g: SvgElement) -> tuple[float, float, float, float, str | None] | None:
     """
     Return (x, y, width, height, transform) from the first <rect> inside slot_g.
     Handles 'px' etc. Also returns the rect's own transform (if any).
     """
     for el in slot_g.iter():
-        if etree.QName(el).localname != "rect":
+        if _localname(el) != "rect":
             continue
 
         x = _parse_svg_length(el.get("x")) or 0.0
@@ -780,7 +788,7 @@ def _find_slot_rect(slot_g: etree._Element) -> tuple[float, float, float, float,
 
     return None
 
-def _get_svg_size(snippet_root: etree._Element) -> tuple[float, float] | None:
+def _get_svg_size(snippet_root: SvgElement) -> tuple[float, float] | None:
     """
     Return (width, height) from snippet <svg> width/height, in numeric units.
     """
@@ -835,17 +843,16 @@ def _crop_svg_viewbox_inplace(svg_path: Path, *, scale: float) -> None:
     root.set("viewBox", f"{new_x0} {new_y0} {new_w} {new_h}")
 
     svg_path.write_text(
-        etree.tostring(
+        ET.tostring(
             root,
-            pretty_print=True,
-            xml_declaration=True,
             encoding="UTF-8",
+            xml_declaration=True,
         ).decode("utf-8"),
         encoding="utf-8",
     )
 
 
-def _find_slot_circle_bbox(slot_g: etree._Element) -> tuple[float, float, float, float] | None:
+def _find_slot_circle_bbox(slot_g: SvgElement) -> tuple[float, float, float, float] | None:
     """
     Use the first <circle> in the slot group as an anchor.
 
@@ -858,7 +865,7 @@ def _find_slot_circle_bbox(slot_g: etree._Element) -> tuple[float, float, float,
         height = 2r
     """
     for el in slot_g.iter():
-        if etree.QName(el).localname != "circle":
+        if _localname(el) != "circle":
             continue
 
         cx = _parse_svg_length(el.get("cx")) or 0.0
@@ -871,7 +878,7 @@ def _find_slot_circle_bbox(slot_g: etree._Element) -> tuple[float, float, float,
 
 
 def _find_slot_anchor_bbox(
-    slot_g: etree._Element,
+    slot_g: SvgElement,
 ) -> tuple[float, float, float, float] | None:
     """
     Find a slot anchor in a template <g> element.

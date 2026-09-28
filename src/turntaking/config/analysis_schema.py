@@ -244,6 +244,8 @@ class AnalysisDecodingSection:
     tfce: TfceThresholdParams = TfceThresholdParams()
     left_margin: float = 0.0
     right_margin: float = 0.0
+    cluster_tmin_s: float = -2.0
+    cluster_tmax_s: float = 0.0
 
 
 def _parse_tfce_params(d: dict[str, Any], where: str) -> TfceThresholdParams:
@@ -409,6 +411,8 @@ class TurntakingConfig:
             tfce=_parse_tfce_params(decoding_d, "analysis.decoding"),
             left_margin=float(decoding_d.get("left_margin", 0.0)),
             right_margin=float(decoding_d.get("right_margin", 0.0)),
+            cluster_tmin_s=float(decoding_d.get("cluster_tmin_s", -2.0)),
+            cluster_tmax_s=float(decoding_d.get("cluster_tmax_s", 0.0)),
         )
 
         analysis = AnalysisSection(

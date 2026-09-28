@@ -24,7 +24,8 @@ rule beh_turn_table:
     output:
         csv=TURN_TABLE_OUT
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         light_threads()
     resources:
@@ -32,6 +33,7 @@ rule beh_turn_table:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main beh-turn-table \
           --config "{params.config_path}" \
           --glob-pattern "{BEHAVIOR_METADATA_GLOB}"

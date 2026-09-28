@@ -51,6 +51,29 @@ get_cmp_value <- function(cmp_row, candidates, row_index = 2L, required = TRUE) 
   )
 }
 
+add_fdr_columns <- function(lrt_df) {
+  lrt_df %>%
+    group_by(outcome) %>%
+    mutate(
+      fdr_method = "BH",
+      fdr_family = paste0("outcome:", outcome),
+      fdr_n_tests = sum(is.finite(lrt_p)),
+      fdr_p = if_else(
+        fdr_n_tests > 0L,
+        stats::p.adjust(lrt_p, method = "BH"),
+        as.numeric(NA)
+      ),
+      fdr_sig = case_when(
+        !is.finite(fdr_p) ~ "",
+        fdr_p <= 0.001 ~ "***",
+        fdr_p <= 0.01 ~ "**",
+        fdr_p <= 0.05 ~ "*",
+        TRUE ~ ""
+      )
+    ) %>%
+    ungroup()
+}
+
 model_overview_row <- function(model_id, outcome, predictor, roi, window, family, kind, mod) {
   tibble(
     model_id = model_id,
@@ -201,11 +224,6 @@ predictors <- tibble(
       str_detect(predictor, "_anterior$") ~ "anterior",
       str_detect(predictor, "_posterior$") ~ "posterior",
       TRUE ~ "unknown"
-    ),
-    baseline_roi = case_when(
-      roi == "anterior" ~ "baseline_mean_anterior",
-      roi == "posterior" ~ "baseline_mean_posterior",
-      TRUE ~ NA_character_
     )
   )
 
@@ -215,17 +233,13 @@ outcomes <- tibble(
   outcome = c("self_duration", "latency"),
   base_covariates = c(
     # Predict self_duration from interaction-relevant nuisances
-    "latency + other_duration + abs_diff + run",
+    "latency + other_duration",
     # Predict latency similarly, plus self_duration
-    "self_duration + other_duration + abs_diff + run"
+    "self_duration + other_duration"
   )
 )
 
-grid <- tidyr::crossing(outcomes, predictors) %>%
-  mutate(
-    # Include baseline_mean_* only for mean-family predictors (since only mean baseline exists in the table)
-    include_neural_baseline = (family == "mean")
-  )
+grid <- tidyr::crossing(outcomes, predictors)
 
 # ================================================================================================
 # Output structure
@@ -267,19 +281,12 @@ for (i in seq_len(nrow(grid))) {
   roi <- row$roi[[1]]
   window <- row$window[[1]]
   family <- row$family[[1]]
-  baseline_roi <- row$baseline_roi[[1]]
 
   # Deterministic model_id
   model_id <- paste(outcome, predictor, sep = "__")
 
-  # Baseline neural covariate only when available/appropriate
-  neural_baseline_term <- ""
-  if (isTRUE(row$include_neural_baseline[[1]])) {
-    neural_baseline_term <- paste0(" + ", baseline_roi)
-  }
-
-  formula_base_str <- paste0(outcome, " ~ ", base_covs, neural_baseline_term, " + (1|subject)")
-  formula_full_str <- paste0(outcome, " ~ ", base_covs, neural_baseline_term, " + ", predictor, " + (1|subject)")
+  formula_base_str <- paste0(outcome, " ~ ", base_covs, " + (1|subject)")
+  formula_full_str <- paste0(outcome, " ~ ", base_covs, " + ", predictor, " + (1|subject)")
 
   formula_base <- as.formula(formula_base_str)
   formula_full <- as.formula(formula_full_str)
@@ -346,6 +353,9 @@ fixed_df <- bind_rows(all_fixed_effects) %>%
 lrt_df <- bind_rows(all_lrt) %>%
   arrange(outcome, family, window, roi, model_id)
 
+lrt_fdr_df <- add_fdr_columns(lrt_df)
+
 readr::write_csv(models_df, file.path(out_tables, "models.csv"))
 readr::write_csv(fixed_df, file.path(out_tables, "fixed_effects.csv"))
 readr::write_csv(lrt_df, file.path(out_tables, "lrt_comparisons.csv"))
+readr::write_csv(lrt_fdr_df, file.path(out_tables, "lrt_comparisons_fdr.csv"))

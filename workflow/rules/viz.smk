@@ -45,9 +45,12 @@ rule fig_erp_timecourse:
         main=FIG_MAIN[1]
     params:
         config_path=str(CONFIG_FILE),
-        build_tif=FIG_BUILD_ROOT + "/F_erp_timecourse.tif"
+        build_tif=FIG_BUILD_ROOT + "/F_erp_timecourse.tif",
+        pythonpath_env=pythonpath_shell_env()
     shell:
         r"""
+        set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-erp-timecourse --config "{params.config_path}"
         python -c 'from pathlib import Path; from PIL import Image; main=Path(r"{output.main}"); tif=Path(r"{params.build_tif}"); main.parent.mkdir(parents=True, exist_ok=True); Image.open(tif).save(main); tif.unlink(missing_ok=True); tif.with_suffix(".eps").unlink(missing_ok=True)'
         """
@@ -62,9 +65,12 @@ rule fig_behavior:
         main=FIG_MAIN[0]
     params:
         config_path=str(CONFIG_FILE),
-        build_tif=FIG_BUILD_ROOT + "/F_behavior_histogram.tif"
+        build_tif=FIG_BUILD_ROOT + "/F_behavior_histogram.tif",
+        pythonpath_env=pythonpath_shell_env()
     shell:
         r"""
+        set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-behavior --config "{params.config_path}"
         python -c 'from pathlib import Path; from PIL import Image; png=Path(r"{output.main}"); tif=Path(r"{params.build_tif}"); png.parent.mkdir(parents=True, exist_ok=True); Image.open(tif).save(png); tif.unlink(missing_ok=True); tif.with_suffix(".eps").unlink(missing_ok=True)'
         """
@@ -78,7 +84,8 @@ rule supp_s1_erp_topomaps:
     output:
         png=FIG_SUPP[0]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -86,6 +93,7 @@ rule supp_s1_erp_topomaps:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-erp-topos \
           --config "{params.config_path}" \
           --out "{output.png}"
@@ -101,7 +109,8 @@ rule supp_s2_s3_tfr_topomaps:
         alpha=FIG_SUPP[1],
         beta=FIG_SUPP[2]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -109,6 +118,7 @@ rule supp_s2_s3_tfr_topomaps:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-tfr-topos \
           --config "{params.config_path}" \
           --out-alpha "{output.alpha}" \
@@ -124,7 +134,8 @@ rule supp_s4_s5_erp_joint:
         duration=FIG_SUPP[3],
         latency=FIG_SUPP[4]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -132,6 +143,7 @@ rule supp_s4_s5_erp_joint:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-erp-joint \
           --config "{params.config_path}" \
           --out-duration "{output.duration}" \
@@ -147,7 +159,8 @@ rule supp_s6_latency_timecourse_histogram:
     output:
         png=FIG_SUPP[5]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -155,6 +168,7 @@ rule supp_s6_latency_timecourse_histogram:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-erp-latency-hist \
           --config "{params.config_path}" \
           --out "{output.png}"
@@ -169,7 +183,8 @@ rule fig_decoding:
     output:
         fig=FIG_MAIN[4]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -177,6 +192,7 @@ rule fig_decoding:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-decoding \
           --config "{params.config_path}" \
           --out "{output.fig}"
@@ -192,7 +208,8 @@ rule fig_erp_topomap:
     output:
         png=FIG_MAIN[2]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -200,6 +217,7 @@ rule fig_erp_topomap:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         tmp_dir="$(mktemp -d /tmp/erp_topomap.XXXXXX)"
         tmp_svg="$tmp_dir/erp_topomap.svg"
         tmp_tif="$tmp_dir/erp_topomap.tif"
@@ -213,7 +231,9 @@ rule fig_erp_topomap:
           --config "{params.config_path}" \
           --in-svg "$tmp_svg" \
           --out-tif "$tmp_tif" \
-          --dpi 300
+          --dpi 300 \
+          --trim-border \
+          --trim-pad-px 12
         python -c 'from pathlib import Path; from PIL import Image; out=Path(r"{output.png}"); out.parent.mkdir(parents=True, exist_ok=True); Image.open("'"$tmp_tif"'").save(out)'
         rm -rf "$tmp_dir"
         """
@@ -228,7 +248,8 @@ rule fig_tfr_topomap:
     output:
         png=FIG_MAIN[3]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         heavy_threads()
     resources:
@@ -236,6 +257,7 @@ rule fig_tfr_topomap:
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         tmp_dir="$(mktemp -d /tmp/tfr_topomap.XXXXXX)"
         tmp_svg="$tmp_dir/tfr_topomap.svg"
         tmp_tif="$tmp_dir/tfr_topomap.tif"
@@ -249,7 +271,9 @@ rule fig_tfr_topomap:
           --config "{params.config_path}" \
           --in-svg "$tmp_svg" \
           --out-tif "$tmp_tif" \
-          --dpi 300
+          --dpi 300 \
+          --trim-border \
+          --trim-pad-px 12
         python -c 'from pathlib import Path; from PIL import Image; out=Path(r"{output.png}"); out.parent.mkdir(parents=True, exist_ok=True); Image.open("'"$tmp_tif"'").save(out)'
         rm -rf "$tmp_dir"
         """
@@ -257,14 +281,16 @@ rule fig_tfr_topomap:
 
 rule final_table1_lmm_results:
     input:
-        csv=LMM_LRT_OUT
+        csv=LMM_LRT_FDR_OUT
     output:
         png=TABLE_MAIN[0]
     params:
-        config_path=str(CONFIG_FILE)
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     shell:
         r"""
         set -euo pipefail
+        {params.pythonpath_env}
         python -m turntaking.cli.main viz-lmm-table \
           --config "{params.config_path}" \
           --summary-csv "{input.csv}" \

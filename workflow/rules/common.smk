@@ -93,6 +93,14 @@ def shell_runtime_env() -> str:
     )
 
 
+def pythonpath_shell_env() -> str:
+    return f'export PYTHONPATH="{SRC_DIR}${{PYTHONPATH:+:$PYTHONPATH}}"'
+
+
+def cli_entrypoint() -> str:
+    return "python -m turntaking.cli.main"
+
+
 # =============================================================================
 # Epoch discovery (filesystem only; no BIDS root)
 # =============================================================================
