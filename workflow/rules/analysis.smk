@@ -1,28 +1,5 @@
 # rules/analysis.smk
 
-conda:
-    CONDA_PY_ENV
-
-OUT = out_dir()
-
-TFR_OUT = [
-    str(OUT / "tfr" / "manifest.json"),
-    str(OUT / "tfr" / "grand_average-tfr.h5"),
-    str(OUT / "tfr" / "stats.csv"),
-]
-
-MIXED_OUT = [
-    str(OUT / "mixed" / "manifest.json"),
-    str(OUT / "mixed" / "lmm_table.csv"),
-]
-
-DECODING_OUT = [
-    str(OUT / "decoding" / "manifest.json"),
-    str(OUT / "decoding" / "scores.csv"),
-    str(OUT / "decoding" / "confusion_matrix.csv"),
-]
-
-
 def heavy_threads() -> int:
     return int(config.get("execution", {}).get("threads_heavy", 10))
 
@@ -43,86 +20,178 @@ ERP_ROOT = config["io"]["out_dir"] + "/erp"
 TFR_ROOT = config["io"]["out_dir"] + "/tfr"
 DECODING_ROOT = config["io"]["out_dir"] + "/decoding/erp"
 MIXED_ROOT = config["io"]["out_dir"] + "/mixed_effect"
+MIXED_TABLE_OUT = MIXED_ROOT + "/table.csv"
+
+ERP_ANALYSIS_OUT = [
+    *expand(ERP_ROOT + "/{contrast}/difference_ave.fif", contrast=CONTRASTS),
+    *expand(ERP_ROOT + "/{contrast}/evoked-data.npy", contrast=CONTRASTS),
+    *expand(ERP_ROOT + "/{contrast}/n_trials.csv", contrast=CONTRASTS),
+    *expand(ERP_ROOT + "/{contrast}/metadata.hdf5", contrast=CONTRASTS),
+    *expand(ERP_ROOT + "/{contrast}/offsets.csv", contrast=CONTRASTS),
+    ERP_ROOT + "/duration/long_ave.fif",
+    ERP_ROOT + "/duration/short_ave.fif",
+    ERP_ROOT + "/latency/fast_ave.fif",
+    ERP_ROOT + "/latency/slow_ave.fif",
+]
+
+TFR_ANALYSIS_OUT = [
+    *expand(TFR_ROOT + "/{contrast}/{band}/difference_ave.fif", contrast=CONTRASTS, band=BANDS),
+    *expand(TFR_ROOT + "/{contrast}/{band}/induced-data.npy", contrast=CONTRASTS, band=BANDS),
+    *expand(TFR_ROOT + "/{contrast}/{band}/n_trials.csv", contrast=CONTRASTS, band=BANDS),
+    *expand(TFR_ROOT + "/{contrast}/{band}/metadata.hdf5", contrast=CONTRASTS, band=BANDS),
+    *expand(TFR_ROOT + "/duration/{band}/long_ave.fif", band=BANDS),
+    *expand(TFR_ROOT + "/duration/{band}/short_ave.fif", band=BANDS),
+    *expand(TFR_ROOT + "/latency/{band}/fast_ave.fif", band=BANDS),
+    *expand(TFR_ROOT + "/latency/{band}/slow_ave.fif", band=BANDS),
+]
+
+DECODING_ANALYSIS_OUT = [
+    *expand(DECODING_ROOT + "/{contrast}/scores.npy", contrast=CONTRASTS),
+    *expand(DECODING_ROOT + "/{contrast}/times.npy", contrast=CONTRASTS),
+]
 
 
-rule erp:
-    input:
-        config="workflow/config.yaml"   # or your actual config input
-    output:
-        expand(ERP_ROOT + "/{contrast}/difference_ave.fif",contrast=CONTRASTS),
-        expand(ERP_ROOT + "/{contrast}/evoked-data.npy",contrast=CONTRASTS),
-        expand(ERP_ROOT + "/{contrast}/n_trials.csv",contrast=CONTRASTS),
-        expand(ERP_ROOT + "/{contrast}/metadata.hdf5",contrast=CONTRASTS),
-        expand(ERP_ROOT + "/{contrast}/offsets.csv",contrast=CONTRASTS),
-
-        # Condition-specific filenames (2 per contrast)
-        ERP_ROOT + "/duration/long_ave.fif",
-        ERP_ROOT + "/duration/short_ave.fif",
-        ERP_ROOT + "/latency/fast_ave.fif",
-        ERP_ROOT + "/latency/slow_ave.fif"
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main erp --config "{input.config}"
-        """
+if USE_PY_CONDA_ENV:
+    rule erp:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "erp")
+        output:
+            ERP_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main erp --config "{params.config_path}"
+            """
 
 
-rule tfr:
-    input:
-        config="workflow/config.yaml"
-    output:
-        # Per contrast × band core files
-        expand(TFR_ROOT + "/{contrast}/{band}/difference_ave.fif", contrast=CONTRASTS, band=BANDS),
-        expand(TFR_ROOT + "/{contrast}/{band}/induced-data.npy", contrast=CONTRASTS, band=BANDS),
-        expand(TFR_ROOT + "/{contrast}/{band}/n_trials.csv", contrast=CONTRASTS, band=BANDS),
-        expand(TFR_ROOT + "/{contrast}/{band}/metadata.hdf5", contrast=CONTRASTS, band=BANDS),
-
-        # Condition-specific averages (2 per contrast × band)
-        expand(TFR_ROOT + "/duration/{band}/long_ave.fif", band=BANDS),
-        expand(TFR_ROOT + "/duration/{band}/short_ave.fif", band=BANDS),
-        expand(TFR_ROOT + "/latency/{band}/fast_ave.fif", band=BANDS),
-        expand(TFR_ROOT + "/latency/{band}/slow_ave.fif", band=BANDS),
-    threads:
-        heavy_threads()
-    resources:
-        mem_mb=heavy_mem_mb()
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main tfr --config "{input.config}"
-        """
+    rule tfr:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "tfr")
+        output:
+            TFR_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main tfr --config "{params.config_path}"
+            """
 
 
-rule decoding:
-    input:
-        config="workflow/config.yaml"
-    output:
-        scores=DECODING_ROOT + "/{contrast}/scores.npy",
-        times=DECODING_ROOT + "/{contrast}/times.npy",
-    threads:
-        heavy_threads()
-    resources:
-        mem_mb=heavy_mem_mb()
-    shell:
-        r"""
-        set -euo pipefail
-        python -m turntaking.cli.main decoding \
-          --config "{input.config}" \
-          --contrast "{wildcards.contrast}"
-        """
+    rule decoding:
+        conda: CONDA_PY_ENV
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "decoding")
+        output:
+            scores=DECODING_ROOT + "/{contrast}/scores.npy",
+            times=DECODING_ROOT + "/{contrast}/times.npy",
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main decoding \
+              --config "{params.config_path}" \
+              --contrast "{wildcards.contrast}"
+            """
+else:
+    rule erp:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "erp")
+        output:
+            ERP_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main erp --config "{params.config_path}"
+            """
+
+
+    rule tfr:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "tfr")
+        output:
+            TFR_ANALYSIS_OUT
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main tfr --config "{params.config_path}"
+            """
+
+
+    rule decoding:
+        input:
+            epochs=lambda wildcards: preprocessed_epoch_targets(),
+            cfg=lambda wildcards: config_inputs("dataset", "decoding")
+        output:
+            scores=DECODING_ROOT + "/{contrast}/scores.npy",
+            times=DECODING_ROOT + "/{contrast}/times.npy",
+        params:
+            config_path=str(CONFIG_FILE),
+            pythonpath_env=pythonpath_shell_env()
+        threads:
+            heavy_threads()
+        resources:
+            mem_mb=heavy_mem_mb()
+        shell:
+            r"""
+            set -euo pipefail
+            {params.pythonpath_env}
+            python -m turntaking.cli.main decoding \
+              --config "{params.config_path}" \
+              --contrast "{wildcards.contrast}"
+            """
 
 
 rule decoding_all:
     input:
-        expand(DECODING_ROOT + "/{contrast}/scores.npy", contrast=CONTRASTS),
-        expand(DECODING_ROOT + "/{contrast}/times.npy", contrast=CONTRASTS),
+        DECODING_ANALYSIS_OUT
 
 
 rule mixed_effect:
     input:
-        config="workflow/config.yaml"
+        epochs=lambda wildcards: preprocessed_epoch_targets(),
+        cfg=lambda wildcards: config_inputs("mixed")
     output:
-        table=MIXED_ROOT + "/table.csv"
+        table=MIXED_TABLE_OUT
+    params:
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         light_threads()
     resources:
@@ -130,11 +199,12 @@ rule mixed_effect:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main mixed-effect --config "{input.config}" 
+        {params.pythonpath_env}
+        python -m turntaking.cli.main mixed-effect --config "{params.config_path}"
 
         """
 
 
 rule mixed_effect_all:
     input:
-        MIXED_ROOT + "/table.csv"
+        MIXED_TABLE_OUT

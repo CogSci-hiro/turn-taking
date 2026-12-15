@@ -1,0 +1,101 @@
+role: binary_partner_adjusted_decoding
+version: binary_partner_adjusted_decoding_v1
+paths:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  pilot_config: configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+  partner_handoff: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json
+  self_speech_act_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  full_trf_cache_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_full_cohort/v2/checkpoints/trf
+  pilot_trf_cache_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_pilot/v1/checkpoints/trf
+  full_observed_protocol: ${REPO_ROOT}/outputs/revision/temporal_generalisation_full_cohort/v2/frozen/observed_protocol.json
+  pilot_protocol: ${REPO_ROOT}/outputs/revision/temporal_generalisation_pilot/v1/frozen/protocol_freeze.json
+  output_root: outputs/revision/binary_partner_adjusted_decoding/v1
+  expected_sha256:
+    step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+    cohort_manifest: 283de191cb78260249d5d68e2f3fee6df568499c3903d6e752da0e6105aadd34
+    partner_handoff: 8829861f6c359b3e10330ed8c473ddc66a898dfb86424938961c5b17a1f7943a
+    self_speech_act_mapping: 057cf6e9fe579213786a0d4dce6c8b10995d9d569c20b10b58cb1fffa2b66159
+    full_observed_protocol: f701009b315933bf61eb4091c67004b30c5b9244568fd7fe8b04e9455a575e1e
+    pilot_protocol: b2f4f3df03e90921bdfe9d481d10167e022073fb553c34c87ab121afe687b582
+cohort:
+  canonical_labels:
+  - FPP
+  - SPP
+  exclusion_reason: partner_Mixed_present_in_evaluation_but_absent_from_eligible_training_events
+  expected_pre_disposition_counts:
+    FPP: 3037
+    SPP: 5047
+    total: 8084
+  expected_post_disposition_counts:
+    FPP: 2966
+    SPP: 4874
+    total: 7840
+    participants: 27
+    dyads: 14
+    participant_runs: 213
+signal:
+  name: erp_voltage
+  channels: 64
+  samples: 128
+  sfreq_hz: 64.0
+  start_s: -2.0
+  stop_s: 0.0
+  baseline_correction: false
+  detrending: false
+nuisance:
+  formula: voltage ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run
+  continuous:
+  - log_other_duration
+  - partner_speech_fraction
+  - run
+  - time_within_run
+  categorical: partner_speech_act
+  category_levels:
+  - FPP
+  - SPP
+  - MISC/other
+  - Mixed
+  - Unknown/unresolved
+  preferred_reference: FPP
+  continuous_scaling: training_partition_mean_and_population_sd
+  estimator: ordinary_least_squares
+  fit_partition: eligible_training_runs_only
+  intercept: true
+classifier:
+  estimator: sklearn.svm.LinearSVC
+  C: 1.0
+  penalty: l2
+  loss: squared_hinge
+  dual: false
+  fit_intercept: true
+  class_weight: explicit_training_balanced
+  tolerance: 0.0001
+  max_iter: 20000
+  random_state: 20261006
+  channel_scaling: training_time_mean_and_population_sd
+cross_validation:
+  outer: leave_one_complete_run_out_within_participant
+  scoring: pool_all_heldout_predictions_within_participant
+  participant_metric: balanced_accuracy
+  group_aggregation: participant_mean_within_dyad_then_equal_dyads
+'null':
+  method: within_run_circular_shift_of_ordered_binary_labels
+  irregular_spacing_note: shifts operate on eligible event order, not equal-duration clock intervals
+  dyad_synchronization: shared_uniform_fraction_per_dyad_run_mapped_by_floor_to_each_participant_event_count
+  seed: 202610061
+  maximum_resamples: 500
+  batch_size: 50
+  futility_exceedances: 25
+  fixed_horizon_denominator: 501
+  correction: one_sided_maximum_above_chance_over_full_128_by_128_matrix
+  ties_count_as_exceedances: true
+benchmark:
+  null_resamples: 2
+  maximum_projected_hours: 30.0
+resources:
+  workers: 1
+  blas_threads: 1
+  minimum_free_disk_gib: 2.0
+  minimum_available_memory_gib: 4.0
+  maximum_output_gib: 3.2

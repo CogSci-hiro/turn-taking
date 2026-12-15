@@ -1,0 +1,113 @@
+role: revised_supplementary_figure_s3_pre_review_erp_joint
+version: supplementary_figure_s3_pre_review_erp_joint_v5_vertical_exact_legacy
+status: official_latest
+
+paths:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  frozen_assignments_root: outputs/revision/step2_figure4_descriptive_erp/v1
+  output_root: outputs/revision/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy
+  preserved_repository: .
+
+authoritative_step1:
+  commit: 08868111
+  manifest_repository_path: outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+
+frozen_assignments:
+  assignment_file: event_assignments.csv
+  provenance_file: provenance.json
+
+pre_review_plotter:
+  repository_commit: 374e2aa93e49815e7b12ac5fb1684966038f99e1
+  entrypoint: turntaking.cli.commands.viz.erp_joint
+  renderer: turntaking.viz.figures.erp.plot_joint_condition_evokeds
+  entrypoint_sha256: dca9d4e465f6b9d0e24f255beffc151f34bdea852debf915e2e76ac94e3e5c21
+  renderer_source_sha256: 2fbd8e29fbe3c8659a446b5b149c188d58268858b45315ff61d9d57f7bc5222c
+  style_source_sha256: 0d162a0b3517b5fe72d3323f69f4862ac08a317641926baeba6c57669c6a859a
+  historical_outputs:
+    duration: figures/supp/S4_duration_joint.png
+    latency: figures/supp/S5_latency_joint.png
+  condition_order: [long, short, fast, slow]
+  reference_image_status: no tracked pre-review raster or vector figure at the preserved commit
+
+expected:
+  participants: 31
+  participant_runs: 243
+  dyads: 17
+  events: 12017
+  channels: 64
+  samples: 174
+  sfreq_hz: 64.0
+  outcome: erp_voltage
+  outcome_index: 0
+  stored_time_seconds: [-2.203125, 0.5]
+  statistical_time_seconds: [-2.0, -0.015625]
+
+source:
+  dataset: adjusted
+  validity_mask: valid_lag_mask
+  units: volts
+  description: saved cleaned broadband voltage after TRF nuisance subtraction
+
+upstream_preprocessing:
+  trf_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/frozen_inputs/stream_a_ready_trf_manifest_31p.csv
+  trf_manifest_sha256: 35447c4f538dd81dca161b9d2dd0cb43bf8ca563f2223d54191bfe266366d938
+  signal: erp_voltage
+  expected_participant_runs: 243
+  source_bandpass_hz: [0.1, 30.0]
+  source_sfreq_hz: 512.0
+  resample_description: scipy.signal.resample_poly 512 Hz -> 64 Hz (anti-alias)
+  stage: continuous source filtering before resampling and epoch extraction
+
+diagnostic_preprocessing:
+  enabled: true
+  purpose: reproduce the approved historical detrending and whole-epoch baseline operations
+  linear_detrend_order: 1
+  baseline_interval_seconds: [-2.203125, 0.5]
+  operation_order: [linear_detrend, baseline_mean_subtraction]
+  invalid_sample_policy: preserve_nan_without_interpolation_or_substitution
+
+splits:
+  duration:
+    source_field: self_duration
+    lower_label: short
+    upper_label: long
+  latency:
+    source_field: latency
+    lower_label: fast
+    upper_label: slow
+  lower_rule: value <= participant median
+  upper_rule: value > participant median
+  tie_policy: retain median ties in lower group
+  minimum_self_duration_seconds: 0.01
+  proposed_100ms_threshold_applied: false
+
+aggregation:
+  trial_level: arithmetic mean within participant and condition at each valid sample
+  group_level: MNE combine_evoked with equal participant weights
+  uncertainty: none in the original joint renderer
+  missing_policy: respect valid_lag_mask and finite adjusted values; never interpolate, zero-fill, or substitute original voltage
+
+plot:
+  renderer_mode: exact_legacy_function
+  composition_layout: vertical_stack
+  topomap_requested_times_seconds: [-2.0, -1.5, -1.0, -0.5, 0.0]
+  topomap_step_milliseconds: 500.0
+  panel_labels: [A, B, C, D]
+  condition_labels: [long, short, fast, slow]
+  figure_width_inches: 12.0
+  figure_height_inches: 17.2
+  composition_hspace: 0.10
+  composition_wspace: 0.18
+  panel_label_x: -0.10
+  export_dpi: 300
+  output_basename: Supplementary_Figure_S3_TRF_adjusted_detrend_baseline_vertical_exact_legacy_v5
+  formats: [svg, pdf, png]
+
+prohibitions:
+  additional_filtering: false
+  smoothing: false
+  resampling: false
+  invalid_sample_substitution: false
+  trf_regeneration: false
+  epoch_regeneration: false
+  inference: false

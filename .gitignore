@@ -1,3 +1,152 @@
-.idea
-.snakemake
-dev/temp
+############################
+# Python
+############################
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+############################
+# Virtual environments
+############################
+
+.venv/
+venv/
+env/
+ENV/
+
+############################
+# Jupyter
+############################
+
+.ipynb_checkpoints/
+
+############################
+# IDEs
+############################
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+############################
+# OS
+############################
+
+.DS_Store
+Thumbs.db
+/Library/
+
+############################
+# Root-level local hidden files
+############################
+
+/.*
+!/.gitignore
+
+############################
+# Logs
+############################
+
+*.log
+logs/
+
+############################
+# Snakemake
+############################
+
+.snakemake/
+snakemake-lock/
+
+############################
+# Workflow outputs (customize!)
+############################
+
+results/
+
+# Large resumable checkpoints for the matched voltage association analysis.
+# Compact frozen manifests, maps, reports, and figures remain versioned.
+outputs/revision/matched_voltage_associations/v1/checkpoints/
+outputs/revision/matched_voltage_associations/v1/runtime/
+outputs/revision/matched_voltage_associations/v1_failed_freeze_serialization/
+derivatives/
+intermediate/
+tmp/
+cache/
+
+############################
+# EEG / MNE typical outputs
+############################
+
+*.fif
+*.h5
+*.hdf5
+*.xdf
+*.edf
+*.bdf
+*.set
+*.vhdr
+*.vmrk
+*.eeg
+
+############################
+# Feature matrices / models
+############################
+
+*.npy
+*.npz
+*.pkl
+*.joblib
+
+############################
+# Figures
+############################
+
+figures/
+*.png
+*.pdf
+*.svg
+
+############################
+# Audio
+############################
+
+*.wav
+*.flac
+*.mp3
+
+############################
+# Large tabular data
+############################
+
+*.parquet
+*.feather
+
+############################
+# Secrets
+############################
+
+.env
+.env.*
+*.key
+*.pem
+
+############################
+# Mac/Linux temp files
+############################
+
+*~
+### eLife revision preparation outputs (stored outside the repository)
+/data/
+/manifests/
+/reports/
+/analysis/
+/outputs/

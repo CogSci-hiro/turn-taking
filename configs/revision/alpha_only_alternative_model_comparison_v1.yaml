@@ -1,0 +1,108 @@
+role: alpha_only_alternative_model_comparison
+version: alpha_only_alternative_model_comparison_v2_saved_original_recovery
+status: frozen_before_results
+
+paths:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  partner_handoff: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json
+  partner_metadata: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/final_partner_control_event_metadata_12017.csv
+  source_comparison_config: ${REPO_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+  recovery_target_store: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_separate_candidate_scoring_recovery/v1/targets/approved_adjusted_targets.h5
+  recovery_verification: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_separate_candidate_scoring_recovery/v1/provenance/VERIFICATION.json
+  alpha_original_recovery_manifest: ${REPO_ROOT}/docs/revision/alpha_only_recovery_v1/alpha_original_target_manifest.csv
+  alpha_original_recovery_audit: ${REPO_ROOT}/docs/revision/alpha_only_recovery_v1/alpha_original_target_audit.json
+  alpha_original_recovery_parity: ${REPO_ROOT}/docs/revision/alpha_only_recovery_v1/recording selected by site policy_parity.json
+  compatible_prior_output_root: ${TURNTAKING_CACHE_ROOT}/analysis/final_partner_controlled_alpha_beta_comparison/v1
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+
+versions:
+  step1_commit: 08868111e4c5f8c45f094fc598641d4e6054b114
+  partner_metadata_commit: 9556ed51ba441b8bf236df79f7167cf392931ed1
+  stream_b_authoritative_commit: 7ca084d35a61e9503b46fd3225130fd9938e7f2b
+  separate_candidate_recovery_commit: 25dd13ca
+  source_comparison_commit: db4d2231a1c2f5bbdf9603b938843d4674df7f63
+
+expected_sha256:
+  step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+  partner_handoff: 8829861f6c359b3e10330ed8c473ddc66a898dfb86424938961c5b17a1f7943a
+  partner_metadata: 6b9f8cec1388a48589aa2bd83dcf69b04fadfc2dfe3b88a2c76ab3ef35646def
+  source_comparison_config: 38fcf63b4f8bb5199fb9cc82c9d10f110bdc704ab59bae5dde8ab4e79c1cc6a1
+  recovery_target_store: 0755ef86eced78f4aabeb32c91d8df2b03e5c418157e515dc5dd2074f6670f2c
+  recovery_verification: ac2682ff8e7812829e2bd3e7a4c8eadf0f4ba1f4835d59a8ff8b7327090298db
+  alpha_original_recovery_manifest: 0bb2473aa32eaec17878f10b3bb2227b214ca33100d08a604124bfc31f0c4169
+  alpha_original_recovery_audit: 4d17f368cbb12495334e05d344dd4574fd9a2507ee5469b0fc1821e470312474
+  source_comparison_implementation: 0c7b8b55bcbc89d40c0d8d8f44e8a493a4212aaf70f0204c33c639c44958034c
+  random_intercept_backend: 8f9f93742e6f87362ff94d77a77406ee5a30061f6781a19557a53d94d55a4229
+
+model:
+  base_terms: [latency, log_other_duration, partner_speech_act, partner_speech_fraction, run, time_within_run]
+  duration_term: log_self_duration
+  candidates:
+    - self_speech_act
+    - content_word_count
+    - total_surprisal
+    - mean_dependency_length
+  partner_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  self_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  categorical_reference: FPP
+  grouping_factor: subject_id
+  random_effects: subject_intercept_only
+  estimation: REML
+  run_is_numeric: true
+  continuous_scaling: outer_training_mean_population_sd
+  prediction_policy: known_participant_training_estimated_random_intercept
+  log_variance_ratio_bounds: [-18.0, 18.0]
+  coarse_grid_points: 37
+  golden_iterations: 28
+  boundary_ratio: 1.0e-7
+
+cross_validation:
+  outer: leave_one_dyad_conversation_out
+  fold_key: [dyad_id, run]
+  hold_both_dyad_members_together: true
+  candidate_specific_availability: true
+  require_identical_targets_within_comparison: true
+  nested_trf_policy: frozen_separate_candidate_pair_exclusion_crossfit
+
+signals:
+  names: [log_alpha_power]
+  source_indices: [1]
+  channels: 64
+  samples: 128
+  start_s: -2.0
+  stop_s: 0.0
+
+scoring:
+  denominator: participant_pooled_target_sst_across_runs
+  include_one_event_fold_errors: true
+  participant_weighting: equal
+  node_weighting: equal_full_domain
+  deltas: [MD_minus_M0, MC_minus_M0, MC_minus_MD]
+  primary: MC_minus_MD
+  bootstrap_seed: 20261007
+  bootstrap_replicates: 500
+  bootstrap_cluster: dyad_id
+
+persistence:
+  prediction_dtype: float32
+  sufficient_statistic_dtype: float64
+  compression: gzip
+  compression_level: 1
+  checkpoint: one_atomic_dyad_conversation_fold
+  persistent_nested_subject_caches: true
+
+resources:
+  workers: 1
+  numerical_threads: 1
+  minimum_output_free_disk_gib: 50.0
+  minimum_available_memory_gib: 4.0
+  production_wall_budget_hours: 12.0
+
+guards:
+  no_voltage: true
+  no_beta: true
+  no_permutations: true
+  no_significance_selected_domain: true
+  no_duration_candidate_combination: true
+  no_interactions: true
+  no_push_or_merge: true

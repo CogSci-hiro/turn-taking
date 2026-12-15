@@ -1,0 +1,153 @@
+# Generated source-route files relative to release.paths.output_root.
+# The manuscript panel and claim IDs are in docs/v1/PRODUCT_MANIFEST.md.
+preprocessing:
+  - upstream/section1/manifests/section1_run_manifest.csv
+  - upstream/section1/manifests/section1_master_event_table.csv
+  - upstream/section1/reports/section1_preparation_checks.json
+features:
+  - upstream/features/base/v1/cohort_readiness.tsv
+  - upstream/features/lm_regeneration/v1/cohort_readiness.tsv
+  - upstream/features/lm_regeneration/v1/specification/frozen_specification.json
+main_trf:
+  - upstream/trf/main/v1/manifests/execution_manifest.tsv
+  - upstream/trf/main/v1/manifests/frozen_execution_contract.json
+  - upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+epochs:
+  - upstream/epochs/v1/paired_epochs.h5
+  - upstream/epochs/v1/paired_event_metadata.csv
+  - upstream/epochs/v1/artifact_decisions.csv
+  - upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+  - upstream/epochs/frozen_inputs/trf_identity_validation.tsv
+decoder_inputs:
+  - upstream/nested_trf/pilot/frozen/protocol_freeze.json
+  - upstream/nested_trf/full/frozen/observed_protocol.json
+  - upstream/nested_trf/full/validation/trf_cache_verification.json
+step1:
+  - step1_input_freeze/v1/authoritative_input_manifest.json
+  - step1_input_freeze/v1/decoder_trf_exclusion_sets.csv
+epochs_and_freeze:
+  - upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  - upstream/full_speech_act_control/v1/mapping/mapping_summary.json
+  - upstream/partner_metadata/v1/partner_control_handoff.json
+  - upstream/linguistic_predictors/v2/features/event_linguistic_features_12017.csv
+primary_statistics:
+  - analyses/revised_primary_lmeeeg/v1/target_signal_results.csv
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MD__erp_voltage.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MD__log_alpha_power.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MD__log_beta_power.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__ML__erp_voltage.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__ML__log_alpha_power.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__ML__log_beta_power.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MA__erp_voltage.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MA__log_alpha_power.npz
+  - analyses/revised_primary_lmeeeg/v1/final_maps__MA__log_beta_power.npz
+speech_act_followup:
+  - analyses/self_act_linguistic_voltage_followup/v2/part_a/omnibus_result.csv
+  - analyses/self_act_linguistic_voltage_followup/v2/part_a/restriction_matrix.npz
+  - analyses/self_act_linguistic_voltage_followup/v2/part_a/final_maps.npz
+  - analyses/self_act_linguistic_voltage_followup/v2/part_b/aggregate/predictive_comparison_summary.csv
+statistics:
+  - analyses/matched_voltage_associations/v1/results_12_tests.csv
+  - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/aggregate/four_row_alternative_vs_duration_summary.csv
+  - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/aggregate/participant_pooled_scores.csv
+  - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/aggregate/four_row_alternative_vs_duration_summary.csv
+  - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/aggregate/participant_pooled_scores.csv
+  - analyses/r1c2_conversational_state_sensitivity/v1/target_signal_results.csv
+  - analyses/r1c2_conversational_state_sensitivity/v1/composition_equal_participant_summary.csv
+  - analyses/r1c2_conversational_state_sensitivity/v1/composition_participant_proportions.csv
+  - analyses/r1c2_conversational_state_sensitivity/v1/composition_reference_reconciliation.csv
+reference_decoding:
+  - upstream/decoder_labels/frozen/target_assignments.csv
+  - analyses/run_heldout_duration_latency_decoding/v1/observed/observed_matrices.npz
+  - analyses/run_heldout_duration_latency_decoding/v1/inference/joint_max_inference.npz
+  - analyses/run_heldout_duration_latency_decoding/v1/tables/omnibus_results.csv
+  - analyses/run_heldout_duration_latency_decoding/v1/FINAL_REPORT.md
+decoding:
+  - analyses/decoding_partner_act_sensitivity/v1/observed/observed_matrices.npz
+  - analyses/decoding_partner_act_sensitivity/v1/inference/joint_max_inference.npz
+  - analyses/decoding_partner_act_sensitivity/v1/tables/final_comparison.csv
+  - analyses/decoding_partner_act_sensitivity/v1/tables/paired_change_bootstrap.csv
+  - analyses/binary_partner_adjusted_decoding/v1/observed/group_scores.npz
+  - analyses/binary_partner_adjusted_decoding/v1/summary.json
+figures:
+  # Main Figure 3
+  - figures/behavior/v2_self_speech_act/F3_behavior_histograms_self_speech_act_v2.png
+  - figures/behavior/v2_self_speech_act/F3_behavior_histograms_self_speech_act_v2.svg
+  - figures/behavior/v2_self_speech_act/CAPTION.md
+  - figures/behavior/v2_self_speech_act/sample_counts.csv
+  - figures/behavior/v2_self_speech_act/bin_edges.csv
+  - figures/behavior/v2_self_speech_act/histogram_values.csv
+  - figures/behavior/v2_self_speech_act/verification.json
+  # Main Figure 4
+  - figures/figure4_pre_review_trf_adjusted/v1/Figure_4_pre_review_TRF_adjusted_v1.png
+  - figures/figure4_pre_review_trf_adjusted/v1/Figure_4_pre_review_TRF_adjusted_v1.svg
+  - figures/figure4_pre_review_trf_adjusted/v1/Figure_4_pre_review_TRF_adjusted_v1.pdf
+  - figures/figure4_pre_review_trf_adjusted/v1/CAPTION.md
+  - figures/figure4_pre_review_trf_adjusted/v1/event_assignments.csv
+  - figures/figure4_pre_review_trf_adjusted/v1/group_assignment_counts.csv
+  - figures/figure4_pre_review_trf_adjusted/v1/coverage_counts_over_time.csv
+  - figures/figure4_pre_review_trf_adjusted/v1/participant_waveforms.npz
+  - figures/figure4_pre_review_trf_adjusted/v1/verification.json
+  # Main Figures 5–7
+  - figures/figure5/v4_requested_times/Figure_5_self_speech_act_voltage_followup_v4_requested_times.png
+  - figures/figure5/v4_requested_times/Figure_5_self_speech_act_voltage_followup_v4_requested_times.svg
+  - figures/figure5/v4_requested_times/Figure_5_self_speech_act_voltage_followup_v4_requested_times.pdf
+  - figures/figure5/v4_requested_times/CAPTION.md
+  - figures/figure5/v4_requested_times/verification.json
+  - figures/figure6/v1/Figure_6_duration_association_alternatives_v1.png
+  - figures/figure6/v1/Figure_6_duration_association_alternatives_v1.svg
+  - figures/figure6/v1/Figure_6_duration_association_alternatives_v1.pdf
+  - figures/figure6/v1/CAPTION.md
+  - figures/figure6/v1/verification.json
+  - figures/run_heldout_decoding/v2_puor/Figure_7_run_heldout_duration_latency_PuOr_r.png
+  - figures/run_heldout_decoding/v2_puor/Figure_7_run_heldout_duration_latency_PuOr_r.svg
+  - figures/run_heldout_decoding/v2_puor/Figure_7_run_heldout_duration_latency_PuOr_r.pdf
+  - figures/run_heldout_decoding/v2_puor/CAPTION.md
+  - figures/run_heldout_decoding/v2_puor/VERIFICATION.json
+  # Supplementary Figures S1–S6
+  - figures/supplementary_figure_s1_preprocessing_trf_qc/v1/Supplementary_Figure_S1_preprocessing_TRF_QC_v1.png
+  - figures/supplementary_figure_s1_preprocessing_trf_qc/v1/Supplementary_Figure_S1_preprocessing_TRF_QC_v1.svg
+  - figures/supplementary_figure_s1_preprocessing_trf_qc/v1/Supplementary_Figure_S1_preprocessing_TRF_QC_v1.pdf
+  - figures/supplementary_figure_s1_preprocessing_trf_qc/v1/CAPTION.md
+  - figures/supplementary_figure_s1_preprocessing_trf_qc/v1/verification.json
+  - figures/supplementary_figure_s2_conversational_state_sensitivity/v1/Supplementary_Figure_S2_conversational_state_sensitivity_v1.png
+  - figures/supplementary_figure_s2_conversational_state_sensitivity/v1/Supplementary_Figure_S2_conversational_state_sensitivity_v1.svg
+  - figures/supplementary_figure_s2_conversational_state_sensitivity/v1/Supplementary_Figure_S2_conversational_state_sensitivity_v1.pdf
+  - figures/supplementary_figure_s2_conversational_state_sensitivity/v1/CAPTION.md
+  - figures/supplementary_figure_s2_conversational_state_sensitivity/v1/verification.json
+  - figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy/Supplementary_Figure_S3_TRF_adjusted_detrend_baseline_vertical_exact_legacy_v5.png
+  - figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy/Supplementary_Figure_S3_TRF_adjusted_detrend_baseline_vertical_exact_legacy_v5.svg
+  - figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy/Supplementary_Figure_S3_TRF_adjusted_detrend_baseline_vertical_exact_legacy_v5.pdf
+  - figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy/CAPTION.md
+  - figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy/verification.json
+  - figures/supplementary_figure_s4_primary_joint_grid/v1/Supplementary_Figure_S4_primary_joint_grid_v1.png
+  - figures/supplementary_figure_s4_primary_joint_grid/v1/Supplementary_Figure_S4_primary_joint_grid_v1.svg
+  - figures/supplementary_figure_s4_primary_joint_grid/v1/Supplementary_Figure_S4_primary_joint_grid_v1.pdf
+  - figures/supplementary_figure_s4_primary_joint_grid/v1/CAPTION.md
+  - figures/supplementary_figure_s4_primary_joint_grid/v1/verification.json
+  - figures/supplementary_figure_s5_voltage_associations/v1/Supplementary_Figure_S5_voltage_associations_v1.png
+  - figures/supplementary_figure_s5_voltage_associations/v1/Supplementary_Figure_S5_voltage_associations_v1.svg
+  - figures/supplementary_figure_s5_voltage_associations/v1/Supplementary_Figure_S5_voltage_associations_v1.pdf
+  - figures/supplementary_figure_s5_voltage_associations/v1/CAPTION.md
+  - figures/supplementary_figure_s5_voltage_associations/v1/verification.json
+  - figures/supplementary_figure_s5_voltage_associations/v1/panel_c_plot_source.csv
+  - figures/supplementary_figure_s6_decoding_sensitivity/v1/Supplementary_Figure_S6_decoding_sensitivity_v1.png
+  - figures/supplementary_figure_s6_decoding_sensitivity/v1/Supplementary_Figure_S6_decoding_sensitivity_v1.svg
+  - figures/supplementary_figure_s6_decoding_sensitivity/v1/Supplementary_Figure_S6_decoding_sensitivity_v1.pdf
+  - figures/supplementary_figure_s6_decoding_sensitivity/v1/CAPTION.md
+  - figures/supplementary_figure_s6_decoding_sensitivity/v1/verification.json
+editorial:
+  - figures/artwork/Figure_1.png
+  - figures/artwork/Figure_2.png
+  - figures/artwork/Figure_8.png
+  - tables/annotation_fpp.tsv
+  - tables/annotation_spp.tsv
+  - tables/annotation_misc.tsv
+claims:
+  - tables/behavioural_mixed_effects.csv
+  - analyses/behavioural_models/v1/source/fit_provenance.json
+  - analyses/behavioural_models/v1/source/residual_diagnostics.csv
+acquisition:
+  - tables/acquisition_cohort.json
+release:
+  - MANUSCRIPT_PRODUCTS.json

@@ -1,0 +1,97 @@
+paths:
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_emg_mask_rerun/recording selected by site policy_v1
+  original_stream_a_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_generalisability/recording selected by site policy_sub-011_v1
+  prior_emg_qc_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_emg_qc/recording selected by site policy_run-8_v1
+  stream_b_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/v1
+  manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+  bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+mask_rerun:
+  version: sub007_local_emg_mask_v1
+  eligible_runs:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  affected_run: 8
+  target_sfreq_hz: 64.0
+  conversation_duration_s: 240.0
+  conversation_trigger_code: 20
+  lags_samples:
+  - 0
+  - 51
+  raw_transient:
+    source: stream_a_sub007_emg_qc_v1_union_20_robust_mad
+    native_sfreq_hz: 2048.0
+    start_native_sample_inclusive: 405799
+    stop_native_sample_inclusive: 408710
+    start_seconds: 198.14404296875
+    stop_seconds: 199.5654296875
+  buffer_validation:
+    proposed_buffer_seconds: 1.0
+    candidate_buffer_seconds:
+    - 0.25
+    - 0.5
+    - 0.75
+    - 1.0
+    - 1.25
+    - 1.5
+    - 2.0
+    - 3.0
+    clean_reference_runs:
+    - 1
+    - 4
+    - 7
+    replacement_context_seconds: 0.1
+    acceptance_criterion_fixed_before_comparison:
+      description: Every observed-versus-replacement, replacement-pair and clean-versus-synthetic-injection comparison
+        must pass both normalised input-only criteria outside the buffer.
+      rms_difference_over_reference_sd_max: 0.01
+      q99_9_abs_difference_over_reference_q99_abs_deviation_max: 0.05
+      reference_region: Existing non-edge samples outside the largest candidate buffer; no EEG or prediction score
+        is used.
+    selection_rule: Retain 1.0 seconds if it passes; otherwise choose the smallest tested larger buffer that passes
+      every scenario; fail without fitting if none through 3.0 seconds passes.
+  emg:
+    channels:
+    - EMG1
+    - EMG2
+    notch_hz:
+    - 100.0
+    - 150.0
+    notch_q: 30.0
+    bandpass_hz:
+    - 70.0
+    - 180.0
+    bandpass_order: 4
+    envelope_lowpass_hz: 10.0
+    envelope_lowpass_order: 4
+  alpha_grid:
+    minimum: 0.01
+    maximum: 1.0e8
+    count: 50
+  outcomes:
+  - erp_voltage
+  - log_alpha_power
+  - log_beta_power
+  - duet_1_10hz_voltage
+  scale_review_flags_only:
+    spread_ratio_bounds:
+    - 0.25
+    - 4.0
+    abs_z_warning: 100.0
+    abs_z_raw_review: 500.0
+    automatic_exclusion: false
+resources:
+  participant_concurrency: 1
+  blas_threads: 1
+provenance:
+  requested_parent_commit: d00f08901d15e2724a61d1bd62397cd9b6f4f019
+  original_stream_a_commit: 54afee76330173de964c3eb36ef4f705d9290473
+  original_stream_a_outputs: read-only
+  stream_b_access: read-only snapshot of already-written combined caches; no waiting and no generation
+  replacement_signals: diagnostic-only and never used as fitted predictors
+  production_defaults_changed: false

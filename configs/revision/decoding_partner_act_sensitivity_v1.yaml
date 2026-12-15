@@ -1,0 +1,66 @@
+role: decoding_partner_act_sensitivity
+version: decoding_partner_act_sensitivity_v1
+paths:
+  output_root: outputs/revision/decoding_partner_act_sensitivity/v1
+  reference_worktree: ${REPO_ROOT}
+  reference_output: ${REPO_ROOT}/outputs/revision/run_heldout_duration_latency_decoding/v1
+  partner_metadata: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/final_partner_control_event_metadata_12017.csv
+authoritative:
+  reference_commit: c410f23959bde56d7529a1bf6bc36a366eac5da9
+  partner_metadata_commit: 9556ed33959ecadf2d649ce1c39ee759502f533c
+  partner_metadata_sha256: 6b9f8cec1388a48589aa2bd83dcf69b04fadfc2dfe3b88a2c76ab3ef35646def
+  categories:
+  - FPP
+  - SPP
+  - MISC/other
+  - Mixed
+  - Unknown/unresolved
+nuisance_adjustment:
+  method: fold_local_saturated_partner_speech_act_ols
+  formula: x_adjusted = x - (training_category_mean - training_overall_mean)
+  fit_scope: decoder_training_events_only_per_participant_outer_fold_channel_and_time
+  application: same_training_derived_category_effects_to_train_and_test
+  absent_test_category_policy: exclude_from_both_matched_reference_and_sensitivity
+  global_residualisation: false
+decoder:
+  estimator: sklearn.svm.LinearSVC
+  parameters: historical_library_defaults
+  class_weight: null
+  channel_scaling: post_adjustment_training_mean_population_sd_per_training_time
+  grid:
+    start_s: -2.0
+    stop_s: 0.0
+    samples: 128
+    sfreq_hz: 64.0
+  targets:
+  - duration
+  - latency
+'null':
+  method: reuse_frozen_dyad_coordinated_within_run_circular_shift_schedule_and_refit_adjusted_decoder
+  maximum_resamples: 500
+  batch_size: 50
+  correction: one_sided_joint_maximum_over_duration_latency_and_all_cells
+  plus_one: true
+bootstrap:
+  seed: 202610251
+  resamples: 2000
+  cluster: dyad
+  estimands:
+  - mean_diagonal_auc_change
+  - mean_full_matrix_auc_change
+resources:
+  workers: 4
+  blas_threads: 1
+  benchmark_outer_run: 1
+  benchmark_null_resamples: 2
+  minimum_free_disk_gib: 20.0
+verification:
+  auc_atol: 1.0e-07
+  aggregation_atol: 1.0e-07
+  transform_atol: 1.0e-10
+guards:
+  preserve_reference_outputs: true
+  no_refit_trf: true
+  no_new_labels_or_folds: true
+  no_100ms_threshold: true
+  no_push_or_merge: true

@@ -1,0 +1,21 @@
+name: turntaking-v1
+channels: [conda-forge]
+dependencies:
+  - python=3.13.12
+  - h5py
+  - matplotlib
+  - mne=1.10.2
+  - numpy=2.4.4
+  - pandas=2.3.3
+  - patsy=1.0.2
+  - pillow
+  - psutil=7.2.2
+  - pyarrow>=14
+  - pyyaml=6.0.3
+  - scikit-learn
+  - scipy=1.17.1
+  - seaborn
+  - statsmodels=0.14.6
+  - pip
+  - pip:
+      - lmeEEG==0.3.4

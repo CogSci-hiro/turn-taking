@@ -1,0 +1,126 @@
+role: exploratory_separate_candidate_predictive_comparison
+status: frozen_before_comparative_results
+
+paths:
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  feature_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_linguistic_predictors/v2
+  feature_table: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_linguistic_predictors/v2/features/event_linguistic_features_12017.csv
+  feature_checksums: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_linguistic_predictors/v2/provenance/output_checksums.csv
+  feature_provenance: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_linguistic_predictors/v2/provenance/provenance.json
+  speech_act_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  stream_a_config: ${REPO_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+  stream_a_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  stream_a_fold_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  stream_a_source_module: ${REPO_ROOT}/src/turntaking/revision/trf_stream_a_cohort_refit.py
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_separate_candidate_prediction/v1
+
+versions:
+  stream_b_authoritative_commit: 7ca084d35a61e9503b46fd3225130fd9938e7f2b
+  stream_b_reported_nonexistent_hash: 7ca084d35a61e9503b46fd3210fd9938e7f2b
+  feature_package: stream_b_linguistic_predictors_v2
+  trf_feature_version: stream_b_lm_regeneration_v1
+  trf_output_version: stream_a_cohort_lm_regenerated_v1
+  cohort_events: 12017
+
+model:
+  common_terms: [latency, log_other_duration, run, time_within_run]
+  grouping_factor: subject_id
+  random_effects: "(1 | subject_id)"
+  estimation: REML
+  prediction_subjects: known_participants_use_training_estimated_intercepts
+  continuous_scaling: training_fold_mean_and_population_sd
+  categorical_scaling: false
+  run_is_numeric: true
+  dyad_id_retained_not_modelled: true
+  speech_act_removed_from_all_other_models: true
+  duration_plus_candidate_models: prohibited
+
+alternatives:
+  duration: {term: log_self_duration, type: continuous, label: Log self-duration}
+  content_word_count: {term: content_word_count, type: continuous, label: Content-word count}
+  total_surprisal: {term: total_surprisal, type: continuous, label: Total surprisal}
+  mean_surprisal: {term: mean_surprisal, type: continuous, label: Mean surprisal}
+  first_word_surprisal: {term: first_lexical_word_surprisal, type: continuous, label: First-word surprisal}
+  mean_dependency_length: {term: mean_dependency_length, type: continuous, label: Mean dependency length}
+  speech_act:
+    term: self_act_group
+    type: categorical
+    label: Categorical self speech act
+    levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+    reference: FPP
+
+comparisons:
+  candidates:
+    - content_word_count
+    - total_surprisal
+    - mean_surprisal
+    - first_word_surprisal
+    - mean_dependency_length
+    - speech_act
+  reference: duration
+  eligibility: candidate_specific_complete_case_identical_for_candidate_and_duration
+  prohibit_cross_sample_ranking: true
+
+cross_validation:
+  outer: leave_one_dyad_conversation_out
+  fold_key: [dyad_id, run]
+  score_key: [subject_id, run, signal, channel, time]
+  hold_both_dyad_members_together: true
+  require_known_test_subject: true
+  scaling: outer_training_only
+  r2_denominator: identical_observed_test_response_within_matched_pair
+  retain_negative_r2: true
+
+nested_trf:
+  enabled: true
+  rationale: saved cross-fitted training residuals for a held-out participant may depend on the eventual outer test run
+  unaffected_participants: reuse_saved_run_cross_fitted_adjusted_epochs
+  heldout_dyad_participants:
+    outer_test: reuse_saved_outer_run_adjustment_trained_without_test_run
+    outer_training_runs: pair_exclusion_cross_fit_excluding_outer_test_and_target_training_run
+    tuning: leave_one_remaining_run_out_within_pair_excluded_training_runs
+  preserve_predictors: 39
+  preserve_lags_samples: [0, 51]
+  preserve_alpha_grid: {minimum: 1.0e-2, maximum: 1.0e8, count: 50}
+  preserve_subtraction: adjusted_equals_original_minus_feature_prediction_intercept_retained
+
+signals:
+  names: [erp_voltage, log_alpha_power, log_beta_power]
+  input_array: adjusted
+  statistical_mask: {start_s: -2.0, stop_s: 0.0, interval: left_closed_right_open, samples: 128}
+  channels: all_approved_64
+  baseline_correction: false
+  detrending: false
+  additional_power_transform: false
+
+batched_lmm:
+  log_variance_ratio_bounds: [-18.0, 18.0]
+  coarse_grid_points: 37
+  golden_iterations: 28
+  boundary_ratio: 1.0e-7
+  numerical_failure: retain_nan_and_report_never_replace_or_drop
+
+aggregation:
+  run_within_participant: equal_weight_over_defined_run_scores
+  channel_time_within_signal: equal_weight_over_all_64_by_128_nodes
+  signals_for_combined_summary: equal_weight_over_three_signals
+  participants: equal_weight
+  delta_r2: candidate_r2_minus_matched_duration_r2
+
+resources:
+  workers: 1
+  blas_threads: 1
+  minimum_free_disk_gib: 5.0
+  minimum_available_memory_gib: 7.0
+  temporary_nested_cache_gib: 1.5
+  checkpoint: one_atomic_dyad_run_fold
+  output_storage_budget_gib: 3.0
+  production_wall_budget_hours: 12.0
+
+guards:
+  exploratory_prediction_no_significance_claims: true
+  prohibit_roi_window_channel_selection: true
+  prohibit_permutation_or_new_calibration: true
+  full_lmm_inferential_calibration_paused: true
+  preserve_master_events: true
+  no_push_or_merge: true

@@ -1,6 +1,6 @@
 paths:
-  raw_root: "/Volumes/work-4T/hyperscanning/raw"
-  derived_root: "/Volumes/work-4T/hyperscanning/derived/eeg"
+  raw_root: "."
+  derived_root: "."
 
 epoching:
   tmin_s: -2.2

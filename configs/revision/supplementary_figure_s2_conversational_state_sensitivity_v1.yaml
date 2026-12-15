@@ -1,0 +1,64 @@
+version: supplementary_figure_s2_conversational_state_sensitivity_v1
+
+paths:
+  step1_manifest: outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  paired_metadata: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/paired_event_metadata.csv
+  primary_root: ${REPO_ROOT}/results/revised_primary_lmeeeg/v1
+  sensitivity_root: ${REPO_ROOT}/results/revision/r1c2_conversational_state_sensitivity/v1
+  output_root: outputs/revision/supplementary_figure_s2_conversational_state_sensitivity/v1
+
+inputs:
+  conversational_metadata: conversational_metadata.h5
+  saved_composition_timecourse: composition_timecourse.csv
+  target_signal_results: target_signal_results.csv
+  final_map_pattern: "final_maps__{target}__{signal}.npz"
+
+expected:
+  events: 12017
+  participants: 31
+  dyads: 17
+  channels: 64
+  statistical_samples: 128
+  time_start_s: -2.0
+  time_stop_s_exclusive: 0.0
+  sampling_frequency_hz: 64.0
+  state_labels: [partner_only, self_only, both, neither]
+  targets: [MD, ML, MA]
+  signals: [erp_voltage, log_alpha_power, log_beta_power]
+  restriction_df: {MD: 1, ML: 1, MA: 4}
+  duration_threshold_100ms_applied: false
+
+verified_sha256:
+  step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+  paired_metadata: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+  conversational_metadata: f307a199c639e647d459fc9eb495e1e0d097cbd5bb33f371d9170cc8283e8e7a
+  saved_composition_timecourse: 9a8e153df1175717059c304c56c00540e7276b18de09413395db143b222ba78d
+  primary_target_signal_results: ce7c82673cca16e80d554dc6e1a8d141f700bd3059a19b7990f88356eed92e23
+  sensitivity_target_signal_results: 5172ec8b2e905435e1ca3b11bff8f8d0fd2819d83c654f0b47dd1af4693864fe
+
+histogram:
+  lower_s: -1.0
+  upper_s: 1.0
+  bin_width_s: 0.05
+  endpoint_policy: left_closed_right_open_except_final_bin_closed
+
+inference:
+  corrected_p_threshold: 0.05
+  adjusted_latency_status: stopped_for_futility
+  adjusted_latency_completed_resamples: 150
+  adjusted_latency_has_ordinary_final_p_map: false
+
+figure:
+  basename: Supplementary_Figure_S2_conversational_state_sensitivity_v1
+  width_in: 8.0
+  height_in: 8.1
+  dpi: 300
+  font_family: DejaVu Sans
+  font_size: 8.0
+  palette:
+    partner_only: "#5970ED"
+    self_only: "#EE9B39"
+    both: "#8C64B1"
+    neither: "#DEDEDE"
+    primary: "#777777"
+    adjusted: "#0609B1"

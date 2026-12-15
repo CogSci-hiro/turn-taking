@@ -10,8 +10,13 @@ from typing import Any, Literal
 from turntaking.analysis.decoding.dataset import DecodingDatasetParams
 from turntaking.analysis.io.decoding import save_decoding_scores
 from turntaking.analysis.decoding.run_decoding import DecodingRunParams, run_group_decoding
-from turntaking.analysis.io.epochs import load_subject_epochs
+from turntaking.analysis.io.epochs import (
+    EpochLoadParams,
+    load_subject_epochs,
+    resolve_epoch_baseline_from_raw_config,
+)
 from turntaking.analysis.selection import SelectionParams
+from turntaking.config.loader import load_raw_config
 
 Contrast = Literal["latency", "duration"]
 
@@ -134,6 +139,9 @@ def add_subparser(subparsers: Any) -> None:
 
 
 def run(args: argparse.Namespace, cfg: Any) -> None:
+    raw_cfg = load_raw_config(Path(args.config))
+    baseline = resolve_epoch_baseline_from_raw_config(raw_cfg, flag_key="baseline_decoding")
+
     # 0) Basic config-driven inputs
     epoch_dir = Path(_cfg_get(cfg, "io", "epoch_dir"))
 
@@ -188,6 +196,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
         seed=seed,
         n_jobs=n_jobs,
     )
+    epoch_load_params = EpochLoadParams(preload=True, baseline=baseline)
 
     # 6) Optional caching (HDF5). If not implemented yet, error clearly if requested.
     load_cached_features_fn = None
@@ -243,7 +252,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
         epoch_dir=epoch_dir,
         dataset_params=dataset_params,
         run_params=run_params,
-        load_subject_epochs_fn=load_subject_epochs,
+        load_subject_epochs_fn=lambda subject, path: load_subject_epochs(subject, path, params=epoch_load_params),
         load_cached_features_fn=load_cached_features_fn,
         save_cached_features_fn=save_cached_features_fn,
     )

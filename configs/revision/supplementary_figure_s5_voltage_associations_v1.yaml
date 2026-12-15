@@ -1,0 +1,49 @@
+role: supplementary_figure_s5_voltage_associations
+version: supplementary_figure_s5_voltage_associations_v1
+status: frozen_rendering_configuration
+
+paths:
+  figure5_config: configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+  predictive_summary: ${REPO_ROOT}/results/self_act_linguistic_voltage_followup/v2/part_b/aggregate/predictive_comparison_summary.csv
+  predictive_verification: ${REPO_ROOT}/results/self_act_linguistic_voltage_followup/v2/part_b/aggregate/verification.json
+  predictive_protocol: ${REPO_ROOT}/results/self_act_linguistic_voltage_followup/v2/part_b/frozen/protocol_freeze.json
+  matched_results: ${REPO_ROOT}/outputs/revision/matched_voltage_associations/v1/results_12_tests.csv
+  matched_verification: ${REPO_ROOT}/outputs/revision/matched_voltage_associations/v1/verification.json
+  matched_provenance: ${REPO_ROOT}/outputs/revision/matched_voltage_associations/v1/PROVENANCE.json
+  output_root: outputs/revision/supplementary_figure_s5_voltage_associations/v1
+
+expected_sha256:
+  predictive_summary: 91ab818301ad272d7572603844782d31eafb70a3d6cc2d5deca25d2b3775a799
+  predictive_verification: d35350dff4bd37469aa875b3a880e2120e366c06c67f27d019d611165512ddad
+  predictive_protocol: f38db6dd9456dd60e721af75771e77c7678fbc1a6522e27d3869a6404490b6fa
+  matched_results: 7a53f1a15e17405d1877b718c403374f0071d74f3494165343131e0678894bbb
+  matched_verification: fa72a58e202339b42bd8152c9ed7418413e0ac706c906523b219a2bb454552f4
+  matched_provenance: 44386d8b1de5405e5246ed0d020edefc9676d44fe6ac7470a78db497bbddc2f8
+
+rows:
+  - {key: log_self_duration, label: Log duration}
+  - {key: content_word_count, label: Content-word count}
+  - {key: total_surprisal, label: Total surprisal}
+  - {key: mean_surprisal, label: Mean surprisal}
+  - {key: first_word_surprisal, label: First-word surprisal}
+  - {key: mean_dependency_length, label: Dependency length}
+
+panel_a:
+  title: Speech-act association
+  subtitle: 'FPP / SPP / MISC-other: joint 2-df test'
+  requested_times_s: [-0.750000, -0.140625, -0.015625]
+  expected_native_indices: [80, 119, 127]
+  labels: ['−750 ms', '−141 ms', '−16 ms']
+  y_label: F value
+  x_label: Time from self onset (s)
+  contours: 6
+
+style:
+  alternative_color: '#2F6DB2'
+  self_act_color: '#8A20A2'
+  figure_size_inches: [12.4, 8.6]
+  dpi: 300
+  output_basename: Supplementary_Figure_S5_voltage_associations_v1
+  p_ticks: [0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+  p_limits: [0.016, 1.18]
+  corrected_p_threshold: 0.05

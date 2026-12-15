@@ -1,0 +1,65 @@
+io:
+  out_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+  epoch_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing/epochs
+  epoch_pattern: '{subject}_task-{task}_run-{run}_epochs-epo.fif'
+paths:
+  bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+  annotation_root: ${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1
+  precomputed_ica_dir: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+  out_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+  beh_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing/beh
+dataset:
+  subjects:
+    mode: from_bids
+    include: []
+  tasks:
+  - conversation
+  runs:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+analysis:
+  contrasts:
+  - duration
+  - latency
+  bands:
+  - alpha
+  - beta
+preprocessing:
+  eeg:
+    target_sfreq_hz: 512
+    montage: biosemi64
+  reref:
+    reference: average
+    montage_name: biosemi64
+    on_missing: warn
+  interpolation:
+    method: spline
+  filter:
+    l_freq_hz: 0.1
+    h_freq_hz: 30.0
+  metadata:
+    time_lock: onset
+    anchor: self
+    margin_s: 1.0
+    ipu_pattern: sub-(\d{3}).*run-(\d+)
+    event_id: 1
+  epoching:
+    tmin_s: -2.2
+    tmax_s: 0.5
+    detrend: 1
+    baseline_erp: true
+    baseline_decoding: true
+    baseline_start_s: -2.2
+    baseline_end_s: 0.5
+    reject_by_annotation: false
+execution:
+  threads_light: 1
+  threads_heavy: 1
+  mem_mb_light: 1000
+  mem_mb_heavy: 10000

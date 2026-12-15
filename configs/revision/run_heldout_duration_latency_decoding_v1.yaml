@@ -1,0 +1,75 @@
+role: run_heldout_duration_latency_decoding
+version: run_heldout_duration_latency_decoding_v1
+paths:
+  replication_output: outputs/revision/original_decoding_trf_replication/v1
+  output_root: outputs/revision/run_heldout_duration_latency_decoding/v1
+  historical_repository: ${REPO_ROOT}
+  historical_commit: a8810f5d
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  trf_run_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  trf_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  nested_full_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_full_cohort/v2
+  nested_pilot_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_pilot/v1
+  expected_sha256:
+    cohort_manifest: 283de191cb78260249d5d68e2f3fee6df568499c3903d6e752da0e6105aadd34
+    paired_epochs_h5: 3418da85f8ea625037cba2551f170cca43ffb71e06e26faf068d90a0ce3b6dcc
+    paired_event_metadata_csv: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+frozen_changes:
+  signal: trf_adjusted_broadband_voltage_only
+  targets:
+  - duration
+  - latency
+  labels: exact_historical_replication_assignments
+  outer_cv: leave_one_complete_run_out_within_participant
+  participant_eligibility: at_least_two_scorable_runs_per_target_and_both_classes_in_every_training_fold
+  score: roc_auc_within_each_scorable_heldout_run
+  participant_aggregation: equal_valid_run_mean
+  group_aggregation: equal_participant_mean
+  no_partner_context_residualisation: true
+decoder:
+  estimator: sklearn.svm.LinearSVC
+  parameters: historical_library_defaults
+  class_weight: null
+  channel_scaling: training_mean_population_sd_per_training_time
+  grid:
+    start_s: -2.0
+    stop_s: 0.0
+    samples: 128
+    sfreq_hz: 64.0
+  epoch_transform:
+    linear_detrend: true
+    baseline_s:
+    - -2.203125
+    - 0.5
+'null':
+  method: within_participant_run_circular_shift_of_ordered_binary_labels
+  seed: 202610091
+  maximum_resamples: 500
+  batch_size: 50
+  minimum_circular_distance: max_1_or_ceiling_5_percent_of_run_events
+  dyad_coordination: shared_uniform_fraction_per_dyad_run_across_targets_mapped_to_admissible_offsets
+  refit_classifier: true
+  statistic: equal_participant_mean_auc_minus_0.5
+  correction: one_sided_joint_maximum_over_two_targets_and_all_128_by_128_cells
+  plus_one: true
+  early_stopping: false
+resources:
+  workers: 1
+  blas_threads: 1
+  checkpoint: one_preprocessing_exclusion_set_one_observed_fold_one_participant_target_null_batch
+  minimum_free_disk_gib: 20.0
+  maximum_output_gib: 10.0
+  benchmark_outer_run: 1
+  benchmark_null_resamples: 2
+verification:
+  nested_adjustment_atol: 2.0e-06
+  auc_atol: 1.0e-07
+  aggregation_atol: 1.0e-07
+historical_reference:
+  duration_mean_diagonal_auc: 0.5303
+  latency_mean_diagonal_auc: 0.5175
+guards:
+  preserve_inputs: true
+  no_push_or_merge: true
+  no_new_targets: true
+  no_partner_residualisation: true

@@ -22,8 +22,8 @@
 #
 # Notes
 # -----
-# This "TFR" is an ERP-like induced amplitude envelope (bandpass + Hilbert),
-# saved as Evoked objects for compatibility with MNE adjacency / plotting.
+# This "TFR" is an ERP-like induced power signal (bandpass + Hilbert envelope,
+# then squared), saved as Evoked objects for compatibility with MNE adjacency / plotting.
 #
 # =============================================================================
 

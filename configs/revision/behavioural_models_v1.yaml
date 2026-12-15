@@ -1,0 +1,49 @@
+schema_version: 1
+identity: approved_v1_behavioural_models
+data_source: section1_master_event_table.csv
+audited_inputs:
+  master_event_table_sha256: f1cfca6882858aad9f9b042e345e16bf3ff014a038a412ba1147448cf26b2e96
+  run_manifest_sha256: ad65c7192b7580567ae2849c9fb08c395a7fd56ad9af72ae69d28fd31a0bc86e
+  cohort_audit_sha256: 920266cfb9017bad1f6fde554bcbb71dab686a1c943920e41f13fd77e6c7eece
+
+columns:
+  participant: subject_id
+  signed_latency: {source: latency, transform: identity, unit: seconds}
+  log_self_duration: {source: log_self_duration, raw: self_duration, transform: natural_log}
+  log_partner_duration: {source: log_other_duration, raw: other_duration, transform: natural_log}
+
+transforms:
+  duration_unit: seconds
+  logarithm_domain: strictly_positive_finite
+  standardisation: none
+
+cohort:
+  legacy_cohort_status: included
+  transition_status: legacy_event_candidate
+  signed_latency_open_interval_seconds: [-1.0, 1.0]
+  self_duration_cutoff:
+    approved: ge_100_ms
+    alternatives:
+      gt_10_ms: {operator: '>', seconds: 0.01}
+      ge_100_ms: {operator: '>=', seconds: 0.1}
+      gt_100_ms: {operator: '>', seconds: 0.1}
+  missing_values: model_specific_complete_cases
+
+fit:
+  function: 'lme4::lmer'
+  random_intercept: participant
+  estimation: REML
+
+models:
+  M1:
+    formula: 'log(self_duration) ~ signed_latency + (1 | participant)'
+    outcome: log_self_duration
+    predictor: signed_latency
+  M2:
+    formula: 'log(self_duration) ~ log(partner_duration) + (1 | participant)'
+    outcome: log_self_duration
+    predictor: log_partner_duration
+  M3:
+    formula: 'signed_latency ~ log(partner_duration) + (1 | participant)'
+    outcome: signed_latency
+    predictor: log_partner_duration

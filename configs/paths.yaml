@@ -1,0 +1,6 @@
+paths:
+  workdir: "."
+  bids_root: "${TURNTAKING_SOURCE_ROOT}/bids"
+  annotation_root: "${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1"
+  precomputed_ica_dir: "${TURNTAKING_PRETRAINED_ICA_ROOT}"
+  out_dir: "${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing"

@@ -1,0 +1,30 @@
+version: run_heldout_decoding_pre_review_plotter_v1
+
+inputs:
+  observed: outputs/revision/run_heldout_duration_latency_decoding/v1/observed/observed_matrices.npz
+  inference: outputs/revision/run_heldout_duration_latency_decoding/v1/inference/joint_max_inference.npz
+  expected_sha256:
+    observed: 545557d449ab067e7c3ade65a02b48f34d1558f7ecccd11b6571ad6da92255eb
+    inference: 704da69c67f5c1dded78dca6b66eb2fbe1364576733825188665a1d82094be38
+
+pre_review_plotter:
+  repository: ${REPO_ROOT}
+  commit: a8810f5d69028f80cb527a449b1448e3593f626b
+  files:
+    style:
+      path: src/turntaking/viz/_style.py
+      sha256: 0d162a0b3517b5fe72d3323f69f4862ac08a317641926baeba6c57669c6a859a
+    components:
+      path: src/turntaking/viz/components/decoding.py
+      sha256: 3dc45aa38d66ef256b16398542fb7695b8bd8496e7b0fe7b90561c9b29d7bb6a
+    figure:
+      path: src/turntaking/viz/figures/decoding.py
+      sha256: ad1a0b9478cf5153d5c09351dd112adbb7d98efd90db9af874bec843fdb4af56
+
+render:
+  p_threshold: 0.05
+  diagonal_ymax: 0.65
+  png_dpi: 300
+  correct_legacy_axis_unit_text: true
+
+output_root: outputs/revision/run_heldout_duration_latency_decoding_pre_review_plotter/v1

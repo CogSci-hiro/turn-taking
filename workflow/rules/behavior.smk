@@ -1,17 +1,31 @@
-import glob
+TURN_TABLE_OUT = str(out_dir() / "beh" / "turn_table.csv")
+BEHAVIOR_METADATA_GLOB = "*_behavior_metadata.tsv"
 
-BEH_DIR = config["paths"]["beh_dir"]
-OUT_DIR = config["paths"]["out_dir"]
 
-BEH_ROOT = OUT_DIR + "/beh"
-BEH_TSVS = sorted(glob.glob(BEH_DIR + "/*_metadata.tsv"))
+def behavior_metadata_targets() -> list[str]:
+    targets: list[str] = []
+
+    for subject in preprocessing_subjects():
+        for task in preprocessing_tasks():
+            for run in preprocessing_runs():
+                if _keep_preprocessing_combo(subject, task, run):
+                    targets.append(behavior_metadata_tsv_path(subject, task, run))
+
+    if len(targets) == 0:
+        raise WorkflowError(
+            "No behavior metadata targets resolved from the preprocessing pipeline."
+        )
+
+    return targets
 
 rule beh_turn_table:
     input:
-        config="workflow/config.yaml",
-        tsvs=BEH_TSVS
+        tsvs=lambda wildcards: behavior_metadata_targets()
     output:
-        csv=BEH_ROOT + "/turn_table.csv"
+        csv=TURN_TABLE_OUT
+    params:
+        config_path=str(CONFIG_FILE),
+        pythonpath_env=pythonpath_shell_env()
     threads:
         light_threads()
     resources:
@@ -19,5 +33,8 @@ rule beh_turn_table:
     shell:
         r"""
         set -euo pipefail
-        python -m turntaking.cli.main beh-turn-table --config "{input.config}"
+        {params.pythonpath_env}
+        python -m turntaking.cli.main beh-turn-table \
+          --config "{params.config_path}" \
+          --glob-pattern "{BEHAVIOR_METADATA_GLOB}"
         """

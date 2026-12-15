@@ -1,0 +1,47 @@
+version: stream_b_linguistic_predictors_v2
+
+inputs:
+  event_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/analysis_event_manifest_12017.csv
+  pos_root: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/pos_csv
+  ipu_root: ${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1
+  lm_event_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1/lm/events/lm_surprisal
+  lm_contract: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1/INTEGRATION_NOTE.md
+  stanza_model_root: ${TURNTAKING_CACHE_ROOT}/resources/stanza_1.11.1_fr_rhapsodie_charlm
+
+output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_linguistic_predictors/v2
+
+expected:
+  events: 12017
+  participants: 31
+  participant_runs: 243
+
+alignment:
+  interval_decimals: 6
+  ipu_containment_tolerance_s: 1.0e-6
+  no_nearest_fallback: true
+
+content_pos:
+  included: [NOUN, PROPN, VERB, ADJ, ADV]
+  explicitly_excluded: [AUX]
+
+stanza:
+  runtime_version: 1.11.1
+  resources_version: 1.11.0
+  language: fr
+  processors: tokenize,mwt,pos,lemma,depparse
+  packages:
+    tokenize: combined
+    mwt: combined
+    pos: rhapsodie_charlm
+    lemma: combined_nocharlm
+    depparse: rhapsodie_charlm
+  use_gpu: false
+  parsing_unit: maximal_same_speaker_turn_block_by_chronological_ipu_onset
+  permit_sentence_splitting_within_turn: true
+  bulk_documents: 32
+
+design_audit:
+  speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  speech_act_reference: FPP
+  common_numeric_controls: [latency, log_other_duration, run, time_within_run]
+

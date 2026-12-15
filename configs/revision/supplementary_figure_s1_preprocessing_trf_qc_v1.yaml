@@ -1,0 +1,55 @@
+version: supplementary_figure_s1_preprocessing_trf_qc_v1
+
+paths:
+  output_root: outputs/revision/supplementary_figure_s1_preprocessing_trf_qc/v1
+  ica_root: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+  trf_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1
+  emg_root: ${RELEASE_OUTPUT_ROOT}/upstream/emg
+
+inputs:
+  participant_completion_manifest: manifests/participant_completion_manifest.tsv
+  trf_fold_summary: summaries/fold_summary.tsv
+  trf_channel_scores: summaries/channel_fold_scores.tsv
+  trf_execution_manifest: manifests/execution_manifest.tsv
+  emg_diagnostic_envelopes: buffer_validation/diagnostic_envelopes.npz
+  emg_run_mask: masks/run-8.npz
+  emg_policy: policy/frozen_local_emg_mask_v1.json
+  ica_filename: "{subject_id}_task-conversation-ica.fif"
+
+expected:
+  completed_participants: 31
+  heldout_participant_runs: 243
+  points_per_target: 243
+  targets: [erp_voltage, log_alpha_power, log_beta_power]
+  channels_per_fold: 64
+  emg_predictor_excluded_samples: 221
+  emg_response_excluded_samples: 272
+
+figure:
+  basename: Supplementary_Figure_S1_preprocessing_TRF_QC_v1
+  width_in: 8.0
+  height_in: 7.2
+  dpi: 300
+  font_family: DejaVu Sans
+  font_size: 8.0
+  emg_window_seconds: [195.0, 203.0]
+  point_alpha: 0.38
+  point_size: 10
+  jitter_half_width: 0.14
+  palette:
+    blue: "#4C78A8"
+    grey: "#D5D8DC"
+    orange: "#E1812C"
+    dark_grey: "#555B61"
+    voltage: "#4C78A8"
+    log_alpha: "#9DA3A8"
+    log_beta: "#E1812C"
+
+definitions:
+  ica_removed_count: number of unique saved exclusion indices within each fitted ICA solution
+  trf_channel_aggregation: equal arithmetic mean across the 64 saved channel-level scores within each held-out participant-run and target
+  predictive_r2: saved full held-out prediction including its fitted intercept
+  variance_ratio: 100 * mean across channels of Var(feature prediction) / Var(original target), using each saved held-out sample mask
+  emg_source_units: V^2
+  emg_display_units: microvolt^2
+  emg_display_multiplier: 1.0e12

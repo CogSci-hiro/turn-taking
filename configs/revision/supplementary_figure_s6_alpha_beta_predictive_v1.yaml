@@ -1,0 +1,55 @@
+role: supplementary_figure_s6_alpha_beta_predictive
+version: supplementary_figure_s6_alpha_beta_predictive_v1
+status: frozen_rendering_configuration
+
+paths:
+  alpha_root: ${TURNTAKING_CACHE_ROOT}/analysis/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+  beta_root: ${TURNTAKING_CACHE_ROOT}/analysis/beta_only_alternative_model_comparison/v1_saved_original_recovery
+  output_root: outputs/revision/supplementary_figure_s6_alpha_beta_predictive/v1
+
+expected_sha256:
+  alpha:
+    summary: 54f82bc7c9f5fa7b936e1e3ed5fa7f3f2d499188949eca193c6ae0ace4c279b0
+    participants: 0bb566dea77186d9c4c84b9260811f428523f06c64228eb3a08a276d236ca33d
+    aggregation: bbdfcd94e1f12c0f1d53109a3cb387f84bc54c643e59800948ec6487018bd95a
+    verification: 94cd4318b36f8064c227e1357f0158047274f452e5ef2e2cc344f659ed066aad
+    provenance: bee129b1056817147d4c732a2d87cf9b0a2a5a49d791734da1e1111f174a0f6e
+    manifest: 3e79ffb3772595b32b34d718eb319488b5f0687494b8b432a03a0a296e21a47c
+    preflight: effeb59594961172f4d586e5fac9964317e9eaea4e21569779a08f0b396ddbe2
+    bootstrap_schedule: f0506db40cc670f4db6a8241bee1059c07eed45fc88125aa3ba8d54bd28ce5f6
+  beta:
+    summary: e536a7e7421a2d4b510cae5f902ea83844fc5ed8ebfff11dea3e1d20d9c88cde
+    participants: 0bb837ceb7f55aea51287a628e89510aed6b05f5ef900e2c7e68f9b383599684
+    aggregation: b597bdc1636546ba531e802cd7a661b00bf9079a0daed26434e5df891b9c13bb
+    verification: 105d19966fe0739ca1f1996815d4dff6154abb4d7c012b0b2240e4b0baf804a2
+    provenance: c7e5a02add82f6a60b66e8a67274bcd5325067d5efa3a4d6e3d7a1b38177bea0
+    manifest: 280eb92aa9ab9afa3b17ed161ad6042524dbccd8423678162a8c39f0e1cd9e70
+    preflight: 880c8b403b00dddd8009b39dd7488384c46b99d010bf8b77322c8cdee0ca6508
+    bootstrap_schedule: f0506db40cc670f4db6a8241bee1059c07eed45fc88125aa3ba8d54bd28ce5f6
+
+signals:
+  alpha:
+    source_signal: log_alpha_power
+    heading: 'Alpha · 8–12 Hz'
+  beta:
+    source_signal: log_beta_power
+    heading: 'Beta · 13–30 Hz'
+
+rows:
+  - {key: self_speech_act, label: Self speech act, events: 12017}
+  - {key: content_word_count, label: Content-word count, events: 12014}
+  - {key: total_surprisal, label: Total surprisal, events: 11809}
+  - {key: mean_dependency_length, label: Dependency length, events: 7475}
+
+style:
+  figure_size_inches: [11.4, 8.0]
+  dpi: 300
+  output_basename: Supplementary_Figure_S6_alpha_beta_predictive_v1
+  participant_color: '#2F6DB2'
+  participant_alpha: 0.62
+  heatmap_negative_color: '#709BCB'
+  heatmap_zero_color: '#FFFFFF'
+  heatmap_lower_limit: -0.013
+  difference_padding_fraction: 0.06
+  beeswarm_x_threshold_fraction: 0.024
+  beeswarm_y_step: 0.062

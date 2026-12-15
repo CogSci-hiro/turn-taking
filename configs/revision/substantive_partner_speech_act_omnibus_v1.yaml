@@ -1,0 +1,65 @@
+role: substantive_partner_speech_act_omnibus
+version: substantive_partner_speech_act_omnibus_v1
+inputs:
+  reference_worktree: ${REPO_ROOT}
+  reference_commit: f9338db8c997c11fdecbec4aa83772b52a2469b4
+  reference_config: ${REPO_ROOT}/configs/revision/final_partner_controlled_lmeeeg_v1.yaml
+  reference_results: ${REPO_ROOT}/results/final_partner_controlled_lmeeeg/v1
+  expected_sha256:
+    reference_config: 9310a4dd0e57bc32155dbd90224229a0ebfd9d8040c4f42093c8af6ab4a8d75e
+    frozen_analysis: 3cbf7d04a315c3f33ae098d469ca5c1ac2c328db4cc9f5aa8f1613ab7e5d72eb
+    fixed_design_matrix: ec7763fb2cdd6199196befa4c16659ed40dfdcb3e1203a492682de1012695eb3
+    reused_scaling_constants: bac2e263a834efe4fd7999efbf9c76cc434120dc0ee3c18b79b500bf0ecd8611
+    scaled_model_metadata: 3ce8db1db15c5f4963d18687fe6670bb153a62a3bf278134d484aa0f75af196f
+    observed_maps_erp_voltage: f2bbbc81d5cc413355a15e2c336bbccdb4af916ef03b737f6d2f16271ad59a0a
+    observed_fit_diagnostics: 53978ce240d63cab598bb8496e382636b6ed2c44be411dccbf0b025e015dc652
+    provenance: a89894b561a3f4cb4c2319e69e0160df9f60b43f2f5e20a47c26b690389bfbce
+    source_voltage_checkpoint_tree: 3eebf345841d8198503f3bea2ff72658115435f25d6ad774b043422c6ce7d96f
+  expected_input_hashes:
+    step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+    partner_metadata: 6b9f8cec1388a48589aa2bd83dcf69b04fadfc2dfe3b88a2c76ab3ef35646def
+    epochs: 3418da85f8ea625037cba2551f170cca43ffb71e06e26faf068d90a0ce3b6dcc
+    paired_metadata: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+execution:
+  output_dir: results/substantive_partner_speech_act_omnibus/v1
+  workers: 1
+  numerical_threads: 1
+  minimum_free_disk_gib: 1.5
+  minimum_available_memory_gib: 3.5
+model:
+  formula: >-
+    y ~ latency + log_self_duration + log_other_duration + partner_speech_act +
+    partner_speech_fraction + run + time_within_run + (1|subject_id)
+  partner_speech_act_reference: FPP
+  partner_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  tested_columns:
+    - partner_speech_act[T.SPP]
+    - partner_speech_act[T.MISC/other]
+  required_unrestricted_columns:
+    - Intercept
+    - partner_speech_act[T.Mixed]
+    - partner_speech_act[T.Unknown/unresolved]
+    - latency
+    - log_self_duration
+    - log_other_duration
+    - partner_speech_fraction
+    - run
+    - time_within_run
+inference:
+  method: WCR-S_restricted_cluster_jackknife_score_bootstrap
+  independent_unit: dyad_id
+  restriction_df: 2
+  statistic: CV1_Wald_divided_by_2
+  covariance_relative_eigenvalue_tolerance: 1.0e-12
+  n_resamples: 1000
+  seed: 202610071
+  weight_distribution: rademacher
+  tfce: {start: 0.0, step: 0.2, tail: upper}
+  adjacency: {kind: mne_standard_1020_delaunay, montage: standard_1020, temporal: nearest_neighbor, connect_signals: false}
+  correction: voltage_channel_time_maximum_plus_one_single_family
+  checkpoint_every: 1
+claims:
+  exploratory: true
+  endpoint_of_current_speech_act_followup: true
+  no_individual_contrast_inference: true
+  no_causal_or_mediation_claim: true

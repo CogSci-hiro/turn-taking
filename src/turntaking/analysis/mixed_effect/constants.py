@@ -19,7 +19,6 @@ EPOCH_FILE_PATTERN: Final[re.Pattern[str]] = re.compile(
 # Output filtering
 DROP_COLUMN_SUBSTRINGS: Final[tuple[str, ...]] = (
     "_n_",    # e.g., self_n_words
-    "_rate",  # e.g., self_rate
 )
 
 DROP_COLUMN_EXACT: Final[set[str]] = {

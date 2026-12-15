@@ -1,0 +1,62 @@
+role: final_elife_step1_input_freeze
+version: step1_input_freeze_v1
+status: audit_configuration
+paths:
+  output_root: outputs/revision/step1_input_freeze/v1
+  cohort_trf_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1
+  stream_a_config: ${REPO_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+  stream_a_config_snapshot: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/config_snapshot.yaml
+  stream_a_contract: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/frozen_execution_contract.json
+  stream_a_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  stream_a_fold_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  stream_a_identity_validation: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/frozen_inputs/trf_identity_validation.tsv
+  stream_a_emg_policy: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_launch_readiness/v1/policy/cohort_emg_qc_policy_v1.json
+  stream_a_source_module: ${REPO_ROOT}/src/turntaking/revision/trf_stream_a_cohort_refit.py
+  main_analysis_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  epoch_configuration: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/approved_configuration.yaml
+  epoch_source_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/source_input_manifest.yaml
+  epoch_schema: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/schema.json
+  epoch_provenance: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/provenance.json
+  epoch_h5: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/paired_epochs.h5
+  epoch_metadata: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/paired_event_metadata.csv
+  artifact_decisions: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/artifact_decisions.csv
+  delivery_validation: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/handoff/delivery_validation.json
+  stream_e_worktree: ${REPO_ROOT}
+  stream_e_pilot_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_pilot/v1
+  stream_e_full_root: ${REPO_ROOT}/outputs/revision/temporal_generalisation_full_cohort/v2
+  stream_e_pilot_source: ${REPO_ROOT}/src/turntaking/revision_statistics/temporal_generalisation_pilot.py
+  stream_e_full_source: ${REPO_ROOT}/src/turntaking/revision_statistics/temporal_generalisation_full_cohort.py
+expected:
+  participants: 31
+  runs: 243
+  target_fold_outputs: 729
+  events: 12017
+  channels: 64
+  outcomes:
+  - erp_voltage
+  - log_alpha_power
+  - log_beta_power
+  feature_version: stream_b_lm_regeneration_v1
+  trf_output_version: stream_a_cohort_lm_regenerated_v1
+  stored_samples: 174
+  stored_offsets:
+  - -141
+  - 32
+  statistical_samples: 128
+  statistical_offsets:
+  - -128
+  - -1
+  sfreq_hz: 64.0
+  nested_outer_match_atol: 2.0e-06
+policy:
+  hash_chunk_mib: 8
+  no_array_copy: true
+  no_model_fit: true
+  no_cache_regeneration: true
+  target_independent_decoder_cache_keys:
+  - adjusted
+  - event_ids
+  - channel_names
+  - times
+  - selected_trf_alpha

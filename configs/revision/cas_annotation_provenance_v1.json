@@ -1,0 +1,15 @@
+{
+  "annotation_definition_last_commit": "d8c2798b6a214ffc69eb2972c433c6eb0057059d",
+  "annotation_definition_sha256": "635aa11fac09ec0a76e6fb4c2e066c13410b7d8360b56f2ec87636185a3a4ab1",
+  "head": "1006697319129479c6bbc65d991af1b55e4dd11b",
+  "pairing_script_last_commit": "b0a7ebb4c9c039687f4d6c39dcb161076d23faaf",
+  "pairing_script_sha256": "4e8d03c45ae575ad870a239f96b2ea8bbc892388266561395d1ef94b58832906",
+  "semantic_clarification": "FPP = first pair part; SPP = second pair part (user-provided clarification).",
+  "unresolved_provenance": [
+    "annotator identities",
+    "annotation protocol/manual beyond the label inventory",
+    "inter-annotator reliability and adjudication records",
+    "source annotation version identifier"
+  ],
+  "working_tree_dirty": true
+}

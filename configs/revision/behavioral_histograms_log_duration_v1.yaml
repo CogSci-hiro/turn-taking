@@ -1,0 +1,92 @@
+role: final_elife_revision_behavioral_histograms_log_duration
+version: behavioral_histograms_self_speech_act_v2
+status: frozen_plotting_configuration
+
+paths:
+  master_event_table: ${TURNTAKING_CACHE_ROOT}/manifests/section1_master_event_table.csv
+  run_manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+  section1_checks: ${TURNTAKING_CACHE_ROOT}/reports/section1_preparation_checks.json
+  saved_behavioral_event_table: outputs/revision/behavioral_histograms_log_duration/v1/source_events_and_eligibility.csv
+  reference_histogram_values: outputs/revision/behavioral_histograms_log_duration/v1/histogram_values.csv
+  self_speech_act_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  self_speech_act_mapping_summary: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/mapping_summary.json
+  original_repository: ${REPO_ROOT}
+  output_root: outputs/revision/behavioral_histograms_log_duration/v2_self_speech_act
+
+authoritative_hashes:
+  master_event_table: f1cfca6882858aad9f9b042e345e16bf3ff014a038a412ba1147448cf26b2e96
+  run_manifest: ad65c7192b7580567ae2849c9fb08c395a7fd56ad9af72ae69d28fd31a0bc86e
+  section1_checks: 86350fa9e7a07b43abde4dc37b1e8665599770a0fcbccf1cd987e19b756b8095
+  saved_behavioral_event_table: dac6fbc8e0d22647381d7af550c71946deaf44434c884d2f6e9e671b673ec65f
+  reference_histogram_values: 20cd9c9cafceb40492da31275f091c8faa83f69c6e572f128ab18d962b6bcf02
+  self_speech_act_mapping: 057cf6e9fe579213786a0d4dce6c8b10995d9d569c20b10b58cb1fffa2b66159
+  self_speech_act_mapping_summary: f84f098b596732f6b679c43b98a34f3c18df8047422c1b845bb63ce5d95b53c8
+
+legacy_plotter:
+  repository_commit: a8810f5d69028f80cb527a449b1448e3593f626b
+  repository_path: src/turntaking/viz/figures/behavior.py
+  sha256: 8ee6b08aba2dcf2aea4f15cfb393388c6cec539e79d5c2f503ae4a4f2712ec89
+  local_path: src/turntaking/viz/figures/behavior.py
+  figure_profile: jneuro_2col
+
+sample:
+  cohort_status: included
+  expected_participants: 32
+  expected_runs: 251
+  event_weighting: pooled events; one count per eligible event
+  placeholder_annotation: '#'
+  matching_window_seconds: 4.0
+  matching_window_rule: self_onset - 4 <= partner_offset < self_onset + 4
+  selection_rule: nearest absolute offset; first source row breaks ties
+  duration_panel_latency_window_seconds: [-1.0, 1.0]
+  displayed_latency_window_seconds: [-4.0, 4.0]
+  maximum_self_duration_seconds: 6.0
+  boundary_rule: strict display and inclusion limits, matching the committed plotter
+  minimum_self_duration_seconds: null
+  minimum_duration_note: no 100-ms lower-duration threshold is applied
+  included_event_policy: frozen 12017-event mapping joined by unique stable event_id
+  excluded_trials_definition: broad legacy behavioural matches with 1 <= absolute signed latency < 4 seconds and 0 < self duration < 6 seconds
+  reference_duration_histogram_total: 14565
+  reference_latency_histogram_total: 19187
+
+histograms:
+  normalization: count
+  duration:
+    field: self_duration
+    definition: positive self_duration in seconds displayed on a logarithmic x-axis
+    bins: 75
+    range_rule: geometric edges obtained by exponentiating equal-width eligible ln-duration edges
+    xlabel: Response duration (s)
+  latency:
+    field: latency_4s
+    bins: 100
+    range_seconds: [-4.0, 4.0]
+    bin_width_seconds: 0.08
+    xlabel: Response latency (s)
+
+export:
+  formats: [svg, png]
+  dpi: 300
+  pad_inches: 0.02
+
+display:
+  categories: [FPP, SPP, Other/unaligned included]
+  neutral_remainder_definition: retained MISC/other, Mixed, Unknown/unresolved plus inside-window events outside the frozen SELF mapping
+  colors:
+    FPP: '#269569'
+    SPP: '#8C64B1'
+    Other/unaligned included: '#D8C3A5'
+    Excluded trials: '#D3D3D3'
+  outlines:
+    FPP: '#176B4A'
+    SPP: '#63417F'
+    Other/unaligned included: '#9C7C54'
+    Excluded trials: '#8F8F8F'
+  fill_alpha: 0.45
+  outline_alpha: 0.95
+
+prohibitions:
+  model_fitting: false
+  preprocessing: false
+  statistical_testing: false
+  pseudocount: false

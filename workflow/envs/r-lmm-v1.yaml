@@ -1,0 +1,14 @@
+name: turntaking-r-lmm-v1
+channels: [conda-forge]
+dependencies:
+  - r-base=4.5.3
+  - r-jsonlite=2.0.0
+  - r-yaml=2.3.12
+  - r-digest=0.6.39
+  - r-lme4=2.0.1
+  - r-matrix=1.7_4
+  - r-minqa=1.2.8
+  - r-nloptr=2.2.1
+  - r-rcppeigen=0.3.4.0.2
+  - r-rdpack=2.6.6
+  - r-reformulas=0.4.4

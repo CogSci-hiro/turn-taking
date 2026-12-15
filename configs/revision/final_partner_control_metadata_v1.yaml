@@ -1,0 +1,81 @@
+role: final_elife_partner_control_metadata_preparation
+version: final_partner_control_metadata_v1
+status: frozen_metadata_preparation
+
+paths:
+  output_root: outputs/revision/final_partner_control_metadata/v1
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  canonical_metadata: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/paired_event_metadata.csv
+  anais_root: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/anais
+  stream_b_event_join: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1/event_level_join.csv
+  stream_b_annotation_units: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1/annotation_units.csv
+  stream_b_ipu_clock: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1/ipu_clock_validation.csv
+  stream_b_textgrid_inventory: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1/textgrid_file_inventory.csv
+  stream_b_provenance: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1/provenance.json
+  stream_b_mapping_code: ${REPO_ROOT}/src/turntaking/revision/speech_act_audit.py
+  stream_d_self_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  stream_d_classification_code: ${REPO_ROOT}/src/turntaking/revision_statistics/full_speech_act_control.py
+  decoder_exclusion_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/decoder_trf_exclusion_sets.csv
+
+authoritative_step1:
+  commit: 08868111
+  manifest_repository_path: outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+
+expected:
+  events: 12017
+  participants: 31
+  participant_runs: 243
+  dyads: 17
+  conversation_duration_s: 240.0
+
+speech_act:
+  levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  reference: FPP
+  exact_tolerance_s: 1.0e-6
+  positive_overlap_tolerance_s: 1.0e-9
+  accepted_unique_geometry: action_contains_ipu
+  no_nearest_fallback: true
+  use_full_data_pairing: false
+  selected_partner_only: true
+
+occupancy:
+  window_start_s: -2.0
+  window_stop_s: 0.0
+  interval: left_closed_right_open
+  denominator_s: 2.0
+  source: canonical self_annotation_path and partner_annotation_path IPU CSV intervals
+  operational_resolution: IPU-based speech occupancy; whole-IPU spans retain any short internal pauses implicit in the IPU definition
+  missing_coverage_policy: preserve event and set covariates unavailable; never treat missing coverage as silence
+
+model:
+  formula: >-
+    signal ~ latency + log_self_duration + log_other_duration +
+    partner_speech_act + partner_speech_fraction + run + time_within_run
+  run_is_numeric: true
+  self_speech_act_in_base_controls: false
+  composition_fractions_are_descriptive_only: true
+
+decoding:
+  outer: leave_one_complete_run_out_within_participant
+  inner: leave_one_remaining_complete_run_out_within_participant
+  transformations: fit_within_training_partition_only
+  unseen_category_policy: explicit_nonestimable_fold_if_unseen_in_evaluation; never silently merge
+  absent_everywhere_policy: omit all-zero contrast for that fold and record; never merge categories
+
+figure:
+  width_inches: 6.4
+  height_inches: 2.2
+  dpi: 300
+  colors:
+    partner_only: '#4C78A8'
+    self_only: '#F58518'
+    both: '#7A5195'
+    neither: '#B8B8B8'
+
+guards:
+  no_lmm_fitting: true
+  no_decoding_fitting: true
+  no_null_distributions: true
+  no_trf_or_epoch_regeneration: true
+  no_event_exclusion: true
+  no_push_or_merge: true

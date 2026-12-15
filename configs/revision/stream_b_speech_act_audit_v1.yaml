@@ -1,0 +1,34 @@
+version: stream_b_speech_act_audit_v1
+inputs:
+  anais_root: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/anais
+  full_data_csv: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/anais/full_data.csv
+  full_run_manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+  full_master_event_table: ${TURNTAKING_CACHE_ROOT}/manifests/section1_master_event_table.csv
+  frozen_master_event_table: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/frozen_inputs/section1_master_event_table_31p.csv
+  trial_retention: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/trial_retention.csv
+  retained_event_metadata: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/paired_event_metadata.csv
+  cas_provenance: ${REPO_ROOT}/configs/revision/cas_annotation_provenance_v1.json
+output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_speech_act_audit/v1
+mapping:
+  exact_tolerance_s: 1.0e-06
+  positive_overlap_tolerance_s: 1.0e-09
+  no_nearest_fallback: true
+  preserve_ambiguous_candidates: true
+expected:
+  frozen_rows: 18964
+  candidate_rows: 14158
+  retained_rows: 12017
+  full_source_run_rows: 251
+  textgrid_files: 120
+  paired_export_rows: 4320
+design_audit:
+  rare_level_event_count: 20
+  fixed_numeric_predictors:
+  - latency
+  - log_self_duration
+  - log_other_duration
+  - run
+  - time_within_run
+  scopes:
+  - candidate
+  - retained

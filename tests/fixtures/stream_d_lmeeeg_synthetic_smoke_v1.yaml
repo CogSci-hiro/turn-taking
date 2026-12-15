@@ -1,0 +1,41 @@
+role: exploratory_provisional_subject_intercept_lmeeeg
+status: bounded_engineering_smoke_only
+
+execution:
+  mode: bounded_synthetic_smoke
+  output_dir: results/stream_d_lmeeeg_exploratory_v1/synthetic_smoke
+  overwrite: false
+
+model:
+  formula: >-
+    signal ~ latency + log_self_duration + log_other_duration + run +
+    time_within_run + (1 | subject_id)
+  grouping_factor: subject_id
+  random_slopes: false
+  dyad_id_retained_not_modelled: true
+
+statistical_time_masks:
+  erp_voltage: {start_s: -0.2, stop_s: 0.2, status: synthetic_only}
+  log_alpha_power: {start_s: -0.2, stop_s: 0.2, status: synthetic_only}
+  log_beta_power: {start_s: -0.2, stop_s: 0.2, status: synthetic_only}
+
+adjacency:
+  kind: explicit_edges
+  edges: [[Cz, Pz]]
+  temporal_method: nearest_neighbor
+
+inference:
+  n_resamples: 19
+  seed: 93017
+  tail: two_sided
+  tfce_threshold: {start: 0.0, step: 0.2}
+  correction_family: joint_2_predictors_3_signals_channels_times
+  shared_schedule: true
+
+synthetic_smoke:
+  seed: 73021
+  n_subjects: 8
+  events_per_subject: 10
+  channel_names: [Cz, Pz]
+  time_seconds: [-0.2, -0.1, 0.0, 0.1, 0.2]
+  purpose: engineering_only_not_calibration

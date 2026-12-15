@@ -23,6 +23,7 @@ TSV_GLOB_PATTERN: str = "*_metadata.tsv"
 class TurnTablePaths:
     beh_dir: Path
     out_csv: Path
+    tsv_glob_pattern: str = TSV_GLOB_PATTERN
 
 
 def build_turn_table(paths: TurnTablePaths) -> pd.DataFrame:
@@ -54,9 +55,11 @@ def build_turn_table(paths: TurnTablePaths) -> pd.DataFrame:
     - in_analysis_window    (latency in (-1, 1))
     - source_file           (filename only; helpful for debugging)
     """
-    tsv_paths = sorted(paths.beh_dir.glob(TSV_GLOB_PATTERN))
+    tsv_paths = sorted(paths.beh_dir.glob(paths.tsv_glob_pattern))
     if len(tsv_paths) == 0:
-        raise FileNotFoundError(f"No metadata TSV files found under: {paths.beh_dir} (pattern: {TSV_GLOB_PATTERN})")
+        raise FileNotFoundError(
+            f"No metadata TSV files found under: {paths.beh_dir} (pattern: {paths.tsv_glob_pattern})"
+        )
 
     frames: list[pd.DataFrame] = []
     for tsv_path in tsv_paths:

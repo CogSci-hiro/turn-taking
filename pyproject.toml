@@ -4,19 +4,23 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "turntaking"
-version = "0.0.0"
-description = "Turn-taking analysis package (skeleton)"
+version = "1.0.0"
+description = "Reproducible turn-taking analyses for the eLife revision"
 requires-python = ">=3.10"
 
 dependencies = [
   "h5py",
+  "lxml",
   "mne",
   "numpy",
   "pandas",
   "pyarrow >= 14.0",
   "seaborn",
+  "scikit-learn",
+  "scipy",
   "cairosvg",
-  "pillow"
+  "pillow",
+  "PyYAML",
 ]
 
 [project.optional-dependencies]
@@ -27,3 +31,4 @@ test = [
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["archived_reference: reads saved scientific outputs or artwork from prior runs"]

@@ -1,0 +1,66 @@
+role: revised_primary_lmeeeg
+version: revised_primary_lmeeeg_v1
+inputs:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  partner_handoff: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json
+  full_lmm_output: ${REPO_ROOT}/outputs/revision/final_full_lmm/v1
+  self_speech_act_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  self_speech_act_mapping_summary: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/mapping_summary.json
+  self_speech_act_category_counts: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/category_counts.csv
+  expected_sha256:
+    step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+    partner_handoff: 8829861f6c359b3e10330ed8c473ddc66a898dfb86424938961c5b17a1f7943a
+    partner_metadata: 6b9f8cec1388a48589aa2bd83dcf69b04fadfc2dfe3b88a2c76ab3ef35646def
+    scaling_constants: 66d9787b2928273b6863bc59836fc26a16ab76d783745434995886f04e422266
+    self_speech_act_mapping: 057cf6e9fe579213786a0d4dce6c8b10995d9d569c20b10b58cb1fffa2b66159
+    self_speech_act_mapping_summary: f84f098b596732f6b679c43b98a34f3c18df8047422c1b845bb63ce5d95b53c8
+    self_speech_act_category_counts: 7b58d50e4707cda69c731895e9f610e234c55df03e659c753a2a6bdde17cce04
+    epochs: 3418da85f8ea625037cba2551f170cca43ffb71e06e26faf068d90a0ce3b6dcc
+    paired_metadata: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+execution:
+  output_dir: results/revised_primary_lmeeeg/v1
+  workers: 1
+  numerical_threads: 1
+  minimum_free_disk_gib: 0.7
+  minimum_resume_free_disk_gib: 0.4
+  minimum_available_memory_gib: 5.0
+  pilot_channels: [0]
+model:
+  base_terms: [log_other_duration, partner_speech_act, partner_speech_fraction, run, time_within_run]
+  formulas:
+    MD: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + log_self_duration + (1|subject_id)
+    ML: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + latency + (1|subject_id)
+    MA: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + self_speech_act + (1|subject_id)
+  targets:
+    MD: [log_self_duration]
+    ML: [latency]
+    MA: ["self_speech_act[T.SPP]", "self_speech_act[T.MISC/other]", "self_speech_act[T.Mixed]", "self_speech_act[T.Unknown/unresolved]"]
+  partner_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  self_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  reference: FPP
+  grouping_factor: subject_id
+  optimizer_retries: [powell, cg]
+  run_is_numeric: true
+inference:
+  method: WCR-S_restricted_cluster_jackknife_score_bootstrap
+  independent_unit: dyad_id
+  maximum_resamples: 500
+  batch_size: 50
+  futility_exceedance_threshold: 8
+  seeds: {MD: 202610071, ML: 202610072, MA: 202610073}
+  weight_distribution: rademacher
+  covariance_relative_eigenvalue_tolerance: 1.0e-12
+  tfce: {start: 0.0, step: 0.2}
+  continuous_tail: two_sided
+  categorical_tail: upper
+  within_target_maximum: three_signals_channels_times_and_both_tails_when_applicable
+  across_target_correction: bonferroni_3
+  plus_one_horizon_denominator: 501
+  marginal_coefficient_reconstruction_abs_tolerance: 2.0e-7
+  adjacency: {kind: mne_standard_1020_delaunay, montage: standard_1020, temporal: nearest_neighbor, connect_signals: false}
+claims:
+  separate_target_models: true
+  no_unique_contribution_claim: true
+  previous_p_value_comparison_descriptive_only: true
+  partner_overlap_disclosure_required: true
+  no_followups_decoding_or_calibration: true

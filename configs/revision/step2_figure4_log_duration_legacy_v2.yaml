@@ -1,0 +1,93 @@
+role: final_elife_descriptive_erp_log_duration_legacy_plotter
+version: step2_figure4_log_duration_legacy_v2
+status: frozen_plotting_configuration
+
+paths:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  previous_step2_root: outputs/revision/step2_figure4_descriptive_erp/v1
+  output_root: outputs/revision/step2_figure4_descriptive_erp/v2_log_self_duration_legacy
+  original_pre_review_repository: ${REPO_ROOT}
+
+authoritative_step1:
+  commit: 08868111
+  manifest_repository_path: outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+
+previous_step2:
+  commit: 5fcfe6566e5b61c5fa887d196c6dcd61d3878335
+  assignment_file: event_assignments.csv
+  participant_waveform_file: participant_waveforms.npz
+  summary_file: plotted_group_summaries.csv
+  bootstrap_schedule_file: dyad_bootstrap_schedule.csv
+
+legacy_plotter:
+  repository_commit: a8810f5d69028f80cb527a449b1448e3593f626b
+  entrypoint: turntaking.viz.figures.erp.plot_electrode_time_course
+  source_files:
+    src/turntaking/viz/figures/erp.py: 2fbd8e29fbe3c8659a446b5b149c188d58268858b45315ff61d9d57f7bc5222c
+    src/turntaking/viz/components/electrodes.py: 05bd38f5532f6ea9798b9c40983899c811dc6b04267876ddd5b91688ddf97e97
+    src/turntaking/viz/_style.py: 0d162a0b3517b5fe72d3323f69f4862ac08a317641926baeba6c57669c6a859a
+  adapter_policy: reuse_outer_panel_layout_and_style_constants_replace_only_panel_data_and_uncertainty_drawer
+
+expected:
+  participants: 31
+  participant_runs: 243
+  events: 12017
+  channels: 64
+  samples: 174
+  sfreq_hz: 64.0
+  outcome: erp_voltage
+  outcome_index: 0
+  electrodes: [Fz, Pz]
+  stored_time_seconds: [-2.203125, 0.5]
+  statistical_time_seconds: [-2.0, -0.015625]
+
+splits:
+  duration:
+    field: log_self_duration
+    source_field: self_duration
+    definition: natural_log_of_self_duration_seconds
+    units: log_seconds
+    lower_label: Shorter duration
+    upper_label: Longer duration
+  latency:
+    field: latency
+    units: seconds
+    lower_label: Shorter latency
+    upper_label: Longer latency
+  lower_rule: value <= participant median
+  upper_rule: value > participant median
+  pooling: all canonical retained events across runs within participant
+  tie_policy: retain median ties in lower group
+  # Matches the authoritative metadata-construction validation in prepare.py.
+  log_definition_absolute_tolerance: 1.0e-10
+
+averaging:
+  first_level: arithmetic mean of available trials within participant and condition
+  group_level: arithmetic mean of participant waveforms with equal participant weights
+  missing_policy: respect valid_lag_mask and finite adjusted values; never interpolate, smooth, zero-fill, or substitute original data
+
+bootstrap:
+  unit: dyad
+  repetitions: 5000
+  seed: 20261005
+  confidence_percent: 95
+  interval: pointwise percentile
+  interpretation: descriptive uncertainty only; not a corrected hypothesis test
+
+plot:
+  display_time_seconds: [-1.5, 0.5]
+  display_time_milliseconds: [-1500, 500]
+  legacy_y_limits_uv: [-2.8, 1.9]
+  use_step2_row_limits_to_avoid_clipping: true
+  negative_voltage_up: true
+  export_dpi: 300
+  output_basename: figure4_descriptive_log_self_duration_median_split_erp_v2
+
+prohibitions:
+  baseline_correction: false
+  detrending: false
+  additional_filtering: false
+  nuisance_refitting: false
+  smoothing: false
+  interpolation: false
+  inference: false

@@ -1,0 +1,16 @@
+name: turntaking-lm-v1
+channels: [conda-forge]
+dependencies:
+  - python=3.14.0
+  - numpy=2.4.3
+  - pandas=2.3.3
+  # Keep the Torch wheel's OpenMP runtime unique when importing NumPy and Torch together.
+  - libopenblas=0.3.34=pthreads_*
+  - pip
+  - pip:
+      - torch==2.11.0
+      - transformers==5.4.0
+      - tokenizers==0.22.2
+      - safetensors==0.7.0
+# Model weights are external and pinned by configs/revision/
+# stream_b_lm_regeneration_v1.yaml, not downloaded by this environment.

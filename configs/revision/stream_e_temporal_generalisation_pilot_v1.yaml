@@ -1,0 +1,96 @@
+role: descriptive_participant_temporal_generalisation_pilot
+status: frozen_candidate_before_decoding
+paths:
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  stream_a_config: ${REPO_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+  stream_a_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  stream_a_fold_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  stream_a_source_module: ${REPO_ROOT}/src/turntaking/revision/trf_stream_a_cohort_refit.py
+  output_root: outputs/revision/temporal_generalisation_pilot/v1
+versions:
+  pilot: stream_e_temporal_generalisation_pilot_v1
+  feature_version: stream_b_lm_regeneration_v1
+  trf_output_version: stream_a_cohort_lm_regenerated_v1
+  stream_a_commit: 27cb8b22d1554030815bbb2a0e8e50dca6bfc8ff
+selection:
+  participant_count: 3
+  ordering: natural_numeric_subject_id
+  distinct_dyads_preferred: true
+  minimum_complete_runs: 5
+  prohibited_inputs:
+  - previous_eeg_effects
+  - decoding_performance
+signal:
+  name: erp_voltage
+  channels: all_approved_64
+  time_grid:
+    start_s: -2.0
+    stop_s: 0.0
+    interval: left_closed_right_open
+    sfreq_hz: 64.0
+    samples: 128
+  baseline_correction: false
+  detrending: false
+  median_split: false
+  channel_or_time_selection: false
+target:
+  name: log_self_duration
+  definition: natural_log_upcoming_self_ipu_duration
+  controls:
+  - latency
+  - log_other_duration
+  - run
+  - time_within_run
+  intercept: true
+  adjustment: ordinary_least_squares_training_partition_only
+cross_validation:
+  outer: leave_one_complete_run_out
+  inner: leave_one_remaining_complete_run_out
+  event_eligibility: frozen_once_shared_across_all_time_pairs
+  trf_training_residuals: cross_fit_within_permitted_training_runs
+  trf_validation_and_test: fit_and_tune_using_permitted_training_runs_only
+decoder:
+  estimator: linear_ridge
+  intercept: unpenalized
+  channel_scaling: training_only_mean_and_population_sd
+  scaler_transfer: fixed_at_train_time_applied_to_all_test_times
+  alpha_grid:
+    minimum: 0.0001
+    maximum: 1.0e6
+    count: 21
+    spacing: logarithmic_base_10
+  alpha_scope: one_per_participant_outer_fold_shared_all_training_times
+  selection_metric: mean_inner_validation_diagonal_pearson_r
+  averaging: equal_weight_over_approved_times_and_inner_folds
+  tie_break: larger_alpha
+scores:
+  primary: pearson_r_within_heldout_run
+  secondary: r2_against_heldout_residual_target_mean
+  undefined_policy: retain_nan_and_document_never_replace_with_zero
+  outer_run_weighting: equal
+  participant_weighting: equal
+verification:
+  synthetic_seed: 20261003
+  score_reconstruction_atol: 1.0e-06
+  saved_outer_adjustment_atol: 2.0e-06
+  heatmap_r_limits:
+  - -1.0
+  - 1.0
+resources:
+  workers: 1
+  blas_threads: 1
+  unexpected_wall_hours: 12.0
+  unexpected_storage_gib: 4.0
+  minimum_free_disk_gib: 8.0
+  minimum_available_memory_gib: 7.0
+  checkpoint: one_trf_exclusion_set_and_one_outer_decoder_fold
+  prohibit_launch_during_model_comparison: true
+guards:
+  descriptive_feasibility_only: true
+  prohibit_significance_testing: true
+  prohibit_permutations: true
+  prohibit_group_inference: true
+  prohibit_stable_representation_claim: true
+  preserve_sub_011_deferred: true
+  preserve_sub_015_run_3_exclusion: true
+  no_push_or_merge: true

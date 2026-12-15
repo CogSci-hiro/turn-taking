@@ -1,0 +1,50 @@
+role: final_partner_controlled_subject_intercept_lmeeeg
+version: final_partner_controlled_lmeeeg_v1
+inputs:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  step1_commit: 08868111
+  partner_handoff: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json
+  partner_commit: 9556ed51ba441b8bf236df79f7167cf392931ed1
+  full_lmm_output: ${REPO_ROOT}/outputs/revision/final_full_lmm/v1
+  full_lmm_commit: f54b45b64d0e98534e122cdb325ea25bfeedca0f
+execution:
+  output_dir: results/final_partner_controlled_lmeeeg/v1
+  workers: 1
+  numerical_threads: 1
+  minimum_free_disk_gib: 2.5
+  minimum_resume_free_disk_gib_after_all_observed_checkpoints: 1.5
+  minimum_available_memory_gib: 6.0
+  pilot_channels: [0]
+model:
+  formula: >-
+    y ~ latency + log_self_duration + log_other_duration + partner_speech_act +
+    partner_speech_fraction + run + time_within_run + (1|subject_id)
+  estimation: REML
+  grouping_factor: subject_id
+  optimizer_primary: lbfgs
+  optimizer_retries: [powell, cg]
+  partner_speech_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  partner_speech_act_reference: FPP
+  tested_terms: [latency, log_self_duration]
+  run_is_numeric: true
+inference:
+  method: WCR-S_restricted_cluster_jackknife_score_bootstrap
+  independent_unit: dyad_id
+  n_resamples_per_predictor: 1000
+  seeds: {latency: 202610061, log_self_duration: 202610062}
+  weight_distribution: rademacher
+  studentisation: CV1
+  tfce: {start: 0.0, step: 0.2, tail: two_sided}
+  adjacency: {kind: mne_standard_1020_delaunay, montage: standard_1020, temporal: nearest_neighbor, connect_signals: false}
+  correction: predictor_specific_max_over_3_signals_channels_times_then_bonferroni_2
+  null_checkpoint_every: 1
+  marginal_float32_coefficient_reconstruction_abs_tolerance: 2.0e-7
+signals:
+  names: [erp_voltage, log_alpha_power, log_beta_power]
+  array: adjusted
+  time_start_s: -2.0
+  time_stop_s: 0.0
+  interval: left_closed_right_open
+  baseline_correction: false
+  detrending: false
+  additional_filtering: false

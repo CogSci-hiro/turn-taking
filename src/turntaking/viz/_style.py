@@ -18,6 +18,31 @@ DURATION_COLOR_2 = "#8ab8fe"  # carolina blue
 LATENCY_COLOR_1 = "#e50000"  # red
 LATENCY_COLOR_2 = "#ffb19a"  # pale salmon
 
+# Semantic supplementary palette, deliberately separate from the established
+# blue/red duration-versus-latency encoding.
+SUPPLEMENT_TEAL_1 = "#00796b"
+SUPPLEMENT_TEAL_2 = "#80cbc4"
+SUPPLEMENT_PURPLE_1 = "#7b2cbf"
+SUPPLEMENT_PURPLE_2 = "#c8a2e8"
+SELF_COLOR = SUPPLEMENT_TEAL_1
+PARTNER_COLOR = SUPPLEMENT_PURPLE_1
+NEUTRAL_COLOR = "#6f7074"
+COVERAGE_COLORS = (SUPPLEMENT_TEAL_2, SUPPLEMENT_TEAL_1, SUPPLEMENT_PURPLE_2)
+SUPPLEMENT_DIVERGING_COLORS = (
+    SUPPLEMENT_TEAL_1,
+    SUPPLEMENT_TEAL_2,
+    "#ffffff",
+    SUPPLEMENT_PURPLE_2,
+    SUPPLEMENT_PURPLE_1,
+)
+
+# TRF-adjustment figures use a third, non-conflicting family: neutral voltage,
+# amber alpha, and magenta beta/adjusted traces.
+TRF_VOLTAGE_COLOR = "#4a4a4a"
+TRF_ALPHA_COLOR = "#d99a1b"
+TRF_BETA_COLOR = "#c65a9e"
+TRF_SIGNAL_COLORS = (TRF_VOLTAGE_COLOR, TRF_ALPHA_COLOR, TRF_BETA_COLOR)
+
 JOINT_TIMES = (-2.0, -0.8, 0.0)  # times for joint plot
 
 WIDTH = 8.27  # A4

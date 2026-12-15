@@ -1,0 +1,58 @@
+paths:
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1
+  source_manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+  stream_b_integration_note: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1/INTEGRATION_NOTE.md
+  stream_b_readiness: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1/cohort_readiness.tsv
+  stream_b_frozen_specification: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1/specification/frozen_specification.json
+  stream_a_emg_policy: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_launch_readiness/v1/policy/cohort_emg_qc_policy_v1.json
+cohort_refit:
+  version: stream_a_cohort_lm_regenerated_v1
+  feature_version: stream_b_lm_regeneration_v1
+  stream_b_completion_commit: c919b53e78d8571c662ba944a5ae300762e27d58
+  expected_manifest_rows: 251
+  expected_participants: 32
+  expected_ready_participants: 31
+  expected_ready_runs: 243
+  outcomes:
+  - erp_voltage
+  - log_alpha_power
+  - log_beta_power
+  predictor_count: 39
+  target_sfreq_hz: 64.0
+  conversation_duration_s: 240.0
+  lags_samples:
+  - 0
+  - 51
+  alpha_grid:
+    minimum: 0.01
+    maximum: 1.0e8
+    count: 50
+  eeg:
+    source_sfreq_hz: 512.0
+    source_bandpass_hz:
+    - 0.1
+    - 30.0
+    alpha_band_hz:
+    - 8.0
+    - 12.0
+    beta_band_hz:
+    - 13.0
+    - 30.0
+    power_log_floor: 1.0e-30
+    fir_phase: zero
+    fir_design: firwin
+    fir_padding: reflect_limited
+  validity:
+    non_fir_edge_seconds: 0.5
+resources:
+  participant_workers: 1
+  blas_threads: 1
+  worker_memory_budget_gib: 7.16
+  projected_output_gib: 12.0
+  required_free_after_projection_gib: 10.0
+provenance:
+  stream_a_parent_commit: f5c02af6527aba034ac32446554e19cd64bcc338
+  historical_outputs_reused: false
+  predictors_rebuilt_by_stream_a: false
+  no_diagnostic_1_10hz_target: true
+  no_epoch_extraction_or_eeg_inference: true

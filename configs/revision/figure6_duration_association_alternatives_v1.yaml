@@ -1,0 +1,146 @@
+role: final_elife_figure6_duration_association_alternatives
+version: figure6_duration_association_alternatives_v1
+status: frozen_plotting_configuration
+
+paths:
+  primary_root: ${REPO_ROOT}/results/revised_primary_lmeeeg/v1
+  primary_analysis_config: configs/revision/revised_primary_lmeeeg_v1.yaml
+  alpha_root: ${TURNTAKING_CACHE_ROOT}/analysis/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+  alpha_analysis_config: configs/revision/alpha_only_alternative_model_comparison_v1.yaml
+  beta_root: ${TURNTAKING_CACHE_ROOT}/analysis/beta_only_alternative_model_comparison/v1_saved_original_recovery
+  beta_analysis_config: configs/revision/beta_only_alternative_model_comparison_v1.yaml
+  output_root: outputs/revision/figure6_duration_association_alternatives/v1
+
+inputs:
+  primary:
+    alpha_map: final_maps__MD__log_alpha_power.npz
+    beta_map: final_maps__MD__log_beta_power.npz
+    frozen_analysis: frozen_analysis.json
+    provenance: provenance.json
+    verification: verification.json
+    target_signal_results: target_signal_results.csv
+    channel_names: channel_names.json
+    statistical_times: statistical_times_s.npy
+  alternatives:
+    summary: aggregate/four_row_alternative_vs_duration_summary.csv
+    provenance: provenance.json
+    verification: verification.json
+  expected_sha256:
+    primary_alpha_map: b7acf248f255cda024bfa9e169cb13e2e0603a7107980be88591158a6d584d6e
+    primary_beta_map: 2b5908d8182eb72fb771a9c13e2ef316e99e5f2220d188ba13fc413d1c82f865
+    primary_frozen_analysis: 91fa75e7bfcfc5c4688a63b342d58665706b5881277afe3483408676c8695a48
+    primary_provenance: 8babf5f5084285dd9402d9278c359343dd850ffdce7c91b1c2a9cbc00bae10c9
+    primary_verification: 371fdbe9084c5579af3dff3dc803c4184ebb62778c566d5ced6cf1e0097babb0
+    primary_target_signal_results: ce7c82673cca16e80d554dc6e1a8d141f700bd3059a19b7990f88356eed92e23
+    primary_channel_names: c4fd1bc8974ff2b98381d6696d9e2e3416f9e045ee1f7883d456d6184676bfd5
+    primary_statistical_times: f3a8ae69a003d32cf5ee2eb58268a6f14ed6b344d68f6fa0ef1623e278bdf1d6
+    primary_analysis_config: 160c0a2f59645b0f4cda8fba372bd6b2cdafb265d4bc675124ff90e86c415e8b
+    alpha_summary: 54f82bc7c9f5fa7b936e1e3ed5fa7f3f2d499188949eca193c6ae0ace4c279b0
+    alpha_provenance: bee129b1056817147d4c732a2d87cf9b0a2a5a49d791734da1e1111f174a0f6e
+    alpha_verification: 94cd4318b36f8064c227e1357f0158047274f452e5ef2e2cc344f659ed066aad
+    alpha_analysis_config: ec2adc4f99cac6d10b354c09e74d7bc3bb1be2a9a046ff9fb31b4058fab179e6
+    beta_summary: e536a7e7421a2d4b510cae5f902ea83844fc5ed8ebfff11dea3e1d20d9c88cde
+    beta_provenance: c7e5a02add82f6a60b66e8a67274bcd5325067d5efa3a4d6e3d7a1b38177bea0
+    beta_verification: 105d19966fe0739ca1f1996815d4dff6154abb4d7c012b0b2240e4b0baf804a2
+    beta_analysis_config: b6312e6295de30bef17eef407d7e56b6b45ed6ce7f696dc5b40a54a97569ef1f
+
+analysis_identity:
+  target: MD
+  predictor: log_self_duration
+  signals:
+    alpha: log_alpha_power
+    beta: log_beta_power
+  statistic_key: observed_statistic
+  corrected_p_key: final_corrected_p
+  corrected_p_threshold: 0.05
+  expected_significant_nodes:
+    alpha: 825
+    beta: 975
+  expected_channels: 64
+  expected_samples: 128
+  expected_time_seconds: [-2.0, -0.015625]
+  expected_time_step_seconds: 0.015625
+  expected_events: 12017
+  expected_participants: 31
+  expected_participant_runs: 243
+
+topographies:
+  montage: biosemi64
+  nominal_times_s: [-1.0, -0.5, -0.1]
+  nearest_native_times_s: [-1.0, -0.5, -0.09375]
+  nearest_native_indices: [64, 96, 122]
+  temporal_interpolation: false
+  temporal_averaging: false
+  mark_corrected_electrodes: true
+  contour_levels: 6
+  corrected_marker_size: 4.48
+  corrected_marker_fill: '#4B5563'
+  corrected_marker_outline: '#D1D5DB'
+  corrected_marker_edge_width: 0.65
+  extrapolate: head
+  clip_at_head_outline: true
+  contour_linestyle: solid
+  sphere: null
+  geometry_source: mne.viz.plot_topomap
+  geometry_reference: echo Figure 2
+
+alternatives:
+  row_order:
+    - key: self_speech_act
+      label: Self speech act
+    - key: content_word_count
+      label: Content-word count
+    - key: total_surprisal
+      label: Total surprisal
+    - key: mean_dependency_length
+      label: Dependency length
+  estimate_column: mean_MC_minus_MD
+  interval_low_column: bootstrap_95_low_MC_minus_MD
+  interval_high_column: bootstrap_95_high_MC_minus_MD
+  direction: alternative − duration
+  bootstrap_definition: descriptive 95% dyad-bootstrap interval
+  expected_events: [12017, 12014, 11809, 7475]
+  expected_participants: 31
+
+palette:
+  significant_blue: '#485CE7'
+  background_blue: '#485CE7'
+  trace_colour_source: shared_t_colormap
+  background_alpha: 0.12
+  background_linewidth: 0.7
+  significant_alpha: 1.0
+  significant_linewidth: 2.2
+  scalp_stops:
+    - [-1.0, '#485CE7']
+    - [-0.75, '#7685ED']
+    - [-0.50, '#A4AEF3']
+    - [-0.25, '#D1D6F9']
+    - [0.0, '#FFFFFF']
+    - [0.25, '#F8C7D3']
+    - [0.50, '#F08EA8']
+    - [0.75, '#E9567C']
+    - [1.0, '#E21D50']
+
+plot:
+  section_association: Association with log response duration
+  section_alternatives: Alternatives compared with duration
+  alpha_title: Alpha (8–12 Hz)
+  beta_title: Beta (13–30 Hz)
+  trace_y_label: t value
+  trace_x_label: Time from self onset (s)
+  forest_x_label: Δ held-out R² (alternative − duration)
+  colourbar_label: t value
+  output_basename: Figure_6_duration_association_alternatives_v1
+  figure_size_inches: [8.27, 8.7]
+  dpi: 300
+  colourbar_position: below_upper_panels
+  colourbar_vertical_offset: 0.066
+
+prohibitions:
+  model_refitting: false
+  resampling: false
+  trf_regeneration: false
+  eligibility_changes: false
+  temporal_interpolation: false
+  temporal_averaging: false
+  significance_recomputation: false

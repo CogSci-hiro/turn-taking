@@ -10,14 +10,16 @@ suppressPackageStartupMessages({
   library(lme4)
 })
 
+script_file_arg <- commandArgs(trailingOnly = FALSE)[grep("^--file=", commandArgs(trailingOnly = FALSE))]
+if (length(script_file_arg) == 0) {
+  stop("Unable to determine fit_lmm.R path for sourcing preproc.R", call. = FALSE)
+}
+script_dir <- dirname(normalizePath(sub("^--file=", "", script_file_arg[[1]])))
+source(file.path(script_dir, "preproc.R"))
+
 # ================================================================================================
 # Utilities
 # ================================================================================================
-
-scale_z <- function(x) {
-  # scale() returns a matrix with attributes; coerce to plain numeric for safety.
-  as.numeric(scale(x))
-}
 
 ensure_dir <- function(path) {
   if (!dir.exists(path)) dir.create(path, recursive = TRUE, showWarnings = FALSE)
@@ -29,6 +31,47 @@ get_lme4_messages <- function(mod) {
   msg <- mod@optinfo$conv$lme4$messages
   if (is.null(msg)) return("")
   paste(msg, collapse = " | ")
+}
+
+get_cmp_value <- function(cmp_row, candidates, row_index = 2L, required = TRUE) {
+  for (name in candidates) {
+    if (name %in% colnames(cmp_row)) {
+      return(cmp_row[[name]][row_index])
+    }
+  }
+  if (!required) return(NA_real_)
+  stop(
+    paste0(
+      "anova(base, full) is missing expected column(s): ",
+      paste(candidates, collapse = ", "),
+      ". Available columns: ",
+      paste(colnames(cmp_row), collapse = ", ")
+    ),
+    call. = FALSE
+  )
+}
+
+add_fdr_columns <- function(lrt_df) {
+  lrt_df %>%
+    group_by(outcome) %>%
+    mutate(
+      fdr_method = "BH",
+      fdr_family = paste0("outcome:", outcome),
+      fdr_n_tests = sum(is.finite(lrt_p)),
+      fdr_p = if_else(
+        fdr_n_tests > 0L,
+        stats::p.adjust(lrt_p, method = "BH"),
+        as.numeric(NA)
+      ),
+      fdr_sig = case_when(
+        !is.finite(fdr_p) ~ "",
+        fdr_p <= 0.001 ~ "***",
+        fdr_p <= 0.01 ~ "**",
+        fdr_p <= 0.05 ~ "*",
+        TRUE ~ ""
+      )
+    ) %>%
+    ungroup()
 }
 
 model_overview_row <- function(model_id, outcome, predictor, roi, window, family, kind, mod) {
@@ -148,48 +191,11 @@ if (is.null(opt$in_path) || is.null(opt$out_dir)) {
 # I/O + deterministic preprocessing
 # ================================================================================================
 
-df <- readr::read_csv(opt$in_path, show_col_types = FALSE)
-
-required_cols <- c(
-  "subject", "run",
-  "self_duration", "other_duration", "latency", "abs_diff",
-  "baseline_mean_anterior", "baseline_mean_posterior",
-  "tw1_mean_anterior", "tw1_mean_posterior", "tw2_mean_anterior", "tw2_mean_posterior",
-  "tw1_alpha_anterior", "tw1_alpha_posterior", "tw2_alpha_anterior", "tw2_alpha_posterior",
-  "tw1_beta_anterior", "tw1_beta_posterior", "tw2_beta_anterior", "tw2_beta_posterior"
+df <- preprocess_lmm_input(
+  opt$in_path,
+  zscore = isTRUE(opt$zscore),
+  run_as_factor = isTRUE(opt$run_as_factor)
 )
-
-missing <- setdiff(required_cols, colnames(df))
-if (length(missing) > 0) {
-  stop(paste0("Input CSV missing required columns: ", paste(missing, collapse = ", ")), call. = FALSE)
-}
-
-# Ensure subject is a factor with stable ordering
-df <- df %>%
-  mutate(
-    subject = factor(subject, levels = sort(unique(subject)))
-  )
-
-# run: legacy scaled it; we keep default legacy-like behavior (numeric -> zscore)
-if (opt$run_as_factor) {
-  df <- df %>% mutate(run = factor(run))
-} else {
-  df <- df %>% mutate(run = as.numeric(run))
-}
-
-# Z-scoring (legacy-like)
-if (isTRUE(opt$zscore)) {
-  # Only scale numeric columns; never touch factors/characters.
-  # NOTE: timestamp is currently present but not used in models; scaling it would be harmless but confusing.
-  numeric_cols <- df %>%
-    select(where(is.numeric)) %>%
-    colnames()
-
-  numeric_cols <- setdiff(numeric_cols, "timestamp")
-
-  df <- df %>%
-    mutate(across(all_of(numeric_cols), scale_z))
-}
 
 # ================================================================================================
 # Model grid
@@ -218,11 +224,6 @@ predictors <- tibble(
       str_detect(predictor, "_anterior$") ~ "anterior",
       str_detect(predictor, "_posterior$") ~ "posterior",
       TRUE ~ "unknown"
-    ),
-    baseline_roi = case_when(
-      roi == "anterior" ~ "baseline_mean_anterior",
-      roi == "posterior" ~ "baseline_mean_posterior",
-      TRUE ~ NA_character_
     )
   )
 
@@ -232,17 +233,13 @@ outcomes <- tibble(
   outcome = c("self_duration", "latency"),
   base_covariates = c(
     # Predict self_duration from interaction-relevant nuisances
-    "latency + other_duration + abs_diff + run",
+    "latency + other_duration",
     # Predict latency similarly, plus self_duration
-    "self_duration + other_duration + abs_diff + run"
+    "self_duration + other_duration"
   )
 )
 
-grid <- tidyr::crossing(outcomes, predictors) %>%
-  mutate(
-    # Include baseline_mean_* only for mean-family predictors (since only mean baseline exists in the table)
-    include_neural_baseline = (family == "mean")
-  )
+grid <- tidyr::crossing(outcomes, predictors)
 
 # ================================================================================================
 # Output structure
@@ -284,19 +281,12 @@ for (i in seq_len(nrow(grid))) {
   roi <- row$roi[[1]]
   window <- row$window[[1]]
   family <- row$family[[1]]
-  baseline_roi <- row$baseline_roi[[1]]
 
   # Deterministic model_id
   model_id <- paste(outcome, predictor, sep = "__")
 
-  # Baseline neural covariate only when available/appropriate
-  neural_baseline_term <- ""
-  if (isTRUE(row$include_neural_baseline[[1]])) {
-    neural_baseline_term <- paste0(" + ", baseline_roi)
-  }
-
-  formula_base_str <- paste0(outcome, " ~ ", base_covs, neural_baseline_term, " + (1|subject)")
-  formula_full_str <- paste0(outcome, " ~ ", base_covs, neural_baseline_term, " + ", predictor, " + (1|subject)")
+  formula_base_str <- paste0(outcome, " ~ ", base_covs, " + (1|subject)")
+  formula_full_str <- paste0(outcome, " ~ ", base_covs, " + ", predictor, " + (1|subject)")
 
   formula_base <- as.formula(formula_base_str)
   formula_full <- as.formula(formula_full_str)
@@ -328,12 +318,12 @@ for (i in seq_len(nrow(grid))) {
   all_fixed_effects[[length(all_fixed_effects) + 1]] <- fixed_effects_rows(model_id, "full", full_mod)
 
   # anova(base, full) returns a data frame with rows base/full; we want a single-row comparison summary
-  # Columns often include: Df, AIC, BIC, logLik, deviance, Chisq, Chi Df, Pr(>Chisq)
+  # Column names vary a bit across lme4 versions: some use `Chi Df`, newer ones reuse `Df`.
   cmp_row <- as.data.frame(cmp)
   # The LRT stats are on the second row in lme4::anova(model1, model2)
-  lrt_stat <- cmp_row$Chisq[2]
-  lrt_df <- cmp_row$`Chi Df`[2]
-  lrt_p <- cmp_row$`Pr(>Chisq)`[2]
+  lrt_stat <- get_cmp_value(cmp_row, c("Chisq"))
+  lrt_df <- get_cmp_value(cmp_row, c("Chi Df", "Df"))
+  lrt_p <- get_cmp_value(cmp_row, c("Pr(>Chisq)"))
   delta_aic <- cmp_row$AIC[2] - cmp_row$AIC[1]
   delta_bic <- cmp_row$BIC[2] - cmp_row$BIC[1]
   delta_loglik <- cmp_row$logLik[2] - cmp_row$logLik[1]
@@ -363,6 +353,9 @@ fixed_df <- bind_rows(all_fixed_effects) %>%
 lrt_df <- bind_rows(all_lrt) %>%
   arrange(outcome, family, window, roi, model_id)
 
+lrt_fdr_df <- add_fdr_columns(lrt_df)
+
 readr::write_csv(models_df, file.path(out_tables, "models.csv"))
 readr::write_csv(fixed_df, file.path(out_tables, "fixed_effects.csv"))
 readr::write_csv(lrt_df, file.path(out_tables, "lrt_comparisons.csv"))
+readr::write_csv(lrt_fdr_df, file.path(out_tables, "lrt_comparisons_fdr.csv"))

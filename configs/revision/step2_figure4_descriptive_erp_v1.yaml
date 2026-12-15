@@ -1,0 +1,76 @@
+role: final_elife_step2_descriptive_erp_figure
+version: step2_figure4_descriptive_erp_v1
+status: frozen_analysis_configuration
+
+paths:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  output_root: outputs/revision/step2_figure4_descriptive_erp/v1
+
+authoritative_step1:
+  commit: 08868111
+  manifest_repository_path: outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+
+expected:
+  participants: 31
+  participant_runs: 243
+  events: 12017
+  channels: 64
+  samples: 174
+  sfreq_hz: 64.0
+  outcome: erp_voltage
+  outcome_index: 0
+  electrodes: [Fz, Pz]
+  stored_time_seconds: [-2.203125, 0.5]
+  statistical_time_seconds: [-2.0, -0.015625]
+
+splits:
+  duration:
+    field: self_duration
+    units: seconds
+    lower_label: shorter duration
+    upper_label: longer duration
+  latency:
+    field: latency
+    units: seconds
+    lower_label: shorter latency
+    upper_label: longer latency
+  lower_rule: value <= participant median
+  upper_rule: value > participant median
+  pooling: all canonical retained events across runs within participant
+  tie_policy: retain median ties in lower group
+
+averaging:
+  first_level: arithmetic mean of available trials within participant and condition
+  group_level: arithmetic mean of participant waveforms with equal participant weights
+  missing_policy: respect valid_lag_mask and finite adjusted values; never interpolate, smooth, zero-fill, or substitute original data
+
+bootstrap:
+  unit: dyad
+  repetitions: 5000
+  seed: 20261005
+  confidence_percent: 95
+  interval: pointwise percentile
+  interpretation: descriptive uncertainty only; not a corrected hypothesis test
+
+plot:
+  display_time_seconds: [-1.5, 0.5]
+  legacy_time_axis_source: configs/viz.yaml erp_timecourse.xlim_ms
+  legacy_y_limits_uv: [-2.8, 1.9]
+  negative_voltage_up: true
+  figure_width_inches: 7.25
+  figure_height_inches: 5.8
+  colors:
+    duration_lower: '#8ab8fe'
+    duration_upper: '#010fcc'
+    latency_lower: '#e50000'
+    latency_upper: '#ffb19a'
+  export_dpi: 300
+
+prohibitions:
+  baseline_correction: false
+  detrending: false
+  additional_filtering: false
+  nuisance_refitting: false
+  smoothing: false
+  interpolation: false
+  inference: false

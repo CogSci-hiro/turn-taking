@@ -1,0 +1,98 @@
+role: controlled_original_duration_latency_decoding_replication
+version: original_decoding_trf_replication_v1
+paths:
+  historical_repository: ${REPO_ROOT}
+  historical_commit: a8810f5d
+  historical_snapshot: ${REPO_ROOT}-revision/project_snapshot.md
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  cohort_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  trf_run_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  trf_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  decoder_cache_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/decoder_trf_exclusion_sets.csv
+  output_root: outputs/revision/original_decoding_trf_replication/v1
+  expected_sha256:
+    step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+    cohort_manifest: 283de191cb78260249d5d68e2f3fee6df568499c3903d6e752da0e6105aadd34
+    paired_epochs_h5: 3418da85f8ea625037cba2551f170cca43ffb71e06e26faf068d90a0ce3b6dcc
+    paired_event_metadata_csv: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+historical:
+  targets:
+  - duration
+  - latency
+  selection:
+    min_latency_s: -1.0
+    max_latency_s: 1.0
+    min_self_duration_s: 0.01
+    median_ties: drop
+    equalisation: mne_mintime
+  epoch:
+    nominal_start_s: -2.2
+    nominal_stop_s: 0.5
+    detrend: 1
+    baseline_s:
+    - -2.2
+    - 0.5
+    reject_peak_to_peak_volts: 0.0001
+  matched_time_grid:
+    start_s: -2.0
+    stop_s: 0.0
+    interval: left_closed_right_open
+    sfreq_hz: 64.0
+    samples: 128
+  classifier:
+    estimator: sklearn.svm.LinearSVC
+    parameters: historical_library_defaults
+    scoring: roc_auc
+    channel_scaling: sklearn_StandardScaler_training_fold_at_each_training_time
+  cross_validation:
+    folds: 10
+    splitter: StratifiedKFold
+    shuffle: true
+    seed: 0
+  group_inference:
+    method: mne_spatio_temporal_cluster_1samp_test
+    repetitions: 1000
+    tail: 1
+    threshold: null
+    chance: 0.5
+    crop_s:
+    - -2.0
+    - 0.0
+    replication_seed: 20261009
+trf_recovery:
+  outcome: erp_voltage
+  predictors: 39
+  lags_samples:
+  - 0
+  - 51
+  alpha_grid:
+    minimum: 0.01
+    maximum: 1.0e8
+    count: 50
+  alpha_selection: mean_channel_prediction_r2_equal_inner_run_weight_larger_alpha_tie
+  subtraction: adjusted_equals_original_minus_feature_prediction_intercept_retained
+  outer_exclusion: union_of_heldout_decoder_epoch_analysis_samples
+  inner_validation: leave_one_run_out_after_outer_event_sample_exclusion
+  feature_scaling: training_only_unlagged_support_mean_population_sd
+paired_difference:
+  summaries:
+  - mean_diagonal_auc
+  - mean_full_matrix_auc
+  bootstrap_clusters: dyad
+  repetitions: 5000
+  seed: 202610092
+  interval: pointwise_percentile_95
+resources:
+  workers: 1
+  blas_threads: 1
+  minimum_free_disk_gib: 20.0
+  maximum_output_gib: 8.0
+  checkpoint: one_participant_target_fold
+  benchmark_target: duration
+  benchmark_fold: 0
+guards:
+  voltage_only: true
+  preserve_inputs: true
+  no_push_or_merge: true
+  no_partner_residualisation: true
+  no_new_target_definition: true

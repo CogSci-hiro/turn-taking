@@ -1,0 +1,917 @@
+# TURN v1 source workflow. Configure the external site before execution.
+release:
+  schema_version: 1
+  name: elife-turn-taking-v1
+  default_route: sources
+  products_manifest: configs/release_v1_products.yaml
+  source_handoffs:
+    step1:
+    - step1_input_freeze/v1/reference_files.csv
+    epochs_and_freeze:
+    - upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+    - upstream/full_speech_act_control/v1/mapping/category_counts.csv
+    - upstream/linguistic_predictors/v2/provenance/output_checksums.csv
+    - upstream/linguistic_predictors/v2/provenance/provenance.json
+    full_lmm:
+    - analyses/final_full_lmm/v1/scaling_constants.csv
+    - analyses/final_full_lmm/v1/frozen_model_input_scaling.json
+    - analyses/final_full_lmm/v1/verification.json
+    primary_statistics:
+    - analyses/revised_primary_lmeeeg/v1/frozen_analysis.json
+    - analyses/revised_primary_lmeeeg/v1/provenance.json
+    - analyses/revised_primary_lmeeeg/v1/verification.json
+    - analyses/revised_primary_lmeeeg/v1/channel_names.json
+    - analyses/revised_primary_lmeeeg/v1/statistical_times_s.npy
+    - analyses/revised_primary_lmeeeg/v1/statistical_time_indices.npy
+    - analyses/revised_primary_lmeeeg/v1/fixed_design__MA.npz
+    - analyses/revised_primary_lmeeeg/v1/scaled_model_metadata.csv.gz
+    - analyses/revised_primary_lmeeeg/v1/dyad_rademacher_schedules_500.npz
+    - analyses/revised_primary_lmeeeg/v1/observed_checkpoint_index.json
+    speech_act_followup:
+    - analyses/self_act_linguistic_voltage_followup/v2/part_a/frozen_analysis.json
+    - analyses/self_act_linguistic_voltage_followup/v2/part_a/verification.json
+    - analyses/self_act_linguistic_voltage_followup/v2/part_a/restriction_matrix.csv
+    - analyses/self_act_linguistic_voltage_followup/v2/part_a/dyad_rademacher_schedule_500.npz
+    - analyses/self_act_linguistic_voltage_followup/v2/part_a/source_reconstruction_by_channel.csv
+    - analyses/self_act_linguistic_voltage_followup/v2/FINAL_REPORT.md
+    - analyses/self_act_linguistic_voltage_followup/v2/verification_summary.json
+    - analyses/self_act_linguistic_voltage_followup/v2/part_b/aggregate/verification.json
+    - analyses/self_act_linguistic_voltage_followup/v2/part_b/frozen/protocol_freeze.json
+    statistics:
+    - analyses/matched_voltage_associations/v1/verification.json
+    - analyses/matched_voltage_associations/v1/PROVENANCE.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/aggregate/AGGREGATION.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/PROVENANCE.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/VERIFICATION.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/frozen/comparison_manifest.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/frozen/preflight_summary.json
+    - analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery/frozen/dyad_bootstrap_schedule.npz
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/aggregate/AGGREGATION.json
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/PROVENANCE.json
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/VERIFICATION.json
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/frozen/comparison_manifest.json
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/frozen/preflight_summary.json
+    - analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery/frozen/dyad_bootstrap_schedule.npz
+    reference_decoding:
+    - analyses/run_heldout_duration_latency_decoding/v1/PROVENANCE.json
+    - analyses/run_heldout_duration_latency_decoding/v1/VERIFICATION.json
+    - analyses/run_heldout_duration_latency_decoding/v1/RUN_STATE.json
+    - analyses/run_heldout_duration_latency_decoding/v1/frozen/specification.json
+    - analyses/run_heldout_duration_latency_decoding/v1/frozen/target_assignments.csv
+    - analyses/run_heldout_duration_latency_decoding/v1/frozen/fold_eligibility.csv
+    - analyses/run_heldout_duration_latency_decoding/v1/frozen/null_schedule.npz
+    - analyses/run_heldout_duration_latency_decoding/v1/frozen/null_schedule_rows.csv
+    decoding:
+    - analyses/decoding_partner_act_sensitivity/v1/PROVENANCE.json
+    - analyses/decoding_partner_act_sensitivity/v1/VERIFICATION.json
+    - analyses/decoding_partner_act_sensitivity/v1/RUN_STATE.json
+    - analyses/decoding_partner_act_sensitivity/v1/frozen/recovery_input_mapping.json
+    - analyses/decoding_partner_act_sensitivity/v1/frozen/source_hashes.json
+    - analyses/binary_partner_adjusted_decoding/v1/provenance.json
+    - analyses/binary_partner_adjusted_decoding/v1/VERIFICATION_REPORT.md
+    - analyses/binary_partner_adjusted_decoding/v1/frozen/protocol.json
+    - analyses/binary_partner_adjusted_decoding/v1/null/STATE.json
+    additional_figures:
+    - figures/additional/alpha_beta_predictive/v1/Alpha_beta_predictive_details_v1.png
+    - figures/additional/alpha_beta_predictive/v1/Alpha_beta_predictive_details_v1.svg
+    - figures/additional/alpha_beta_predictive/v1/Alpha_beta_predictive_details_v1.pdf
+    - figures/additional/alpha_beta_predictive/v1/CAPTION.md
+    - figures/additional/alpha_beta_predictive/v1/verification.json
+  paths:
+    output_root: results/v1
+    source_root: ${TURNTAKING_SOURCE_ROOT}
+    pretrained_ica_root: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+    model_root: ${TURNTAKING_MODEL_ROOT}
+  execution:
+    allow_expensive: true
+    workers: 1
+    numerical_threads: 1
+  editorial:
+    manifest: ${TURNTAKING_SOURCE_ROOT}/editorial/MANIFEST.json
+    manifest_sha256: f938dd5a31b00107a344a52d823acf49fa71593fd9bdf3d7c2c57ad1a2229587
+    files:
+      artwork/Figure_1.png: figures/artwork/Figure_1.png
+      artwork/Figure_2.png: figures/artwork/Figure_2.png
+      artwork/Figure_8.png: figures/artwork/Figure_8.png
+      annotations/annotation_fpp.tsv: tables/annotation_fpp.tsv
+      annotations/annotation_spp.tsv: tables/annotation_spp.tsv
+      annotations/annotation_misc.tsv: tables/annotation_misc.tsv
+  frozen_configs:
+  - configs/release_v1_legacy.yaml
+  - configs/revision/section1.yaml
+  - configs/revision/stream_b_features_v1.yaml
+  - configs/revision/stream_b_lm_regeneration_v1.yaml
+  - configs/revision/stream_b_linguistic_predictors_v2.yaml
+  - configs/revision/stream_b_speech_act_audit_v1.yaml
+  - configs/revision/stream_d_full_speech_act_control_v1.yaml
+  - configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+  - configs/revision/trf_stream_a_emg_mask_rerun_v1.yaml
+  - configs/revision/stream_d_exploratory_cohort_31p_v1.yaml
+  - configs/revision/stream_d_section1_epoch_policy_31p_v1.yaml
+  - configs/revision/step1_input_freeze_v1.yaml
+  - configs/revision/final_partner_control_metadata_v1.yaml
+  - configs/revision/final_full_lmm_v1.json
+  - configs/revision/final_partner_controlled_lmeeeg_v1.yaml
+  - configs/revision/substantive_partner_speech_act_omnibus_v1.yaml
+  - configs/revision/revised_primary_lmeeeg_v1.yaml
+  - configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+  - configs/revision/self_act_linguistic_voltage_followup_v1.yaml
+  - configs/revision/matched_voltage_associations_v1.yaml
+  - configs/revision/alpha_only_alternative_model_comparison_v1.yaml
+  - configs/revision/beta_only_alternative_model_comparison_v1.yaml
+  - configs/revision/run_heldout_duration_latency_decoding_v1.yaml
+  - configs/revision/original_decoding_trf_replication_v1.yaml
+  - configs/revision/r1c2_conversational_state_sensitivity_v1.yaml
+  - configs/revision/decoding_partner_act_sensitivity_v1.yaml
+  - configs/revision/binary_partner_adjusted_decoding_v1.yaml
+  - configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+  - configs/revision/stream_e_temporal_generalisation_full_cohort_v2.yaml
+  - configs/revision/run_heldout_decoding_pre_review_plotter_v1.yaml
+  - configs/revision/run_heldout_decoding_pre_review_plotter_v2_puor.yaml
+  - configs/revision/step2_figure4_descriptive_erp_v1.yaml
+  - configs/revision/step2_figure4_log_duration_legacy_v2.yaml
+  - configs/revision/figure4_pre_review_trf_adjusted_v1.yaml
+  - configs/revision/behavioral_histograms_log_duration_v1.yaml
+  - configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+  - configs/revision/figure6_duration_association_alternatives_v1.yaml
+  - configs/revision/supplementary_figure_s1_preprocessing_trf_qc_v1.yaml
+  - configs/revision/supplementary_figure_s2_conversational_state_sensitivity_v1.yaml
+  - configs/revision/supplementary_figure_s3_pre_review_erp_joint_v1.yaml
+  - configs/revision/supplementary_figure_s3_pre_review_erp_joint_v2_trf_adjusted.yaml
+  - configs/revision/supplementary_figure_s3_pre_review_erp_joint_v5_vertical_exact_legacy.yaml
+  - configs/revision/supplementary_figure_s4_primary_joint_grid_v1.yaml
+  - configs/revision/supplementary_figure_s5_voltage_associations_v1.yaml
+  - configs/revision/supplementary_figure_s6_alpha_beta_predictive_v1.yaml
+  - configs/revision/supplementary_figure_s7_decoding_sensitivity_v1.yaml
+  - config/revision/joint_significant_timecourses_v2.yaml
+  config_overrides:
+    configs/release_v1_legacy.yaml:
+      io.out_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+      io.epoch_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing/epochs
+      paths.out_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+      paths.beh_dir: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing/beh
+    configs/revision/stream_b_lm_regeneration_v1.yaml:
+      paths.input_readiness: ${RELEASE_OUTPUT_ROOT}/upstream/features/base/v1/cohort_readiness.tsv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1
+      paths.annotation_root: ${TURNTAKING_SOURCE_ROOT}/annotations/palign_v1
+      paths.historical_event_root: ${TURNTAKING_SOURCE_ROOT}/features/events
+      paths.cas_python: ${REPO_ROOT}/.venv-lm/bin/python
+      paths.model_snapshot: ${TURNTAKING_MODEL_ROOT}
+      verification.defer_reference_comparison: true
+    configs/revision/stream_b_linguistic_predictors_v2.yaml:
+      inputs.event_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/analysis_event_manifest_12017.csv
+      inputs.pos_root: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/pos_csv
+      inputs.ipu_root: ${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1
+      inputs.lm_event_root: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1/lm/events/lm_surprisal
+      inputs.lm_contract: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1/INTEGRATION_NOTE.md
+      inputs.stanza_model_root: ${TURNTAKING_SOURCE_ROOT}/models/stanza
+      output_root: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2
+    configs/revision/stream_b_features_v1.yaml:
+      paths.manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      paths.bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+      paths.linguistic_root: ${TURNTAKING_SOURCE_ROOT}/features/events
+      paths.corrected_pilot_cache: null
+      verification.defer_reference_comparison: true
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/features/base/v1
+      provenance.clinical.path: ${TURNTAKING_SOURCE_ROOT}/code/clinical
+      provenance.duet.path: ${TURNTAKING_SOURCE_ROOT}/code/duet
+      provenance.voxatlas.path: ${TURNTAKING_SOURCE_ROOT}/code/voxatlas
+    configs/revision/stream_b_speech_act_audit_v1.yaml:
+      inputs.anais_root: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/anais
+      inputs.full_data_csv: ${TURNTAKING_SOURCE_ROOT}/bids/derivatives/anais/full_data.csv
+      inputs.full_run_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      inputs.full_master_event_table: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_master_event_table.csv
+      inputs.frozen_master_event_table: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/frozen_inputs/section1_master_event_table_31p.csv
+      inputs.trial_retention: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/trial_retention.csv
+      inputs.retained_event_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/paired_event_metadata.csv
+      output_root: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1
+    configs/revision/section1.yaml:
+      revision.source_repository: ${REPO_ROOT}
+      revision.sister_repository: ${TURNTAKING_SOURCE_ROOT}/code/speech-rate
+      paths.revision_output_root: ${RELEASE_OUTPUT_ROOT}/upstream/section1
+      paths.manifests_dir: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests
+      paths.reports_dir: ${RELEASE_OUTPUT_ROOT}/upstream/section1/reports
+      paths.analysis_dir: ${RELEASE_OUTPUT_ROOT}/upstream/section1/analysis
+      paths.bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+      paths.annotation_root: ${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1
+      paths.legacy_derivatives_root: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+      paths.legacy_precomputed_ica_root: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+    configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1
+      paths.source_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      paths.stream_b_readiness: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1/cohort_readiness.tsv
+      paths.stream_b_frozen_specification: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1/specification/frozen_specification.json
+      paths.stream_b_integration_note: ${RELEASE_OUTPUT_ROOT}/upstream/features/lm_regeneration/v1/INTEGRATION_NOTE.md
+      paths.stream_a_emg_policy: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/cohort_emg_qc_policy_v1.json
+    configs/revision/trf_stream_a_emg_mask_rerun_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/emg
+      paths.original_stream_a_root: null
+      paths.prior_emg_qc_root: null
+      paths.stream_b_root: ${RELEASE_OUTPUT_ROOT}/upstream/features/base/v1
+      paths.manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      paths.bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+    configs/revision/stream_d_exploratory_cohort_31p_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/frozen_inputs
+      paths.stream_a_trf_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+      paths.stream_a_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.stream_a_completion_summary: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/completion_summary.json
+      paths.full_master_event_table: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_master_event_table.csv
+      paths.full_artifact_run_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      downstream.epoch_output_root: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1
+      downstream.lmeeeg_output_root: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+    configs/revision/stream_d_section1_epoch_policy_31p_v1.yaml:
+      paths.input_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/frozen_inputs/stream_d_section1_cohort_inputs_31p_v1.yaml
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1
+    configs/revision/step1_input_freeze_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1
+      paths.cohort_trf_root: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1
+      paths.stream_a_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+      paths.stream_a_config_snapshot: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/config_snapshot.yaml
+      paths.stream_a_contract: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/frozen_execution_contract.json
+      paths.stream_a_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.stream_a_fold_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+      paths.stream_a_identity_validation: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/frozen_inputs/trf_identity_validation.tsv
+      paths.stream_a_emg_policy: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/cohort_emg_qc_policy_v1.json
+      paths.main_analysis_root: ${RELEASE_OUTPUT_ROOT}/upstream/epochs
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.epoch_configuration: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/approved_configuration.yaml
+      paths.epoch_source_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/source_input_manifest.yaml
+      paths.epoch_schema: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/schema.json
+      paths.epoch_provenance: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/provenance.json
+      paths.epoch_h5: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/paired_epochs.h5
+      paths.epoch_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/paired_event_metadata.csv
+      paths.artifact_decisions: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/artifact_decisions.csv
+      paths.delivery_validation: ${RELEASE_OUTPUT_ROOT}/workflow/sources/epochs.json
+      paths.stream_e_pilot_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot
+      paths.stream_e_full_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/full
+    configs/revision/final_partner_control_metadata_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.canonical_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/paired_event_metadata.csv
+      paths.stream_b_event_join: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1/event_level_join.csv
+      paths.stream_b_annotation_units: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1/annotation_units.csv
+      paths.stream_b_ipu_clock: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1/ipu_clock_validation.csv
+      paths.stream_b_textgrid_inventory: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1/textgrid_file_inventory.csv
+      paths.stream_b_provenance: ${RELEASE_OUTPUT_ROOT}/upstream/speech_act_audit/v1/provenance.json
+      paths.stream_d_self_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      paths.decoder_exclusion_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/decoder_trf_exclusion_sets.csv
+    configs/revision/stream_d_full_speech_act_control_v1.yaml:
+      execution.input_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      execution.event_loss_audit_root: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/event_classification
+      execution.comparison_source_root: null
+      execution.output_dir: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1
+    configs/revision/final_partner_controlled_lmeeeg_v1.yaml:
+      inputs.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      inputs.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      inputs.full_lmm_output: ${RELEASE_OUTPUT_ROOT}/analyses/final_full_lmm/v1
+      execution.output_dir: ${RELEASE_OUTPUT_ROOT}/analyses/final_partner_controlled_lmeeeg/v1
+    configs/revision/final_full_lmm_v1.json:
+      source_release_root: ${RELEASE_OUTPUT_ROOT}
+      step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+    configs/revision/substantive_partner_speech_act_omnibus_v1.yaml:
+      inputs.reference_results: ${RELEASE_OUTPUT_ROOT}/analyses/final_partner_controlled_lmeeeg/v1
+      execution.output_dir: ${RELEASE_OUTPUT_ROOT}/analyses/substantive_partner_speech_act_omnibus/v1
+    configs/revision/revised_primary_lmeeeg_v1.yaml:
+      inputs.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      inputs.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      inputs.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      inputs.full_lmm_output: ${RELEASE_OUTPUT_ROOT}/analyses/final_full_lmm/v1
+      inputs.self_speech_act_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      inputs.self_speech_act_mapping_summary: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/mapping_summary.json
+      inputs.self_speech_act_category_counts: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/category_counts.csv
+      execution.output_dir: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+    configs/revision/stream_d_separate_candidate_prediction_v1.yaml:
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.feature_root: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2
+      paths.feature_table: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2/features/event_linguistic_features_12017.csv
+      paths.feature_checksums: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2/provenance/output_checksums.csv
+      paths.feature_provenance: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2/provenance/provenance.json
+      paths.speech_act_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      paths.stream_a_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+      paths.stream_a_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.stream_a_fold_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/separate_candidate_predictive_comparison
+    configs/revision/self_act_linguistic_voltage_followup_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.source_prediction_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+      paths.revised_primary_results: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      paths.revised_primary_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/revised_primary_lmeeeg_v1.yaml
+      paths.partner_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+      paths.linguistic_features: ${RELEASE_OUTPUT_ROOT}/upstream/linguistic_predictors/v2/features/event_linguistic_features_12017.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2
+    configs/revision/matched_voltage_associations_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.source_prediction_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+      paths.recovery_mapping: null
+      paths.recovery_summary: null
+      paths.revised_primary_results: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      paths.self_act_results: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2
+      paths.partner_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/matched_voltage_associations/v1
+    configs/revision/alpha_only_alternative_model_comparison_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.source_comparison_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+      paths.recovery_target_store: null
+      paths.recovery_verification: null
+      paths.compatible_prior_output_root: null
+      paths.alpha_original_recovery_manifest: null
+      paths.alpha_original_recovery_audit: null
+      paths.alpha_original_recovery_parity: null
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      paths.partner_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+    configs/revision/beta_only_alternative_model_comparison_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.source_comparison_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+      paths.recovery_target_store: null
+      paths.recovery_verification: null
+      paths.compatible_prior_output_root: null
+      paths.beta_original_recovery_manifest: null
+      paths.beta_original_recovery_audit: null
+      paths.beta_original_recovery_parity: null
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      paths.partner_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery
+    configs/revision/run_heldout_duration_latency_decoding_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1
+      paths.replication_output: ${RELEASE_OUTPUT_ROOT}/upstream/decoder_labels
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.trf_run_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+      paths.trf_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.nested_pilot_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot
+      paths.nested_full_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/full
+    configs/revision/original_decoding_trf_replication_v1.yaml:
+      paths.historical_snapshot: null
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.trf_run_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+      paths.trf_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.decoder_cache_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/decoder_trf_exclusion_sets.csv
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/decoder_labels
+    configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.stream_a_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+      paths.stream_a_execution_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/manifests/execution_manifest.tsv
+      paths.stream_a_fold_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+    configs/revision/stream_e_temporal_generalisation_full_cohort_v2.yaml:
+      paths.pilot_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+      paths.pilot_output_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/full
+      release_scope: target_independent_trf_cache
+    configs/revision/r1c2_conversational_state_sensitivity_v1.yaml:
+      inputs.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      inputs.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      inputs.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      inputs.full_lmm_output: ${RELEASE_OUTPUT_ROOT}/analyses/final_full_lmm/v1
+      inputs.self_speech_act_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      inputs.self_speech_act_mapping_summary: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/mapping_summary.json
+      inputs.self_speech_act_category_counts: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/category_counts.csv
+      inputs.revised_primary_output: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      execution.output_dir: ${RELEASE_OUTPUT_ROOT}/analyses/r1c2_conversational_state_sensitivity/v1
+    configs/revision/decoding_partner_act_sensitivity_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/decoding_partner_act_sensitivity/v1
+      paths.reference_worktree: ${REPO_ROOT}
+      paths.reference_output: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1
+      paths.partner_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/final_partner_control_event_metadata_12017.csv
+    configs/revision/binary_partner_adjusted_decoding_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.cohort_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/stream_d_lmeeeg_input_manifest.yaml
+      paths.pilot_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+      paths.partner_handoff: ${RELEASE_OUTPUT_ROOT}/upstream/partner_metadata/v1/partner_control_handoff.json
+      paths.self_speech_act_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      paths.full_trf_cache_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/full/checkpoints/trf
+      paths.pilot_trf_cache_root: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot/checkpoints/trf
+      paths.pilot_protocol: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/pilot/frozen/protocol_freeze.json
+      paths.full_observed_protocol: ${RELEASE_OUTPUT_ROOT}/upstream/nested_trf/full/frozen/observed_protocol.json
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/analyses/binary_partner_adjusted_decoding/v1
+    configs/revision/run_heldout_decoding_pre_review_plotter_v1.yaml:
+      inputs.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      inputs.observed: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/observed/observed_matrices.npz
+      inputs.inference: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/inference/joint_max_inference.npz
+      output_root: ${RELEASE_OUTPUT_ROOT}/figures/run_heldout_decoding/v1
+    configs/revision/run_heldout_decoding_pre_review_plotter_v2_puor.yaml:
+      inputs.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      inputs.observed: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/observed/observed_matrices.npz
+      inputs.inference: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/inference/joint_max_inference.npz
+      inputs.analysis_provenance: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/PROVENANCE.json
+      inputs.run_state: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1/RUN_STATE.json
+      inputs.reference_rendered_summary: ${RELEASE_OUTPUT_ROOT}/figures/run_heldout_decoding/v1/rendered_summary.npz
+      output_root: ${RELEASE_OUTPUT_ROOT}/figures/run_heldout_decoding/v2_puor
+    configs/revision/step2_figure4_log_duration_legacy_v2.yaml:
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/figure4/v1
+    configs/revision/step2_figure4_descriptive_erp_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/upstream/erp_assignments
+    configs/revision/figure4_pre_review_trf_adjusted_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.frozen_assignments_root: ${RELEASE_OUTPUT_ROOT}/upstream/erp_assignments
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/figure4_pre_review_trf_adjusted/v1
+      paths.preserved_repository: ${REPO_ROOT}
+    configs/revision/behavioral_histograms_log_duration_v1.yaml:
+      paths.master_event_table: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_master_event_table.csv
+      paths.run_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+      paths.section1_checks: ${RELEASE_OUTPUT_ROOT}/upstream/section1/reports/section1_preparation_checks.json
+      paths.saved_behavioral_event_table: null
+      paths.reference_histogram_values: null
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.self_speech_act_mapping: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/event_mapping_12017.csv
+      paths.self_speech_act_mapping_summary: ${RELEASE_OUTPUT_ROOT}/upstream/full_speech_act_control/v1/mapping/mapping_summary.json
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/behavior/v2_self_speech_act
+    configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.input_root: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/part_a
+      paths.analysis_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/self_act_linguistic_voltage_followup_v1.yaml
+      paths.recovered_input_root: null
+      paths.recovery_path_mapping: null
+      paths.earlier_joint_reference: null
+      inputs.final_report: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/FINAL_REPORT.md
+      inputs.verification_summary: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/verification_summary.json
+      inputs.post_fit_note: null
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/figure5/v4_requested_times
+    configs/revision/figure6_duration_association_alternatives_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.primary_analysis_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/revised_primary_lmeeeg_v1.yaml
+      paths.alpha_analysis_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/alpha_only_alternative_model_comparison_v1.yaml
+      paths.beta_analysis_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/beta_only_alternative_model_comparison_v1.yaml
+      inputs.alternatives.provenance: PROVENANCE.json
+      inputs.alternatives.verification: VERIFICATION.json
+      paths.primary_root: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      paths.alpha_root: ${RELEASE_OUTPUT_ROOT}/analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+      paths.beta_root: ${RELEASE_OUTPUT_ROOT}/analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/figure6/v1
+    configs/revision/supplementary_figure_s1_preprocessing_trf_qc_v1.yaml:
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s1_preprocessing_trf_qc/v1
+      paths.ica_root: ${TURNTAKING_SOURCE_ROOT}/prefit_ica
+      paths.trf_root: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1
+      paths.emg_root: ${RELEASE_OUTPUT_ROOT}/upstream/emg
+      inputs.emg_policy: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/cohort_emg_qc_policy_v1.json
+    configs/revision/supplementary_figure_s2_conversational_state_sensitivity_v1.yaml:
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.paired_metadata: ${RELEASE_OUTPUT_ROOT}/upstream/epochs/v1/paired_event_metadata.csv
+      paths.primary_root: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      paths.sensitivity_root: ${RELEASE_OUTPUT_ROOT}/analyses/r1c2_conversational_state_sensitivity/v1
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s2_conversational_state_sensitivity/v1
+    configs/revision/supplementary_figure_s3_pre_review_erp_joint_v1.yaml:
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.frozen_assignments_root: ${RELEASE_OUTPUT_ROOT}/figures/figure4/v1
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s3_pre_review_erp_joint/v1
+    configs/revision/supplementary_figure_s3_pre_review_erp_joint_v2_trf_adjusted.yaml:
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.frozen_assignments_root: ${RELEASE_OUTPUT_ROOT}/figures/figure4/v1
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s3_pre_review_erp_joint/v2_trf_adjusted
+    configs/revision/supplementary_figure_s3_pre_review_erp_joint_v5_vertical_exact_legacy.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.step1_manifest: ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1/authoritative_input_manifest.json
+      paths.frozen_assignments_root: ${RELEASE_OUTPUT_ROOT}/upstream/erp_assignments
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s3_pre_review_erp_joint/v5_vertical_exact_legacy
+      upstream_preprocessing.trf_manifest: ${RELEASE_OUTPUT_ROOT}/upstream/trf/main/v1/handoff/stream_d_trf_run_manifest.csv
+    configs/revision/supplementary_figure_s4_primary_joint_grid_v1.yaml:
+      status: source_build_pending_visual
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.source_root: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s4_primary_joint_grid/v1
+      paths.figure5_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+      paths.figure6_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/figure6_duration_association_alternatives_v1.yaml
+      paths.figure5_reference_root: null
+      paths.figure6_reference_root: null
+      paths.preserved_previous_heatmap_root: null
+      official.supersedes_as_official: null
+    configs/revision/supplementary_figure_s5_voltage_associations_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.figure5_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+      paths.predictive_summary: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/part_b/aggregate/predictive_comparison_summary.csv
+      paths.predictive_verification: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/part_b/aggregate/verification.json
+      paths.predictive_protocol: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/part_b/frozen/protocol_freeze.json
+      paths.matched_results: ${RELEASE_OUTPUT_ROOT}/analyses/matched_voltage_associations/v1/results_12_tests.csv
+      paths.matched_verification: ${RELEASE_OUTPUT_ROOT}/analyses/matched_voltage_associations/v1/verification.json
+      paths.matched_provenance: ${RELEASE_OUTPUT_ROOT}/analyses/matched_voltage_associations/v1/PROVENANCE.json
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s5_voltage_associations/v1
+    configs/revision/supplementary_figure_s6_alpha_beta_predictive_v1.yaml:
+      paths.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      paths.alpha_root: ${RELEASE_OUTPUT_ROOT}/analyses/alpha_only_alternative_model_comparison/v2_saved_original_recovery
+      paths.beta_root: ${RELEASE_OUTPUT_ROOT}/analyses/beta_only_alternative_model_comparison/v1_saved_original_recovery
+      paths.output_root: ${RELEASE_OUTPUT_ROOT}/figures/additional/alpha_beta_predictive/v1
+      style.output_basename: Alpha_beta_predictive_details_v1
+      style.figure_label: Additional alpha/beta predictive comparison
+    configs/revision/supplementary_figure_s7_decoding_sensitivity_v1.yaml:
+      inputs.source_release_root: ${RELEASE_OUTPUT_ROOT}
+      inputs.sensitivity_root: ${RELEASE_OUTPUT_ROOT}/analyses/decoding_partner_act_sensitivity/v1
+      inputs.reference_root: ${RELEASE_OUTPUT_ROOT}/analyses/run_heldout_duration_latency_decoding/v1
+      inputs.binary_root: ${RELEASE_OUTPUT_ROOT}/analyses/binary_partner_adjusted_decoding/v1
+      inputs.figure7_config: ${RESOLVED_CONFIG_ROOT}/configs/revision/run_heldout_decoding_pre_review_plotter_v2_puor.yaml
+      render.output_root: ${RELEASE_OUTPUT_ROOT}/figures/supplementary_figure_s6_decoding_sensitivity/v1
+      render.output_basename: Supplementary_Figure_S6_decoding_sensitivity_v1
+      render.figure_label: Supplementary Figure S6
+    config/revision/joint_significant_timecourses_v2.yaml:
+      output_directory: ${RELEASE_OUTPUT_ROOT}/figures/joint_significant_timecourses/v2
+      sources.primary.root: ${RELEASE_OUTPUT_ROOT}/analyses/revised_primary_lmeeeg/v1
+      sources.followup.root: ${RELEASE_OUTPUT_ROOT}/analyses/self_act_linguistic_voltage_followup/v2/part_a
+  artifacts:
+    sources:
+      preflight:
+      - name: bids_and_annotations
+        kind: dir
+        path: ${TURNTAKING_SOURCE_ROOT}
+      - name: pretrained_ica
+        kind: dir
+        path: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+      - name: frozen_lm_model
+        kind: dir
+        path: ${TURNTAKING_MODEL_ROOT}
+      - name: frozen_stanza_model
+        kind: dir
+        path: ${TURNTAKING_SOURCE_ROOT}/models/stanza
+      - name: frozen_emg_policy
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/cohort_emg_qc_policy_v1.json
+        sha256: 7c9844e2fb45a029afe4b245092a9d359857c00e28b45568d6f923a2e664b243
+      - name: frozen_local_emg_mask
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/frozen_local_emg_mask_v1.npz
+        sha256: 43200eb153d568db7d00d63ccf8ac8ab69e3aa7286656c80af59a630106bfa1f
+      - name: frozen_event_loss_ledger
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/event_classification/event_reconciliation_12017.csv
+        sha256: 941edef81fb7076a70b893e27fff73519e65e9ae5c63ff4d23a2d7cece5dcfb0
+      - name: frozen_event_loss_provenance
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/event_classification/provenance.json
+        sha256: f6e4e4c1b79c152e8933d922e95e8efe19be6a7dd180f96b0249bd07bd5f01e3
+      - name: approved_v1_behavioural_model_definitions
+        path: configs/revision/behavioural_models_v1.yaml
+      - name: verified_v1_behavioural_fit_recipe
+        path: scripts/release/fit_behavioural_models.R
+      - name: audited_v1_behavioural_cohort
+        path: docs/v1/behavioural_cohort_counts.csv
+      - name: frozen_site_bindings
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/turn_v1_site_bindings.json
+        sha256: 71afbb76234ee0dce140a8cf4eb4857485f063b52bff811dce1c6659ddeed14c
+      - name: cas_annotation_provenance
+        path: configs/revision/cas_annotation_provenance_v1.json
+        sha256: 8217e65334a6d5545ece8425086a4916078d0222ddf0e07881e160bf8da5ebef
+      preprocessing: []
+      features: []
+      main_trf: []
+      epochs_and_freeze: []
+      statistics: []
+      decoding: []
+      figures: []
+      editorial:
+      - name: manuscript_editorial_manifest
+        path: ${TURNTAKING_SOURCE_ROOT}/editorial/MANIFEST.json
+        sha256: f938dd5a31b00107a344a52d823acf49fa71593fd9bdf3d7c2c57ad1a2229587
+      claims: []
+      acquisition:
+      - name: approved_enrolment_and_acquisition_summary
+        path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/acquisition_cohort.json
+        schema: turn_acquisition_cohort_v1
+      release: []
+  commands:
+    sources:
+      preprocessing:
+      - - python
+        - -m
+        - turntaking.revision.prepare
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/section1.yaml
+      eeg_preprocessing:
+      - - snakemake
+        - preprocess_all
+        - --snakefile
+        - workflow/Snakefile
+        - --cores
+        - '1'
+        - --shared-fs-usage
+        - input-output
+        - persistence
+        - software-deployment
+        - software-deployment-cache
+        - sources
+        - storage-local-copies
+      features:
+      - - python
+        - -m
+        - turntaking.revision.stream_b_features
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_features_v1.yaml
+        - --max-workers
+        - '1'
+      - - python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - freeze
+      - - python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - check
+      - - ${REPO_ROOT}/.venv-lm/bin/python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - score
+      - - python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - export
+      - - python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - rebuild
+      - - python
+        - -m
+        - turntaking.revision.stream_b_lm_regeneration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_lm_regeneration_v1.yaml
+        - finalize
+      main_trf:
+      - - python
+        - -m
+        - turntaking.revision.trf_stream_a_cohort_refit
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+        - freeze
+      - - python
+        - -m
+        - turntaking.revision.trf_stream_a_cohort_refit
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+        - run
+      - - python
+        - -m
+        - turntaking.revision.trf_stream_a_cohort_refit
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_cohort_lm_regenerated_v1.yaml
+        - finalize
+      epochs:
+      - - python
+        - scripts/stream_d/freeze_exploratory_cohort_31p.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_exploratory_cohort_31p_v1.yaml
+      - - python
+        - scripts/stream_d/build_section1_cohort_arrays.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_section1_epoch_policy_31p_v1.yaml
+      decoder_inputs:
+      - - python
+        - scripts/release/build_nested_trf_inputs.py
+        - --pilot-config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+        - --full-config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_e_temporal_generalisation_full_cohort_v2.yaml
+      step1:
+      - - python
+        - -m
+        - turntaking.revision.step1_input_freeze
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/step1_input_freeze_v1.yaml
+        - --output-root
+        - ${RELEASE_OUTPUT_ROOT}/step1_input_freeze/v1
+        - --require-ready
+      epochs_and_freeze:
+      - - python
+        - scripts/audit_stream_b_speech_acts_v1.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_speech_act_audit_v1.yaml
+      - - python
+        - scripts/stream_d/run_full_speech_act_control.py
+        - freeze-mapping
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_d_full_speech_act_control_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.final_partner_control_metadata
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/final_partner_control_metadata_v1.yaml
+      - - python
+        - scripts/build_stream_b_linguistic_predictors_v1.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/stream_b_linguistic_predictors_v2.yaml
+      full_lmm:
+      - - python
+        - -m
+        - turntaking.revision.final_full_lmm
+        - all
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/final_full_lmm_v1.json
+        - --output
+        - ${RELEASE_OUTPUT_ROOT}/analyses/final_full_lmm/v1
+      primary_statistics:
+      - - python
+        - scripts/stream_d/run_final_partner_controlled_lmeeeg.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/final_partner_controlled_lmeeeg_v1.yaml
+      - - python
+        - scripts/stream_d/run_revised_primary_lmeeeg.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/revised_primary_lmeeeg_v1.yaml
+      - - python
+        - scripts/stream_d/run_revised_primary_lmeeeg.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/revised_primary_lmeeeg_v1.yaml
+      speech_act_followup:
+      - - python
+        - -m
+        - turntaking.revision_statistics.self_act_linguistic_voltage_followup
+        - all
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/self_act_linguistic_voltage_followup_v1.yaml
+      statistics:
+      - - python
+        - scripts/stream_d/run_r1c2_conversational_state_sensitivity.py
+        - all
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/r1c2_conversational_state_sensitivity_v1.yaml
+      - - python
+        - scripts/stream_d/run_matched_voltage_associations.py
+        - all
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/matched_voltage_associations_v1.yaml
+      - - python
+        - scripts/stream_d/run_alpha_only_alternative_model_comparison.py
+        - source-build
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/alpha_only_alternative_model_comparison_v1.yaml
+      - - python
+        - scripts/stream_d/run_beta_only_alternative_model_comparison.py
+        - source-build
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/beta_only_alternative_model_comparison_v1.yaml
+      reference_decoding:
+      - - python
+        - scripts/release/freeze_decoding_labels.py
+        - --release-root
+        - ${RELEASE_OUTPUT_ROOT}
+        - --label-config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/original_decoding_trf_replication_v1.yaml
+        - --decoder-config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/run_heldout_duration_latency_decoding_v1.yaml
+      - - python
+        - scripts/stream_e/run_run_heldout_duration_latency_decoding.py
+        - --config
+        - ${RELEASE_OUTPUT_ROOT}/upstream/decoder_labels/run_heldout_configuration.yaml
+        - --stage
+        - all
+      decoding:
+      - - python
+        - scripts/stream_e/run_decoding_partner_act_sensitivity.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/decoding_partner_act_sensitivity_v1.yaml
+        - --stage
+        - all
+      - - python
+        - scripts/stream_e/run_binary_partner_adjusted_decoding.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/binary_partner_adjusted_decoding_v1.yaml
+      claims:
+      - - Rscript
+        - --vanilla
+        - scripts/release/fit_behavioural_models.R
+        - ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_master_event_table.csv
+        - ${RELEASE_OUTPUT_ROOT}/upstream/section1/manifests/section1_run_manifest.csv
+        - configs/revision/behavioural_models_v1.yaml
+        - docs/v1/behavioural_cohort_counts.csv
+        - ${RELEASE_OUTPUT_ROOT}/analyses/behavioural_models/v1/source
+        - ${RELEASE_OUTPUT_ROOT}/tables/behavioural_mixed_effects.csv
+        - ${RELEASE_OUTPUT_ROOT}/workflow/sources/preprocessing.json
+      figures:
+      - - python
+        - -m
+        - turntaking.revision.step2_figure4_descriptive_erp
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/step2_figure4_descriptive_erp_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.figure4_pre_review_trf_adjusted
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/figure4_pre_review_trf_adjusted_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.behavioral_histograms_log_duration
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/behavioral_histograms_log_duration_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.figure5_self_speech_act_voltage_followup
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+      - - python
+        - -m
+        - turntaking.revision.figure5_self_speech_act_voltage_followup
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.release.predictive_figures
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/figure6_duration_association_alternatives_v1.yaml
+      - - python
+        - scripts/stream_e/replot_run_heldout_decoding_pre_review.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/run_heldout_decoding_pre_review_plotter_v1.yaml
+      - - python
+        - scripts/stream_e/replot_run_heldout_decoding_pre_review.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/run_heldout_decoding_pre_review_plotter_v2_puor.yaml
+      - - python
+        - scripts/release/build_s1_emg_inputs.py
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/trf_stream_a_emg_mask_rerun_v1.yaml
+        - --mask
+        - ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/emg/frozen_local_emg_mask_v1.npz
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s1_preprocessing_trf_qc
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s1_preprocessing_trf_qc_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s1_preprocessing_trf_qc
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s1_preprocessing_trf_qc_v1.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s2_conversational_state_sensitivity
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s2_conversational_state_sensitivity_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s2_conversational_state_sensitivity
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s2_conversational_state_sensitivity_v1.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s3_pre_review_erp_joint
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s3_pre_review_erp_joint_v5_vertical_exact_legacy.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s3_pre_review_erp_joint
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s3_pre_review_erp_joint_v5_vertical_exact_legacy.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s4_primary_joint_grid
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s4_primary_joint_grid_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s4_primary_joint_grid
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s4_primary_joint_grid_v1.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s5_voltage_associations
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s5_voltage_associations_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s5_voltage_associations
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s5_voltage_associations_v1.yaml
+        - --verify-saved-output
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s7_decoding_sensitivity
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s7_decoding_sensitivity_v1.yaml
+      - - python
+        - -m
+        - turntaking.revision.supplementary_figure_s7_decoding_sensitivity
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s7_decoding_sensitivity_v1.yaml
+        - --verify-saved-output
+      additional_figures:
+      - - python
+        - -m
+        - turntaking.release.predictive_figures
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s6_alpha_beta_predictive_v1.yaml
+      - - python
+        - -m
+        - turntaking.release.predictive_figures
+        - --config
+        - ${RESOLVED_CONFIG_ROOT}/configs/revision/supplementary_figure_s6_alpha_beta_predictive_v1.yaml
+        - --verify-saved-output
+  site_bindings:
+    path: ${TURNTAKING_SOURCE_ROOT}/frozen_prerequisites/turn_v1_site_bindings.json
+    sha256: 71afbb76234ee0dce140a8cf4eb4857485f063b52bff811dce1c6659ddeed14c

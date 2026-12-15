@@ -1,0 +1,17 @@
+# Direct dependencies observed in the test environment
+h5py==3.16.0
+matplotlib==3.10.8
+mne==1.10.2
+numpy==2.4.4
+pandas==2.3.3
+pillow==12.1.1
+pyarrow==23.0.1
+pytest==9.0.2
+PyYAML==6.0.3
+scikit-learn==1.8.0
+scipy==1.17.1
+seaborn==0.13.2
+snakemake==9.17.2
+stanza==1.11.1
+statsmodels==0.14.6
+lmeeeg==0.3.4

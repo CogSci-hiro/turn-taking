@@ -1,0 +1,149 @@
+role: supplementary_figure_s4_complete_primary_model_joint_grid
+version: supplementary_figure_s4_primary_joint_grid_v1
+status: official_latest
+
+official:
+  approved_figure_generation_commit: 85e089a3e3d6cf13c7d0cb908dc4ecd8683b217a
+  approved_on: '2026-11-22'
+  figure_number: S4
+  manuscript: revised turn-taking manuscript
+  supersedes_as_official: results/joint_significant_timecourses/v2
+
+paths:
+  source_root: ${REPO_ROOT}/results/revised_primary_lmeeeg/v1
+  output_root: outputs/revision/supplementary_figure_s4_primary_joint_grid/v1
+  preserved_previous_heatmap_root: results/joint_significant_timecourses/v2
+  figure5_config: configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+  figure6_config: configs/revision/figure6_duration_association_alternatives_v1.yaml
+  shared_renderer: src/turntaking/revision/figure6_duration_association_alternatives.py
+  figure5_reference_root: outputs/revision/figure5_self_speech_act_voltage/v4_requested_times
+  figure6_reference_root: outputs/revision/figure6_duration_association_alternatives/v1
+
+inputs:
+  expected_sha256:
+    frozen_analysis: 91fa75e7bfcfc5c4688a63b342d58665706b5881277afe3483408676c8695a48
+    provenance: 8babf5f5084285dd9402d9278c359343dd850ffdce7c91b1c2a9cbc00bae10c9
+    verification: 371fdbe9084c5579af3dff3dc803c4184ebb62778c566d5ced6cf1e0097babb0
+    target_signal_results: ce7c82673cca16e80d554dc6e1a8d141f700bd3059a19b7990f88356eed92e23
+    channel_names: c4fd1bc8974ff2b98381d6696d9e2e3416f9e045ee1f7883d456d6184676bfd5
+    statistical_times: f3a8ae69a003d32cf5ee2eb58268a6f14ed6b344d68f6fa0ef1623e278bdf1d6
+    map_MD_erp_voltage: 4141fdf3b1b5b3106368334bd00992f2e5e9190d2e114855e087dc8e2fae0995
+    map_MD_log_alpha_power: b7acf248f255cda024bfa9e169cb13e2e0603a7107980be88591158a6d584d6e
+    map_MD_log_beta_power: 2b5908d8182eb72fb771a9c13e2ef316e99e5f2220d188ba13fc413d1c82f865
+    map_ML_erp_voltage: 35c846a4cd84ea06707e971bda1bb030e232ad6d8ab7c1a92502ccbd50d0760f
+    map_ML_log_alpha_power: 38914eb97cfaa97afcc2a1b8c72145929803862254e9af97aeb7c555c99ea9bd
+    map_ML_log_beta_power: bd2a9a8305d7360ffa71fee5d2bedd1e9514c4cf3e51861f4b4de45b7d04025b
+    map_MA_erp_voltage: e48898262d16f6e6f0440f80be1b51903d758398d1597c67a5d85334cf835f8b
+    map_MA_log_alpha_power: a3e81b1d56742ca5b63d6ab66f8ffc5fda34d85a1797f4d1fd637ce61e505d9b
+    map_MA_log_beta_power: bc19a9b97814dfb697a7ab21801815edaf210f9b008749a03fb57602f6c7ddf6
+    figure5_config: f58f28c22a4f20e46a389d351c67c0444fa1ba18b218bf6414afbdaf3bd41eed
+    figure6_config: 446e9edfd11e2b29370e0d5de4eb5e015ee7528739f00aa23bb3336cb9f365bf
+    shared_renderer: 3855f3751ef0c62335577c3e3027a1c3f2e49f03016f1bef9e972bb91ff69786
+    figure5_reference_png: 3f70b1fafa3c5436725c0915880cae8444c36cec6a6fb615491ca7203f715985
+    figure5_reference_svg: c48c9be646b056cbf62a4646dac7588c3f995472738063daefb7bae15ea3d0e7
+    figure5_reference_pdf: 9de613023a1d3dbf15bf70a64002c9170e92e513b56d8756020ed8a2abbb050e
+    figure6_reference_png: 958710e102000dbed5e01ad89226822d4f10d88b14685d1a38d27e6de6376b33
+    figure6_reference_svg: 2a7fbe56a1966f9f8cadc2df9f9dc139cfd6ce7b12638a3f4470eba7ffd4fca1
+    figure6_reference_pdf: 27ff6925bd8944556b91aa24938a3bd4e84be61a0f0e161b433e80bf820b4a56
+
+analysis_identity:
+  expected_events: 12017
+  expected_participants: 31
+  expected_dyads: 17
+  expected_participant_runs: 243
+  expected_channels: 64
+  expected_samples: 128
+  expected_resamples: 500
+  corrected_p_threshold: 0.05
+  correction: final joint corrected p maps from revised-primary analysis
+  statistic_keys: {MD: observed_statistic, ML: observed_statistic, MA: observed_statistic}
+  statistic_names: {MD: t value, ML: t value, MA: F statistic}
+  statistic_unit_conversion: none
+
+grid:
+  rows:
+    - {target: MD, label: Log duration, statistic_name: t value}
+    - {target: ML, label: Signed latency, statistic_name: t value}
+    - {target: MA, label: Self speech act, statistic_name: F statistic}
+  columns:
+    - {signal: erp_voltage, label: Voltage}
+    - {signal: log_alpha_power, label: Log-alpha}
+    - {signal: log_beta_power, label: Log-beta}
+  panel_letters:
+    MD: {erp_voltage: A, log_alpha_power: B, log_beta_power: C}
+    ML: {erp_voltage: D, log_alpha_power: E, log_beta_power: F}
+    MA: {erp_voltage: G, log_alpha_power: H, log_beta_power: I}
+
+expected_corrected_nodes:
+  MD: {erp_voltage: 0, log_alpha_power: 825, log_beta_power: 975}
+  ML: {erp_voltage: 0, log_alpha_power: 31, log_beta_power: 0}
+  MA: {erp_voltage: 332, log_alpha_power: 149, log_beta_power: 1}
+
+style:
+  t:
+    source: configs/revision/figure6_duration_association_alternatives_v1.yaml
+    background_alpha: 0.12
+    background_linewidth: 0.7
+    background_color: '#000000'
+    significant_alpha: 1.0
+    significant_linewidth: 2.2
+    trace_colour_source: shared_t_colormap
+    scalp_stops:
+      - [-1.0, '#485CE7']
+      - [-0.75, '#7685ED']
+      - [-0.50, '#A4AEF3']
+      - [-0.25, '#D1D6F9']
+      - [0.0, '#FFFFFF']
+      - [0.25, '#F8C7D3']
+      - [0.50, '#F08EA8']
+      - [0.75, '#E9567C']
+      - [1.0, '#E21D50']
+    topography_indices: [64, 96, 122]
+    topography_labels: ['−1.0 s', '−0.5 s', '−0.1 s']
+    contours: 6
+    extrapolate: head
+    sphere: null
+    marker_size: 4.48
+    marker_fill: '#4B5563'
+    marker_outline: '#D1D5DB'
+    marker_edge_width: 0.65
+    guides: {color: '#9CA3AF', linewidth: 0.8, alpha: 0.8}
+  f:
+    source: configs/revision/figure5_self_speech_act_voltage_followup_v4_requested_times.yaml
+    cmap: inferno
+    background_alpha: 0.12
+    background_linewidth: 0.7
+    background_color: '#000000'
+    significant_alpha: 1.0
+    significant_linewidth: 2.2
+    trace_colour_source: inferno_statistic
+    topography_indices: [80, 122, 127]
+    topography_labels: ['−750 ms', '−100 ms', '0 ms']
+    contours: 6
+    extrapolate: head
+    sphere: null
+    marker_size: 6.0
+    marker_fill: '#6B7280'
+    marker_outline: '#D1D5DB'
+    marker_edge_width: 0.65
+    guides: {color: '#9CA3AF', linewidth: 0.8, alpha: 0.8}
+
+plot:
+  output_basename: Supplementary_Figure_S4_primary_joint_grid_v1
+  figure_size_inches: [20.0, 21.5]
+  font_scale: 2.0
+  dpi: 300
+  no_suptitle: true
+  no_panel_boxes: true
+  no_footer: true
+
+prohibitions:
+  model_refitting: false
+  resampling: false
+  statistic_conversion: false
+  smoothing: false
+  temporal_interpolation: false
+  temporal_averaging: false
+  gap_bridging: false
+  significance_recomputation: false
+  peak_selection: false

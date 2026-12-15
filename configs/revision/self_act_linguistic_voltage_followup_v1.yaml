@@ -1,0 +1,64 @@
+role: self_act_linguistic_voltage_followup
+version: v1
+
+paths:
+  revised_primary_results: ${REPO_ROOT}/results/revised_primary_lmeeeg/v1
+  revised_primary_config: ${REPO_ROOT}/configs/revision/revised_primary_lmeeeg_v1.yaml
+  source_prediction_config: ${REPO_ROOT}/configs/revision/stream_d_separate_candidate_prediction_v1.yaml
+  partner_metadata: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/final_partner_control_event_metadata_12017.csv
+  output_root: ${REPO_ROOT}/results/self_act_linguistic_voltage_followup/v2
+
+versions:
+  revised_primary_commit: ec0970ddc904084c6ced85daeb2552286900371c
+  revised_primary_version: revised_primary_lmeeeg_v1
+  source_prediction_commit: db4d2231a1c2f5bbdf9603b938843d4674df7f63
+  feature_package: stream_b_linguistic_predictors_v2
+
+part_a:
+  formula: "y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + self_speech_act + (1|subject_id)"
+  tested_columns: ["self_speech_act[T.SPP]", "self_speech_act[T.MISC/other]"]
+  unrestricted_self_columns: ["self_speech_act[T.Mixed]", "self_speech_act[T.Unknown/unresolved]"]
+  seed: 202610078
+  resamples: 500
+  batch_size: 50
+  futility_exceedances: 25
+  covariance_relative_eigenvalue_tolerance: 1.0e-12
+  reconstruction_beta_tolerance: 2.0e-7
+  reconstruction_statistic_tolerance: 2.0e-6
+  tfce: {start: 0.0, step: 0.2}
+
+part_b:
+  candidates:
+    content_word_count: content_word_count
+    total_surprisal: total_surprisal
+    mean_surprisal: mean_surprisal
+    first_word_surprisal: first_lexical_word_surprisal
+    mean_dependency_length: mean_dependency_length
+    log_self_duration: log_self_duration
+  continuous_base: [log_other_duration, partner_speech_fraction, run, time_within_run]
+  partner_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  self_act_levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  bootstrap_seed: 202610079
+  bootstrap_resamples: 2000
+  compression: gzip
+  compression_level: 3
+  batched_lmm:
+    log_variance_ratio_bounds: [-18.0, 18.0]
+    coarse_grid_points: 37
+    golden_iterations: 28
+    boundary_ratio: 1.0e-7
+
+resources:
+  workers: 1
+  blas_threads: 1
+  minimum_available_memory_gib: 5.0
+  minimum_free_disk_gib: 0.6
+  output_storage_budget_gib: 2.8
+  production_wall_budget_hours: 10.0
+
+claims:
+  exploratory_part_a_family: true
+  part_b_intervals_descriptive_only: true
+  no_permutations_part_b: true
+  no_planning_mediation_equivalence_or_unique_representation_claims: true
+  no_push_or_merge: true

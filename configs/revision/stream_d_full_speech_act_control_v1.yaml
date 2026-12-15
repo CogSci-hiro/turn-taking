@@ -1,0 +1,87 @@
+role: exploratory_full_speech_act_control_subject_intercept_lmeeeg
+status: approved_exploratory_full_sample_speech_act_control
+
+execution:
+  mode: full_speech_act_control_resumable
+  input_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs/stream_d_lmeeeg_input_manifest.yaml
+  event_loss_audit_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_fpp_spp_event_loss_audit/v2
+  comparison_source_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/lmeeeg
+  output_dir: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1
+  overwrite: false
+  observed_checkpoint_unit: adjusted_signal_channel
+  null_checkpoint_chunk: 10
+  workers: 1
+  blas_threads: 1
+  minimum_available_memory_gib: 7.16
+  minimum_free_disk_gib: 8.0
+
+mapping:
+  levels: [FPP, SPP, MISC/other, Mixed, Unknown/unresolved]
+  reference_level: FPP
+  exhaustive: true
+  preserve_original_event_order: true
+  exact_contiguous_fragment_reconstruction_only: true
+  unknown_is_missing_information_not_absence: true
+
+model:
+  comparison_formula: >-
+    signal ~ latency + log_self_duration + log_other_duration + run +
+    time_within_run + (1 | subject_id)
+  adjusted_formula: >-
+    signal ~ latency + log_self_duration + log_other_duration + run +
+    time_within_run + self_act_group + (1 | subject_id)
+  grouping_factor: subject_id
+  estimation: REML
+  primary_optimizer: lbfgs
+  optimizer_retries: [powell, cg]
+  retry_scope: failed_nodes_only
+  dyad_id_retained_not_modelled: true
+  random_slopes: false
+  tested_terms: [latency, log_self_duration]
+  speech_act_contrasts_tested: false
+  interactions: false
+  run_is_numeric: true
+
+predictor_scaling:
+  method: global_mean_center_and_population_sd
+  scope: once_on_all_12017_events_shared_by_both_models
+  ddof: 0
+
+signals:
+  input_array: adjusted
+  names: [erp_voltage, log_alpha_power, log_beta_power]
+  baseline_correction: false
+  detrending: false
+  additional_power_transform: false
+
+statistical_time_masks:
+  erp_voltage: {start_s: -2.0, stop_s: 0.0, interval: left_closed_right_open}
+  log_alpha_power: {start_s: -2.0, stop_s: 0.0, interval: left_closed_right_open}
+  log_beta_power: {start_s: -2.0, stop_s: 0.0, interval: left_closed_right_open}
+
+adjacency:
+  kind: mne_standard_1020_delaunay
+  montage: standard_1020
+  spatial_method: mne_find_ch_adjacency_eeg_delaunay
+  temporal_method: nearest_neighbor
+
+inference:
+  n_resamples: 1000
+  seed: 20261001
+  null_method: installed_lmeeeg_within_subject_reduced_residual_row_shuffle
+  lmm_refit_per_resample: false
+  tail: two_sided
+  tfce_threshold: {start: 0.0, step: 0.2}
+  correction_family: within_each_model_joint_2_predictors_3_signals_channels_times
+  shared_schedule_across_models: true
+  correction_across_models: false
+  monte_carlo_minimum_p: 0.000999000999000999
+  label: exploratory_provisional_not_final_inference
+
+guards:
+  require_analysis_ready_manifest: true
+  require_mapping_frozen_before_fitting: true
+  require_identical_events_outcomes_and_scaling_between_models: true
+  prohibit_speech_act_contrast_inference: true
+  prohibit_original_unadjusted_signal: true
+  prohibit_roi_window_channel_selection_from_results: true

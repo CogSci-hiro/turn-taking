@@ -1,0 +1,62 @@
+revision:
+  branch: revision/stream-b-features
+  base_commit: 328cc47bce2a2ee4ecbb1d1f913195b7eaa9a574
+
+paths:
+  manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+  bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+  linguistic_root: ${TURNTAKING_SOURCE_ROOT}/features/events
+  corrected_pilot_cache: ${TURNTAKING_CACHE_ROOT}/analysis/trf_nuisance_pilot/recording selected by site policy_lm_event_mask_v2/cache/inputs
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/v1
+
+stream_b:
+  version: stream_b_features_v1
+  target_sfreq_hz: 64
+  filtered_sfreq_hz: 512
+  conversation_duration_s: 240.0
+  conversation_trigger_code: 20
+  lags_samples: [0, 51]
+  lm_missing_policy:
+    version: event_lag_support_v2
+    documented_nonlexical_markers: {'#': silence, '@': laughter, '*': noise}
+  acoustic:
+    oganian_frame_length_s: 0.025
+    oganian_frame_step_s: 0.010
+    oganian_smoothing_frames: 7
+    cochleogram_bands: 32
+    cochleogram_mode: efficient_memory_bounded_bandwise
+    cochleogram_band_hz: [100.0, 10000.0]
+    cochleogram_synapse_lowpass_hz: 30.0
+  emg:
+    channels: [EMG1, EMG2]
+    notch_hz: [100.0, 150.0]
+    notch_q: 30.0
+    bandpass_hz: [70.0, 180.0]
+    bandpass_order: 4
+    envelope_lowpass_hz: 10.0
+    envelope_lowpass_order: 4
+  validity:
+    non_fir_edge_seconds: 0.5
+
+execution:
+  # Each memory-bounded worker still performs 32 native-rate filters. Keep the
+  # default at one while other revision jobs are active; CLI override is capped.
+  max_workers: 1
+  maximum_workers: 2
+  max_tasks_per_child: 1
+
+provenance:
+  clinical:
+    path: ${TURNTAKING_SOURCE_ROOT}/code/clinical
+    commit: 782960b92db28f6dc9ed9e95bf1af50ead84e2a1
+    envelope_function: clin.stimulus.speech_envelope.extract_speech_envelope
+    derivative_function: clin.trf.phone_block.compute_envelope_derivative
+    cochleogram_function: clin.stimulus.cochleogram.extract_cochleogram
+  duet:
+    path: ${TURNTAKING_SOURCE_ROOT}/code/duet
+    commit: 4928b784a3caaef785d288ced00fa75ee129f4d8
+    event_raster_function: duet.trf.pipeline._load_event_predictor
+    timing_convention: run-relative conversation clock; round(onset_seconds * 64)
+  voxatlas:
+    path: ${TURNTAKING_SOURCE_ROOT}/code/voxatlas
+    commit: 1696a003774c324182cdaf122a187e6e033d3421

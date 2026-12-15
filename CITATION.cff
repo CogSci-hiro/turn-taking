@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use TURN, cite the software version and the associated article."
+title: "TURN: revised manuscript analysis pipeline"
+type: software
+version: "1.0.0"
+authors:
+  - family-names: Yamasaki
+    given-names: Hiroyoshi
+repository-code: "https://github.com/CogSci-hiro/turn-taking"
+abstract: >-
+  Snakemake workflow for behavioural, EEG and decoding analyses of conversational
+  turn-taking, with data-access instructions and figure-generation code.
+preferred-citation:
+  type: article
+  title: "Two Interacting Neural Processes Support Speech Planning during Naturalistic Conversation"
+  authors:
+    - family-names: Yamasaki
+      given-names: Hiroyoshi
+    - family-names: Blache
+      given-names: Philippe
+    - family-names: Schön
+      given-names: Daniele
+  journal: eLife
+  year: 2026
+  doi: "10.7554/eLife.112046.1"

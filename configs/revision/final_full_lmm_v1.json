@@ -1,0 +1,40 @@
+{
+  "version": "final_full_lmm_v1",
+  "step1_manifest": "${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json",
+  "step1_commit": "08868111",
+  "partner_handoff": "${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json",
+  "partner_commit": "9556ed51ba441b8bf236df79f7167cf392931ed1",
+  "outcome_names": ["erp_voltage", "log_alpha_power", "log_beta_power"],
+  "signal_array": "adjusted",
+  "time_interval": {"start_s": -2.0, "stop_s": 0.0, "closure": "left_closed_right_open"},
+  "formula": "signal ~ latency + log_self_duration + log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + (1 | dyad_id) + (1 + latency + log_self_duration || subject_id)",
+  "continuous_predictors": ["latency", "log_self_duration", "log_other_duration", "partner_speech_fraction", "run", "time_within_run"],
+  "population_sd_ddof": 0,
+  "partner_speech_act_levels": ["FPP", "SPP", "MISC/other", "Mixed", "Unknown/unresolved"],
+  "partner_speech_act_reference": "FPP",
+  "primary_terms": ["latency", "log_self_duration"],
+  "estimation": "maximum_likelihood",
+  "reml": false,
+  "optimizer_policy": [
+    {"optimizer": "bobyqa", "maxfun": 100000},
+    {"optimizer": "nloptwrap", "maxfun": 100000},
+    {"optimizer": "Nelder_Mead", "maxfun": 100000}
+  ],
+  "pilot_worker_count": 1,
+  "full_worker_count": 2,
+  "numerical_threads": 1,
+  "checkpoint_batch_nodes": 32,
+  "pilot_nodes": [
+    {"outcome": "erp_voltage", "channel_index": 0, "time_index_within_mask": 0},
+    {"outcome": "log_alpha_power", "channel_index": 31, "time_index_within_mask": 64},
+    {"outcome": "log_beta_power", "channel_index": 63, "time_index_within_mask": 127}
+  ],
+  "null_inference": {
+    "target_resamples": 1000,
+    "seed": 20261005,
+    "method_status": "unresolved_not_frozen",
+    "family": "both primary terms x three signals x 64 channels x 128 times",
+    "statistic": "two-sided TFCE with one shared maximum",
+    "blocked_decision": "Choose and justify either a coherent joint-null generative model for both primary coefficients, or a strong-FWER-valid construction combining term-specific reduced-model nulls while preserving dyad, participant, run, and temporal dependence."
+  }
+}

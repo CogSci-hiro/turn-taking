@@ -1,0 +1,134 @@
+role: full_cohort_temporal_generalisation_and_shift_null
+status: candidate_before_freeze
+paths:
+  pilot_config: configs/revision/stream_e_temporal_generalisation_pilot_v1.yaml
+  pilot_output_root: outputs/revision/temporal_generalisation_pilot/v1
+  output_root: outputs/revision/temporal_generalisation_full_cohort/v2
+versions:
+  analysis: stream_e_temporal_generalisation_full_cohort_v2
+  pilot: stream_e_temporal_generalisation_full_cohort_v1
+  pilot_required_commits:
+  - 76899787
+  - 37ed3293
+  feature_version: stream_b_lm_regeneration_v1
+  trf_output_version: stream_a_cohort_lm_regenerated_v1
+selection:
+  participant_count: 31
+  ordering: natural_numeric_subject_id
+  minimum_complete_runs: 5
+  prohibited_inputs:
+  - previous_eeg_effects
+  - decoding_performance
+signal:
+  name: erp_voltage
+  channels: all_approved_64
+  time_grid:
+    start_s: -2.0
+    stop_s: 0.0
+    interval: left_closed_right_open
+    sfreq_hz: 64.0
+    samples: 128
+  baseline_correction: false
+  detrending: false
+  median_split: false
+  channel_or_time_selection: false
+target:
+  name: log_self_duration
+  definition: natural_log_upcoming_self_ipu_duration
+  controls:
+  - latency
+  - log_other_duration
+  - run
+  - time_within_run
+  intercept: true
+  adjustment: ordinary_least_squares_training_partition_only
+  speech_act_control: false
+cross_validation:
+  outer: leave_one_complete_run_out
+  inner: leave_one_remaining_complete_run_out
+  event_eligibility: frozen_once_shared_across_all_time_pairs
+  trf_training_residuals: cross_fit_within_permitted_training_runs
+  trf_validation_and_test: fit_and_tune_using_permitted_training_runs_only
+decoder:
+  estimator: linear_ridge
+  intercept: unpenalized
+  channel_scaling: training_only_mean_and_population_sd
+  scaler_transfer: fixed_at_train_time_applied_to_all_test_times
+  alpha_grid:
+    minimum: 0.0001
+    maximum: 1.0e6
+    count: 21
+    spacing: logarithmic_base_10
+  alpha_scope: one_per_participant_outer_fold_shared_all_training_times
+  selection_metric: mean_inner_validation_diagonal_pearson_r
+  averaging: equal_weight_over_approved_times_and_inner_folds
+  tie_break: larger_alpha
+scores:
+  primary: pearson_r_within_heldout_run
+  secondary: r2_against_heldout_residual_target_mean
+  undefined_policy: retain_nan_and_document_never_replace_with_zero
+  outer_run_weighting: equal
+  descriptive_participant_weighting: equal
+  inferential_group_weighting: participant_mean_then_available_participants_within_dyad_then_equal_dyads
+'null':
+  method: reduced_model_residual_within_participant_run_circular_shift
+  repetitions: 1000
+  master_seed: 20261004
+  shift_fraction_generator: numpy_pcg64_uniform_0_1
+  offset_mapping: floor_shared_fraction_times_speaker_event_count
+  offset_support: full_circular_group_including_zero
+  minimum_shift: null
+  reduced_model_scope: participant_full_approved_events_for_null_construction_only
+  reduced_model_formula: log_self_duration ~ latency + log_other_duration + run + time_within_run + intercept
+  null_target: reduced_model_fitted_plus_circularly_shifted_reduced_residual
+  predictive_target_processing: refit_inside_every_inner_and_outer_cv_partition
+  dyad_coupling: shared_fraction_per_dyad_run_mapped_to_each_available_speaker_sequence
+  correction: one_sided_positive_maximum_over_full_128_by_128_matrix
+  corrected_p_formula: (1 + count(null_maximum >= observed_cell)) / 1001
+  batch_size: 1000
+validation:
+  synthetic_seed: 20261005
+  synthetic_null_datasets: 12
+  synthetic_planted_datasets: 4
+  synthetic_repetitions: 99
+  synthetic_grid_times: 8
+  engineering_required: true
+  bounded_null_rejections_max: 2
+  bounded_planted_detections_min: 3
+  statement: bounded_checks_do_not_establish_general_false_positive_calibration
+verification:
+  score_reconstruction_atol: 1.0e-06
+  saved_outer_adjustment_atol: 2.0e-06
+  heatmap_r_limits:
+  - -1.0
+  - 1.0
+resources:
+  workers: 1
+  blas_threads: 1
+  observed_wall_limit_hours: 12.0
+  observed_storage_limit_gib: 12.0
+  null_wall_limit_hours: 30.0
+  null_storage_limit_gib: 12.0
+  minimum_free_disk_gib: 1.0
+  minimum_available_memory_gib: 4.0
+  prohibit_launch_during_stream_d_jobs: true
+  observed_checkpoint: one_trf_exclusion_set_and_one_outer_decoder_fold
+  null_checkpoint: one_participant_by_repetition_batch
+  device_constraint_amendment:
+    prior_minimum_free_disk_gib: 10.0
+    amended_minimum_free_disk_gib: 1.0
+    prior_minimum_available_memory_gib: 8.0
+    intermediate_minimum_available_memory_gib: 6.0
+    amended_minimum_available_memory_gib: 4.0
+    prior_null_wall_limit_hours: 12.0
+    amended_null_wall_limit_hours: 30.0
+    reason: user_authorized_best_effort_execution_on_current_device_after_8.9_gib_shortfall_report
+    scientific_specification_changed: false
+guards:
+  keep_sub_011_deferred: true
+  preserve_sub_015_run_3_exclusion: true
+  pilot_outputs_immutable: true
+  no_push_or_merge: true
+  no_physiological_onset_estimation: true
+  no_prevalence_claim: true
+  no_stable_representation_claim: true

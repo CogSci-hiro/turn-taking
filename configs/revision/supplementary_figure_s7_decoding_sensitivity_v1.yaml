@@ -1,0 +1,55 @@
+role: supplementary_figure_s7_decoding_sensitivity
+version: supplementary_figure_s7_decoding_sensitivity_v1
+
+inputs:
+  sensitivity_root: ../decoding-partner-act-sensitivity/outputs/revision/decoding_partner_act_sensitivity/v1
+  reference_root: outputs/revision/run_heldout_duration_latency_decoding/v1
+  binary_root: outputs/revision/binary_partner_adjusted_decoding/v1
+  figure7_config: configs/revision/run_heldout_decoding_pre_review_plotter_v2_puor.yaml
+  expected_sha256:
+    sensitivity_observed: d493f4ee6b96be5042b1c3a570add1c88e561b98f6c3b21ab36ea92a73bf513c
+    sensitivity_inference: d1ff7cf082810df4fb7b0e77bf39fc182cc40e314cbd3c08e92a595bf5fe738a
+    sensitivity_provenance: dc08f4b8fe37c3027d7ea43a8776a267a6b0ff2af6e74108d4f6c60aa1392567
+    sensitivity_verification: 22e51b33c2470de715bcf61883f002438d0402b5fd04525267afd1443a42f119
+    sensitivity_run_state: ceb1b853ddfda64d44c7a1ffbe9e72aadcab14d64d70c0edf8a58550372d7011
+    sensitivity_recovery_mapping: 91b0da715d2c41bf60dc3d9852b64a28c854eea6a2bdf9dc753c2dc8ae07c0d7
+    sensitivity_source_hashes: 7afe6ce628aa6b33f7cf11e3c1a57208f82aeeeb4a01a80ba07bff3d214c0933
+    reference_observed: 545557d449ab067e7c3ade65a02b48f34d1558f7ecccd11b6571ad6da92255eb
+    binary_scores: e3aeebb9896b586d5a3703f2cac54f874d659eb5a424e31dc23361d54545f1c9
+    binary_summary: 66cff18289934c2412898da03c9762978f72a19d2818c5cb71864a8ffffceef8
+    binary_provenance: 42d79b3bcf0731e1e3d0880f81fbd98a1a5cf348a9216ba3302085913585b858
+    binary_verification: 2e50d8079cc710b7999e0a0579fd97090eee27ab81767ebb561c425bae3a30a8
+    binary_protocol: f9291ed4e23724e40bbf4c1fd96ea0ce5ab8b90337f836560ab115ec57ff8461
+    binary_null_state: 6e563d8fa9675e0ad466d1237c77d5ef7c382fcd46249ce6ad57099bc5361452
+    figure7_config: 950e07962681734807bea7be92caecf3aca307265c047773afd444f4d529d095
+
+pre_review_plotter:
+  repository: ${REPO_ROOT}
+  commit: a8810f5d69028f80cb527a449b1448e3593f626b
+  files:
+    style:
+      path: src/turntaking/viz/_style.py
+      sha256: 0d162a0b3517b5fe72d3323f69f4862ac08a317641926baeba6c57669c6a859a
+    components:
+      path: src/turntaking/viz/components/decoding.py
+      sha256: 3dc45aa38d66ef256b16398542fb7695b8bd8496e7b0fe7b90561c9b29d7bb6a
+    figure:
+      path: src/turntaking/viz/figures/decoding.py
+      sha256: ad1a0b9478cf5153d5c09351dd112adbb7d98efd90db9af874bec843fdb4af56
+
+render:
+  output_root: outputs/revision/supplementary_figure_s7_decoding_sensitivity/v1
+  output_basename: Supplementary_Figure_S7_decoding_sensitivity_v1
+  matrix_cmap: PuOr_r
+  matrix_vmin: 0.46
+  matrix_vmax: 0.54
+  chance: 0.5
+  diagonal_ymin: 0.45
+  diagonal_ymax: 0.65
+  p_threshold: 0.05
+  duration_color: "#010fcc"
+  latency_color: "#e50000"
+  binary_color: "#269569"
+  reference_color: "#6b7280"
+  png_dpi: 300
+  figsize_inches: [13.2, 5.8]

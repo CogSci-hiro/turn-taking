@@ -60,7 +60,7 @@ def _compute_induced_envelope_epochs(
     band: str,
 ) -> np.ndarray:
     """
-    Compute band-limited induced envelope per epoch using Hilbert transform.
+    Compute band-limited induced power per epoch using the Hilbert transform.
 
     Parameters
     ----------
@@ -73,7 +73,7 @@ def _compute_induced_envelope_epochs(
     -------
     np.ndarray
         Array of shape (n_epochs, n_channels, n_times)
-        containing the Hilbert envelope of the band-passed signal.
+        containing the squared Hilbert envelope of the band-passed signal.
 
     Notes
     -----
@@ -81,6 +81,7 @@ def _compute_induced_envelope_epochs(
         1. Band-pass filter (FIR, zero-phase).
         2. Apply analytic Hilbert transform.
         3. Extract amplitude envelope.
+        4. Square the envelope to obtain power.
 
     This returns *induced* activity (no phase locking across trials).
     """
@@ -98,10 +99,10 @@ def _compute_induced_envelope_epochs(
         verbose="ERROR",
     )
 
-    # Hilbert envelope
+    # Hilbert envelope -> power
     epochs.apply_hilbert(envelope=True)
 
-    return epochs.get_data()  # (E, C, T)
+    return epochs.get_data() ** 2 # (E, C, T)
 
 
 def _induced_evoked_from_epochs(
@@ -111,7 +112,7 @@ def _induced_evoked_from_epochs(
     comment: str,
 ) -> mne.Evoked:
     """
-    Convert induced envelope data into an ERP-like Evoked object.
+    Convert induced power data into an ERP-like Evoked object.
 
     Parameters
     ----------
@@ -129,9 +130,9 @@ def _induced_evoked_from_epochs(
 
     Notes
     -----
-    The envelope is computed per epoch and then averaged:
+    Power is computed per epoch and then averaged:
 
-        mean_env(c, t) = mean_e envelope(e, c, t)
+        mean_power(c, t) = mean_e power(e, c, t)
 
     This preserves channel/time structure while discarding
     phase-locked information.
@@ -225,6 +226,7 @@ def build_evoked_dataset(
     selection_params: SelectionParams,
     band: str | None = None,
     sfreq: float | None = None,
+    baseline: tuple[float, float] | None = None,
 ) -> EvokedDatasetResult:
     """
     Construct subject-level ERP or induced-TFR dataset.
@@ -295,7 +297,7 @@ def build_evoked_dataset(
     reference_times: np.ndarray | None = None
 
     for subject in subjects:
-        epochs_list = [load_epochs(p) for p in paths_by_subject[subject]]
+        epochs_list = [load_epochs(p, baseline=baseline) for p in paths_by_subject[subject]]
         epochs = epochs_list[0] if len(epochs_list) == 1 else mne.concatenate_epochs(epochs_list)
 
         # Optional resample (useful for induced envelopes, and matches your config pattern)
@@ -305,8 +307,6 @@ def build_evoked_dataset(
         epochs_sel = select_epochs(epochs, selection_params)
         cond1, cond2, split_labels = split_epochs_median(epochs_sel, contrast=contrast)
         labels = split_labels
-
-        mne.epochs.equalize_epoch_counts([cond1, cond2])
 
         if kind == "erp":
             ev1 = cond1.average()

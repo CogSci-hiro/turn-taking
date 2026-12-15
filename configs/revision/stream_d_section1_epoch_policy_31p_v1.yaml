@@ -1,0 +1,68 @@
+role: approved_section1_cohort_array_builder_for_stream_d
+status: frozen_approved_settings_31_participant_exploratory_cohort
+
+paths:
+  input_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/frozen_inputs/stream_d_section1_cohort_inputs_31p_v1.yaml
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs
+
+stored_grid:
+  sfreq_hz: 64.0
+  first_offset: -141
+  last_offset: 32
+  samples: 174
+  exact_start_s: -2.203125
+  exact_stop_s: 0.5
+  endpoint_policy: inclusive_integer_offsets
+
+statistical_mask:
+  start_s: -2.0
+  stop_s: 0.0
+  interval: left_closed_right_open
+  first_offset: -128
+  last_offset: -1
+  samples: 128
+  identical_for: [erp_voltage, log_alpha_power, log_beta_power]
+  trf_coverage_required_only_inside_mask: true
+  invalid_stored_flanks_alone_exclude_event: false
+
+artifact_rejection:
+  enabled: true
+  source: original_cleaned_512hz_voltage
+  channels: all_eeg_channels
+  input_sfreq_hz: 512.0
+  start_s: -2.0
+  stop_s: 0.0
+  interval: left_closed_right_open
+  first_offset: -1024
+  last_offset: -1
+  samples: 1024
+  threshold_volts: 0.0001
+  comparison: strictly_greater_than
+  detection_baseline: null
+  detection_detrend: null
+  missing_coverage: flag_and_exclude
+  common_event_exclusion_across_all_signals_and_pairs: true
+
+baseline_correction: false
+epoch_detrending: false
+additional_power_transform: false
+missing_adjusted_policy: preserve_nan_never_interpolate_zero_fill_or_substitute_original
+
+event_selection:
+  required_master_status: legacy_event_candidate
+  min_latency_s: -1.0
+  max_latency_s: 1.0
+  latency_bounds: open
+  min_self_duration_s: 0.01
+  self_duration_bound: open
+
+output:
+  array_format: hdf5
+  array_axes: outcome_event_channel_epoch_time
+  compression: lzf
+  paired_only: true
+  write_metadata: true
+  write_masks: true
+  write_retention_report: true
+  write_provenance_manifest: true
+  inference: prohibited

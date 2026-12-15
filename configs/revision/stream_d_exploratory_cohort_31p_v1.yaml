@@ -1,0 +1,27 @@
+role: approved_exploratory_31_participant_stream_d_freeze
+status: approved
+paths:
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/frozen_inputs
+  stream_a_trf_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/handoff/stream_d_trf_run_manifest.csv
+  stream_a_execution_manifest: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/manifests/execution_manifest.tsv
+  stream_a_completion_summary: ${TURNTAKING_CACHE_ROOT}/analysis/trf_stream_a_cohort_lm_regenerated/v1/completion_summary.json
+  full_master_event_table: ${TURNTAKING_CACHE_ROOT}/manifests/section1_master_event_table.csv
+  full_artifact_run_manifest: ${TURNTAKING_CACHE_ROOT}/manifests/section1_run_manifest.csv
+versions:
+  feature_version: stream_b_lm_regeneration_v1
+  trf_feature_version: stream_b_lm_regeneration_v1
+  trf_output_version: stream_a_cohort_lm_regenerated_v1
+  stream_a_commit: 27cb8b22d1554030815bbb2a0e8e50dca6bfc8ff
+  freeze_version: stream_d_exploratory_cohort_31p_v1
+expected:
+  participants: 31
+  runs: 243
+  target_fold_rows: 729
+  deferred_runs: 8
+  signals:
+  - erp_voltage
+  - log_alpha_power
+  - log_beta_power
+downstream:
+  epoch_output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/epochs
+  lmeeeg_output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_exploratory_31p/v1/lmeeeg

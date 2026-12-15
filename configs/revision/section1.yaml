@@ -1,0 +1,85 @@
+revision:
+  name: elife_section1
+  purpose: Inventory existing inputs and materialise a stable, pre-analysis event contract.
+  source_repository: ${REPO_ROOT}
+  source_commit: a8810f5d69028f80cb527a449b1448e3593f626b
+  source_branch: refactor
+  sister_repository: ${TURNTAKING_SOURCE_ROOT}/code/speech-rate
+  sister_commit: fc9503b861ec7faecccc99003081220c0fd8a605
+paths:
+  revision_output_root: ${TURNTAKING_CACHE_ROOT}
+  manifests_dir: ${TURNTAKING_CACHE_ROOT}/manifests
+  reports_dir: ${TURNTAKING_CACHE_ROOT}/reports
+  analysis_dir: ${TURNTAKING_CACHE_ROOT}/analysis
+  bids_root: ${TURNTAKING_SOURCE_ROOT}/bids
+  annotation_root: ${TURNTAKING_SOURCE_ROOT}/annotations/ipu_v1
+  legacy_derivatives_root: ${RELEASE_OUTPUT_ROOT}/upstream/legacy_preprocessing
+  legacy_precomputed_ica_root: ${TURNTAKING_PRETRAINED_ICA_ROOT}
+input_contract:
+  read_only: true
+  continuous_derivatives:
+  - ica_applied
+  - interpolated
+  - filtered
+  feature_sources:
+  - beh/*_metadata.tsv
+  - mixed_effect/table.csv
+  raw_eeg: BIDS EDF under bids_root/sub-*/eeg
+  raw_emg: null
+  known_unresolved_inputs:
+  - legacy_precomputed_ica_root is absent at preparation time
+  - ICA-generation provenance is not established by the available repository
+dataset:
+  task: conversation
+  runs:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+event_matching:
+  anchor: self_onset
+  partner_target: partner_offset
+  window_seconds: 1.0
+  lower_bound: inclusive
+  upper_bound: exclusive
+  selection: minimum absolute(self_onset_s - partner_offset_s)
+  tie_handling: first partner row in source CSV order
+  placeholder_annotation: '#'
+analysis_architecture:
+  order:
+  - trf_nuisance_preprocessing
+  - lmeeeg_preliminary
+  - full_lmm_primary
+  outcomes:
+  - erp_voltage
+  - log_alpha_power
+  - log_beta_power
+  fixed_effects: signal ~ latency + log_self_duration + log_other_duration + run + time_within_run
+  lmeeeg_random_effects: (1 | subject_id) + (1 | dyad_id)
+  primary_random_effects: (1 + latency + log_self_duration || subject_id) + (1 | dyad_id)
+  excluded_legacy_choices:
+  - median splits
+  - TW1/TW2 selection
+  - selected electrodes
+  - legacy ERP baselines
+  - epoch detrending
+  - baseline correction or baseline covariate
+  - conversation-ID effect
+  - speech-occupancy covariate
+  trf:
+    tuning_metric: MSE
+    feature_set: null
+    lag_windows: null
+    folds: null
+    regularisation_grid: null
+  nuisance_to_model_interface: null
+  revised_signal_processing: null
+  analysis_grid: null
+  predictor_scaling: null
+  null_generation_procedure: null
+  correction_family: null
+  final_resampling_count: null

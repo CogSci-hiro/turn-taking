@@ -8,8 +8,10 @@ from pathlib import Path
 from typing import Any
 
 from turntaking.analysis.datasets.evoked_dataset import build_evoked_dataset
+from turntaking.analysis.io.epochs import resolve_epoch_baseline_from_raw_config
 from turntaking.analysis.io.tfr import write_tfr_outputs
 from turntaking.analysis.selection import SelectionParams
+from turntaking.config.loader import load_raw_config
 
 _SUBJECT_RE = re.compile(r"(sub-\d{3})")
 
@@ -93,6 +95,9 @@ def add_subparser(subparsers: Any) -> None:
 
 
 def run(args: argparse.Namespace, cfg: Any) -> None:
+    raw_cfg = load_raw_config(Path(args.config))
+    baseline = resolve_epoch_baseline_from_raw_config(raw_cfg, flag_key="baseline_erp")
+
     # 1) Epoch files: CLI override or config expansion
     if args.epochs_glob:
         epoch_paths = [Path(p) for p in sorted(glob.glob(args.epochs_glob)) if Path(p).is_file()]
@@ -149,6 +154,7 @@ def run(args: argparse.Namespace, cfg: Any) -> None:
                 selection_params=selection_params,
                 band=str(band),
                 sfreq=sfreq,
+                baseline=baseline,
             )
 
             write_tfr_outputs(

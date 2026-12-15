@@ -1,0 +1,96 @@
+regeneration:
+  version: stream_b_lm_regeneration_v1
+  branch: revision/stream-b-features
+  source_commit: ab7bdbb4366d75c8d4d6cc80dd0d28ca5ad7011c
+  expected_cohort_rows: 251
+  expected_source_dyads: 17
+  expected_source_run_computations: 133
+  model_execution_budget_hours: 24
+paths:
+  input_readiness: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/recovery/v2/cohort_readiness.tsv
+  output_root: ${TURNTAKING_CACHE_ROOT}/analysis/stream_b_features/lm_regeneration/v1
+  annotation_root: ${TURNTAKING_SOURCE_ROOT}/annotations/palign_v1
+  historical_event_root: ${TURNTAKING_SOURCE_ROOT}/features/events
+  cas_python: ${REPO_ROOT}/.venv-lm/bin/python
+  model_snapshot: ${TURNTAKING_MODEL_ROOT}
+model:
+  name: OpenLLM-France/Claire-Mistral-7B-0.1
+  revision: 32a4fc6d10ca83de28729a11638a0056762ec508
+  device: mps
+  precision: bfloat16
+  attention_backend: sdpa
+  evaluation_mode: true
+  trust_remote_code: false
+  local_files_only: true
+  add_special_tokens: false
+  bos_token: false
+  max_length: 32768
+  stride: 512
+  attention_mask: explicit_all_ones_unpadded
+determinism:
+  python_seed: 0
+  numpy_seed: 0
+  torch_seed: 0
+  deterministic_algorithms: true
+  tokenizer_parallelism: false
+  blas_threads: 1
+  mps_fallback: false
+  repeatability_absolute_tolerance_nats: 0.0
+  repeatability_relative_tolerance: 0.0
+  repeatability_run:
+    run: 3
+rendering:
+  tokens_tier: TokensAlign
+  speaker_map:
+    A: SpeakerA
+    B: SpeakerB
+  speaker_prefix: '[{rendered_speaker}:] '
+  order:
+  - onset
+  - offset
+  - speaker
+  - source_row_number
+  context_reset: each dyad run is an independent conversation; both speakers retained
+  newline_gap_seconds: 0.75
+  truncation: no semantic truncation; sliding score windows preserve every target token and use the configured maximum
+    context
+  nonlexical_markers:
+    '#': silence
+    '@': laughter
+    '*': noise
+  nonlexical_action: retain source event and timing; render no text; emit no LM impulse; do not invalidate continuous
+    samples
+  underscore_action: split into separately rendered pieces and aggregate to the source annotation
+  punctuation_action: retain and render
+  incomplete_word_action: retain source form, including y'
+  literal_nan_action: retain exactly as lexical source and rendered text
+  actual_missing_text_action: retain as an explicitly flagged missing-text annotation; render no text; missing LM
+    score remains explicit
+metrics:
+  next_token_alignment: model token at position i is scored by logits at position i-1
+  annotation_surprisal: sum of subword negative natural log probabilities
+  annotation_entropy: arithmetic mean of subword Shannon entropies
+  shannon_entropy: -sum(p * natural_log(p)) across the vocabulary at the predicting positions
+  log_base: natural
+  units: nats
+  serialization: UTF-8 CSV/TSV with full Python float representation; event onsets and durations rounded to 6 decimals
+runtime:
+  python: 3.14.0
+  torch: 2.11.0
+  transformers: 5.4.0
+  tokenizers: 0.22.2
+  safetensors: 0.7.0
+  numpy: 2.4.3
+  pandas: 2.3.3
+  accelerate: unavailable
+cache:
+  target_sfreq_hz: 64.0
+  n_times: 15360
+  lag_samples:
+  - 0
+  - 51
+  lm_column_indices:
+    surprisal: 36
+    entropy: 37
+  reuse_requires_full_signature_match: true
+  writes_are_atomic: true

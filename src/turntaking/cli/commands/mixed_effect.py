@@ -4,9 +4,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Sequence
 
+from turntaking.analysis.io.epochs import resolve_epoch_baseline_from_raw_config
 from turntaking.analysis.mixed_effect.make_table import write_mixed_effect_table
 from turntaking.analysis.mixed_effect.schema import MixedEffectTableParams
 from turntaking.analysis.selection import SelectionParams
+from turntaking.config.loader import load_raw_config
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,8 @@ def add_subparser(subparsers) -> None:
 
 def run(args, cfg) -> None:
     cli_args = MixedEffectCliArgs(out_csv=args.out_csv)
+    raw_cfg = load_raw_config(Path(args.config))
+    baseline = resolve_epoch_baseline_from_raw_config(raw_cfg, flag_key="baseline_erp")
 
     epoch_dir = Path(cfg.io.epoch_dir)
     out_dir = Path(cfg.io.out_dir)
@@ -74,4 +78,5 @@ def run(args, cfg) -> None:
         params=params,
         anterior_picks=anterior_picks,
         posterior_picks=posterior_picks,
+        baseline=baseline,
     )

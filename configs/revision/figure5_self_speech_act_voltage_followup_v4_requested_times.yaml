@@ -1,0 +1,125 @@
+role: final_elife_figure5_self_speech_act_voltage_followup
+version: figure5_self_speech_act_voltage_followup_v4_requested_times
+status: frozen_plotting_configuration
+
+paths:
+  input_root: ${REPO_ROOT}/results/self_act_linguistic_voltage_followup/v2/part_a
+  recovered_input_root: ${TURNTAKING_CACHE_ROOT}/recovery/pre_alpha_final_outputs/v1/packages/self_act_linguistic_voltage_followup/v2/part_a
+  analysis_config: configs/revision/self_act_linguistic_voltage_followup_v1.yaml
+  recovery_path_mapping: docs/revision/pre_alpha_final_output_recovery_v1/path_mapping.csv
+  earlier_joint_plotter: scripts/stream_d/plot_joint_significant_timecourses.py
+  earlier_joint_reference: results/joint_significant_timecourses/v2/panels/panel_G_self_spp_and_misc_other_versus_self_fpp_joint_omnibus_erp_voltage.png
+  output_root: outputs/revision/figure5_self_speech_act_voltage/v4_requested_times
+
+inputs:
+  map_archive: final_maps.npz
+  frozen_analysis: frozen_analysis.json
+  verification: verification.json
+  result_report: omnibus_result.csv
+  restriction_matrix: restriction_matrix.csv
+  rademacher_schedule: dyad_rademacher_schedule_500.npz
+  final_report: ../FINAL_REPORT.md
+  verification_summary: ../verification_summary.json
+  post_fit_note: ../POST_FIT_IMPLEMENTATION_NOTE.json
+  expected_sha256:
+    map_archive: a2521f3fe8ad536782995eb202076702ff9c3695b019af1173525b73bed3ba39
+    frozen_analysis: 7e038a9039e0edcd892274e4397daa8078f6845eee4a93ebe81ea1a480a96cb1
+    verification: 01181913ae58bc9b8080f7ff7416b5b69d0e0ed402e1284ee114bf99d357ae72
+    result_report: c957e03b5737417af2e9db898c7adb218fd93c99250c659bddc179c08add7e30
+    restriction_matrix: 75327763c4b78853d643afa9943923dc1f858b66c0c86d4d578c980f1ac4715c
+    rademacher_schedule: d6e4a179f1272a197fece18c4ba2a84744fb7def2c5a4103c40449733a3d455e
+    final_report: 5b1d86683dc11a31e1fcac9482052f4f37e2c9734dabf1ec18050492ef2c4d7d
+    verification_summary: ee01522c9f5cd9acf0ad7f1b5017678d4807152509e57f2b9656f780008b3a0e
+    post_fit_note: b248103b9a3ac8cdaa1e2fa34477fd7eb6abae7715ad9b0153da64e61d0a625d
+    analysis_config: 868ceeb8a41d053e60c6063c471a2c4015a67dec86f705d74a6355607a59b3de
+    recovery_path_mapping: 3f4017ba8252f1866adf4ec5eba9908084ed858a4b1ac80b292103b372185800
+    earlier_joint_plotter: 2f3cafa17f6d5bb87c78c83cc891752c17d6c841757186a0db78064ce0659b59
+    earlier_joint_reference: 32f01cede5816a280534d0826a9f834334d8e42f39090c295966182fec03b8cb
+
+analysis_identity:
+  analysis_version: self_act_linguistic_voltage_followup/v2/part_a
+  statistic_key: observed_wald_over_2
+  statistic_name: F statistic
+  corrected_p_key: corrected_p
+  coefficient_key: coefficients_microvolts
+  coefficient_units: microvolts
+  reference_level: FPP
+  restriction_df: 2
+  tested_columns:
+    - self_speech_act[T.SPP]
+    - self_speech_act[T.MISC/other]
+  unrestricted_self_columns:
+    - self_speech_act[T.Mixed]
+    - self_speech_act[T.Unknown/unresolved]
+  display_contrasts:
+    - SPP − FPP
+    - MISC/other − FPP
+  expected_events: 12017
+  expected_participants: 31
+  expected_dyads: 17
+  expected_channels: 64
+  expected_samples: 128
+  expected_resamples: 500
+  expected_significant_nodes: 834
+  expected_minimum_corrected_p: 0.003992015968063872
+
+topographies:
+  montage: biosemi64
+  selection_mode: nearest_native_without_interpolation
+  requested_times_s:
+    Early: -0.750000
+    Middle: -0.100000
+    Late: 0.000000
+  expected_native_indices:
+    Early: 80
+    Middle: 122
+    Late: 127
+  display_labels_ms:
+    Early: '−750 ms'
+    Middle: '−100 ms'
+    Late: '0 ms'
+  contours: 6
+  nonsignificant_marker_size: 2.5
+  significant_marker_size: 6.0
+  significant_marker_fill: '#6B7280'
+  significant_marker_outline: '#D1D5DB'
+  significant_marker_edge_width: 0.65
+
+plot:
+  main_panel_mode: figure6_traces
+  title: Pre-onset voltage and upcoming speech act
+  joint_title: Joint test of SPP and MISC/other relative to FPP
+  coefficient_title: Descriptive coefficients relative to FPP
+  statistic_cmap: inferno
+  trace_color_fraction: 0.58
+  background_alpha: 0.18
+  background_linewidth: 0.72
+  significant_alpha: 1.0
+  significant_linewidth: 2.2
+  isolated_marker_size: 3.0
+  guide_color: '#9CA3AF'
+  guide_linewidth: 0.8
+  figure6_trace_style:
+    background_alpha: 0.12
+    coefficient_background_alpha: 1.0
+    background_linewidth: 0.7
+    coefficient_background_linewidth: 2.2
+    significant_alpha: 1.0
+    significant_linewidth: 2.2
+  coefficient_cmap_name: turntaking_white_icefire
+  coefficient_cmap_colors: ['#174A7E', '#35B8C5', '#FFFFFF', '#F2A541', '#B3262E']
+  corrected_p_threshold: 0.05
+  output_basename: Figure_5_self_speech_act_voltage_followup_v4_requested_times
+  figure_size_inches: [8.27, 9.8]
+  dpi: 300
+
+prohibitions:
+  model_refitting: false
+  resampling: false
+  eligibility_changes: false
+  temporal_interpolation: false
+  smoothing: false
+  gap_bridging: false
+  statistic_conversion: false
+  coefficient_masking: false
+  individual_contrast_significance: false

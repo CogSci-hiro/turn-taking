@@ -1,0 +1,118 @@
+role: r1c2_conversational_state_sensitivity
+version: r1c2_conversational_state_sensitivity_v1
+status: frozen_before_eeg_fitting
+
+inputs:
+  step1_manifest: ${REPO_ROOT}/outputs/revision/step1_input_freeze/v1/authoritative_input_manifest.json
+  partner_handoff: ${REPO_ROOT}/outputs/revision/final_partner_control_metadata/v1/partner_control_handoff.json
+  full_lmm_output: ${REPO_ROOT}/outputs/revision/final_full_lmm/v1
+  self_speech_act_mapping: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/event_mapping_12017.csv
+  self_speech_act_mapping_summary: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/mapping_summary.json
+  self_speech_act_category_counts: ${TURNTAKING_CACHE_ROOT}/analysis/stream_d_full_speech_act_control/v1/mapping/category_counts.csv
+  revised_primary_output: ${REPO_ROOT}/results/revised_primary_lmeeeg/v1
+  expected_sha256:
+    step1_manifest: da7835a5243b9af10210daaddb170a02d729a34efc6e5ecba1c087ed95836855
+    partner_handoff: 8829861f6c359b3e10330ed8c473ddc66a898dfb86424938961c5b17a1f7943a
+    partner_metadata: 6b9f8cec1388a48589aa2bd83dcf69b04fadfc2dfe3b88a2c76ab3ef35646def
+    scaling_constants: 66d9787b2928273b6863bc59836fc26a16ab76d783745434995886f04e422266
+    self_speech_act_mapping: 057cf6e9fe579213786a0d4dce6c8b10995d9d569c20b10b58cb1fffa2b66159
+    self_speech_act_mapping_summary: f84f098b596732f6b679c43b98a34f3c18df8047422c1b845bb63ce5d95b53c8
+    self_speech_act_category_counts: 7b58d50e4707cda69c731895e9f610e234c55df03e659c753a2a6bdde17cce04
+    epochs: 3418da85f8ea625037cba2551f170cca43ffb71e06e26faf068d90a0ce3b6dcc
+    paired_metadata: 3e43411f242e66ee81b4b4617938442eefed54bd7516938c52c100e885681b6e
+
+execution:
+  output_dir: results/revision/r1c2_conversational_state_sensitivity/v1
+  workers: 1
+  numerical_threads: 1
+  minimum_free_disk_gib: 2.0
+  minimum_available_memory_gib: 5.0
+  pilot_time_indices: [0, 64, 127]
+  checkpoint_unit: target_by_time
+
+sample:
+  expected_events: 12017
+  expected_participants: 31
+  expected_participant_runs: 243
+  expected_dyads: 17
+  expected_channels: 64
+  expected_statistical_samples: 128
+  time_start_s: -2.0
+  time_stop_s: 0.0
+  interval: left_closed_right_open
+  planned_100ms_duration_threshold_applied: false
+  pending_change: apply the planned 100-ms duration threshold only in the later final rerun
+
+conversational_metadata:
+  speech_source: authoritative self_annotation_path and partner_annotation_path IPU CSV intervals
+  speech_interval: left_closed_right_open
+  clock: saved per-event sample_time_seconds in canonical paired_epochs.h5
+  recording_bounds_s: [0.0, 240.0]
+  states: [partner_only, self_only, both, neither]
+  state_reference: partner_only
+  missing_annotation_coverage_policy: never code as silence; fail production freeze if present because the frozen cohort is expected to have complete IPU coverage
+  offset_rule: most recent partner IPU offset less than or equal to the actual sample timestamp within the same recording
+  no_previous_basis_coding: spline columns are zero and no_previous_offset is one; available rows use the common centered spline and indicator zero
+
+spline:
+  transform: log1p_elapsed_seconds
+  kind: natural_cubic_regression_spline
+  degrees_of_freedom: 3
+  interior_knots: empirical_1_over_3_and_2_over_3_quantiles_on_all_available_event_time_rows
+  boundaries: global_minimum_and_maximum_on_all_available_event_time_rows
+  constraints: globally_centered_using_the_complete_available_event_time_grid
+
+model:
+  base_terms: [log_other_duration, partner_speech_act, partner_speech_fraction, run, time_within_run]
+  target_formulas:
+    MD: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + log_self_duration + (1|subject_id)
+    ML: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + latency + (1|subject_id)
+    MA: y ~ log_other_duration + partner_speech_act + partner_speech_fraction + run + time_within_run + self_speech_act + (1|subject_id)
+  targets:
+    MD: [log_self_duration]
+    ML: [latency]
+    MA: ["self_speech_act[T.SPP]", "self_speech_act[T.MISC/other]", "self_speech_act[T.Mixed]", "self_speech_act[T.Unknown/unresolved]"]
+  nuisance_order: [state_self_only, state_both, state_neither, offset_spline_1, offset_spline_2, offset_spline_3, no_previous_offset]
+  grouping_factor: subject_id
+  optimizer_primary: lbfgs
+  optimizer_retries: [powell, cg]
+  rank_policy: deterministically retain nuisance columns in frozen order only when they increase rank and preserve leave-one-dyad reduced-model rank
+  interactions: false
+
+inference:
+  method: WCR-S_restricted_cluster_jackknife_score_bootstrap
+  independent_unit: dyad_id
+  maximum_resamples: 500
+  batch_size: 50
+  futility_exceedance_threshold: 8
+  seeds: {MD: 202610231, ML: 202610232, MA: 202610233}
+  weight_distribution: rademacher
+  covariance_relative_eigenvalue_tolerance: 1.0e-12
+  tfce: {start: 0.0, step: 0.2}
+  continuous_tail: two_sided
+  categorical_tail: upper
+  within_target_maximum: three_signals_channels_times_and_both_tails_when_applicable
+  across_target_correction: bonferroni_3
+  plus_one_horizon_denominator: 501
+  marginal_coefficient_reconstruction_abs_tolerance: 2.0e-7
+  adjacency: {kind: mne_standard_1020_delaunay, montage: standard_1020, temporal: nearest_neighbor, connect_signals: false}
+
+composition:
+  windows:
+    full: [-2.0, 0.0]
+    former_tw1: [-1.4, -0.8]
+    former_tw2: [-0.8, 0.0]
+  latency_split: within_participant_median_lower_leq_upper_gt
+  earlier_continuous_interval_reference_percent:
+    partner_only: 49.34
+    self_only: 17.80
+    both: 3.58
+    neither: 29.27
+
+claims:
+  sensitivity_analysis: true
+  changes_in_significance_are_descriptive: true
+  no_formal_attenuation_test: true
+  no_planning_isolation_claim: true
+  no_complete_partner_offset_separation_claim: true
+

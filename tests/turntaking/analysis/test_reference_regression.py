@@ -6,7 +6,9 @@ import json
 import os
 from pathlib import Path
 
-import yaml
+import pytest
+
+from turntaking.config.loader import load_raw_config
 
 from .reference_compare import (
     SimilarityThresholds,
@@ -18,7 +20,7 @@ from .reference_compare import (
 DEFAULT_MAX_ABS_ERROR = 1e-6
 DEFAULT_MEAN_ABS_ERROR = 1e-8
 DEFAULT_MIN_PEARSON_R = 0.999
-DEFAULT_REFERENCE_SPEC_PATH = Path("/Users/hiro/PycharmProjects/turn-taking-working/dev/reference_spec.json")
+DEFAULT_REFERENCE_SPEC_PATH = Path("dev/reference_spec.json")
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -43,12 +45,11 @@ def _load_snakemake_out_dir() -> Path:
         if not config_path.is_absolute():
             config_path = PROJECT_ROOT / config_path
     else:
-        config_path = PROJECT_ROOT / "workflow/config.yaml"
+        config_path = PROJECT_ROOT / "configs/config.yaml"
 
     assert config_path.exists(), f"Snakemake config not found: {config_path}"
 
-    raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    assert isinstance(raw, dict), f"Expected mapping at Snakemake config root: {config_path}"
+    raw = load_raw_config(config_path)
 
     io = raw.get("io")
     if isinstance(io, dict) and io.get("out_dir"):
@@ -153,8 +154,14 @@ def _thresholds_for_item(spec: dict, item: dict) -> SimilarityThresholds:
     )
 
 
+@pytest.mark.archived_reference
 def test_reference_artifacts_are_similar_to_expected_results():
     """Compares generated artifacts against references using global defaults and per-file overrides."""
+    if not os.getenv("TURNTAKING_REFERENCE_SPEC") and not DEFAULT_REFERENCE_SPEC_PATH.exists():
+        pytest.skip(
+            "Optional historical reference bundle is unavailable; set "
+            "TURNTAKING_REFERENCE_SPEC to run this external-artifact regression check."
+        )
     spec = _load_reference_spec_from_env()
     out_dir = _load_snakemake_out_dir()
     reference_root = _resolve_reference_root(spec)

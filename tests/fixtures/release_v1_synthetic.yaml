@@ -1,0 +1,39 @@
+release:
+  schema_version: 1
+  name: release-v1-synthetic
+  default_route: cache
+  paths:
+    output_root: /tmp/turntaking-release-v1-synthetic/output
+    source_root: /tmp/turntaking-release-v1-synthetic/source
+    cache_root: /tmp/turntaking-release-v1-synthetic/cache
+    pretrained_ica_root: /tmp/turntaking-release-v1-synthetic/ica
+    model_root: /tmp/turntaking-release-v1-synthetic/model
+    historical_repository: /tmp/turntaking-release-v1-synthetic/history
+  execution:
+    allow_expensive: false
+    numerical_threads: 1
+  path_rewrites: []
+  frozen_configs: []
+  artifacts:
+    cache:
+      preflight: []
+      features: []
+      main_trf: []
+      epochs_and_freeze: []
+      statistics: []
+      decoding: []
+      figures: []
+      release: []
+    sources:
+      preflight: []
+      preprocessing: []
+      features: []
+      main_trf: []
+      epochs_and_freeze: []
+      statistics: []
+      decoding: []
+      figures: []
+      release: []
+  commands:
+    cache: {}
+    sources: {}
